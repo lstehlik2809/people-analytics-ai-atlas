@@ -14,3 +14,5 @@
 .graphic-cell:hover,.graphic-cell:focus-visible{background:#386cb257;color:white}
 .graphic-cell:focus-visible{outline:2px solid #a9cbff;outline-offset:-3px}
 .mini{display:flex;gap:5px}.mini i{width:9px;opacity:.9}
+
+.application p + strong { display: block; margin-top: 12px; }

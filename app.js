@@ -46,7 +46,8 @@ function sourceCard(source) {
     element('span', {class: 'source-meta'}, [source.kind, source.author, source.year].filter(Boolean).join(' · ')),
     link(source.title, source.url),
     paragraph(source.finding),
-    paragraph(source.limit, 'note')
+    paragraph(source.limit, 'note'),
+    ...(source.dataUrl ? [link('View task-level data', source.dataUrl)] : [])
   );
 }
 
@@ -76,7 +77,10 @@ function chooseSkill(area, skill, focus) {
   const title = element('h3', {tabindex: '-1'}, skill.title);
   $('#detail').replaceChildren(
     paragraph(area.title, 'eyebrow'), title, paragraph(skill.description, 'desc'),
-    element('div', {class: 'application'}, element('strong', {}, 'Practical application'), paragraph(skill.assessment)),
+    element('div', {class: 'application'},
+      element('strong', {}, 'Practical application'), paragraph(skill.assessment),
+      element('strong', {}, 'How to check the output'), paragraph(skill.outputCheck)
+    ),
     ...skill.evidence.map(sourceCard), goToResults
   );
   if (focus && matchMedia('(max-width:620px)').matches) {
