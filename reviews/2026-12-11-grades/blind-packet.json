@@ -1,0 +1,541 @@
+{
+  "question": "How well does the listed research support generative AI assistance for a practitioner performing the specified People Analytics task?",
+  "instructions": "Assign one grade per task using the rubric. Inspect the listed publications as needed. Consider the outcome studied, task match, study design, who ran the evaluation and any independent corroboration. A source may describe risk or usage without measuring assistance on this task.",
+  "rubric": {
+    "A": "A controlled comparison in a PA workflow, a verified relevant outcome and independent corroboration.",
+    "B": "An evaluated PA or HR output closely matches the task. Study design, replication or generalizability still limits the conclusion.",
+    "C": "An assistant was evaluated on an adjacent task or proxy benchmark. Transfer to this workflow needs a local test.",
+    "D": "Weak or uncontrolled observations of assistance, with little outcome validation.",
+    "No direct evidence": "The listed sources provide usage signals, background or risks. The atlas has no assistant evaluation for the task."
+  },
+  "tasks": [
+    {
+      "id": "frame-decisions",
+      "title": "Frame the decision",
+      "task": "Agree who will act, what choices they face and which workforce evidence could change their decision.",
+      "sources": [
+        {
+          "title": "Anthropic Economic Index report: Cadences",
+          "author": "Anthropic · Claude chat and Cowork",
+          "year": 2026,
+          "url": "https://www.anthropic.com/research/economic-index-june-2026-report",
+          "dataUrl": "https://huggingface.co/datasets/Anthropic/EconomicIndex/blob/4e5f69fab13a9c3f7d0dcc31a6f893a9818738f6/release_2026_06_26/data/aei_claude_ai_2026-06-26.csv"
+        },
+        {
+          "title": "The Cybernetic Teammate: A Field Experiment on Generative AI and Teamwork",
+          "author": "Dell’Acqua et al. · Organization Science",
+          "year": 2026,
+          "url": "https://doi.org/10.1287/orsc.2025.20702",
+          "doi": "10.1287/orsc.2025.20702"
+        }
+      ]
+    },
+    {
+      "id": "protect-privacy",
+      "title": "Protect employee privacy",
+      "task": "Review whether a workforce extract or quoted comment could identify a person before sharing it.",
+      "sources": [
+        {
+          "title": "RAT-Bench: A Comprehensive Benchmark for Text Anonymization",
+          "author": "Krčo et al. · arXiv preprint",
+          "year": 2026,
+          "url": "https://arxiv.org/abs/2602.12806",
+          "doi": "10.48550/arXiv.2602.12806"
+        },
+        {
+          "title": "Beyond Memorization: Violating Privacy via Inference with Large Language Models",
+          "author": "Staab et al. · ICLR",
+          "year": 2024,
+          "url": "https://iclr.cc/virtual/2024/poster/17964",
+          "doi": "10.48550/arXiv.2310.07298"
+        },
+        {
+          "title": "The Text Anonymization Benchmark (TAB): A Dedicated Corpus and Evaluation Framework for Text Anonymization",
+          "author": "Pilán et al. · Computational Linguistics",
+          "year": 2022,
+          "url": "https://doi.org/10.1162/coli_a_00458",
+          "doi": "10.1162/coli_a_00458"
+        }
+      ]
+    },
+    {
+      "id": "design-surveys",
+      "title": "Design survey items",
+      "task": "Draft and test questions about organizational climate, employee experience or a defined construct.",
+      "sources": [
+        {
+          "title": "Transformer-Based Deep Neural Language Modeling for Construct-Specific Automatic Item Generation",
+          "author": "Hommel et al. · Psychometrika",
+          "year": 2022,
+          "url": "https://doi.org/10.1007/s11336-021-09823-9",
+          "doi": "10.1007/s11336-021-09823-9"
+        },
+        {
+          "title": "Automatic item generation for personality situational judgment tests with large language models",
+          "author": "Li et al. · Computers in Human Behavior Reports",
+          "year": 2026,
+          "url": "https://doi.org/10.1016/j.chbr.2026.100964",
+          "doi": "10.1016/j.chbr.2026.100964"
+        },
+        {
+          "title": "Let the algorithm speak: How to use neural networks for automatic item generation in psychological scale development",
+          "author": "Götz et al. · Psychological Methods",
+          "year": 2024,
+          "url": "https://doi.org/10.1037/met0000540",
+          "doi": "10.1037/met0000540"
+        },
+        {
+          "title": "Anthropic Economic Index report: Cadences",
+          "author": "Anthropic · Claude chat and Cowork",
+          "year": 2026,
+          "url": "https://www.anthropic.com/research/economic-index-june-2026-report",
+          "dataUrl": "https://huggingface.co/datasets/Anthropic/EconomicIndex/blob/4e5f69fab13a9c3f7d0dcc31a6f893a9818738f6/release_2026_06_26/data/aei_claude_ai_2026-06-26.csv"
+        }
+      ]
+    },
+    {
+      "id": "build-charts",
+      "title": "Build decision charts",
+      "task": "Select the comparison, chart and annotations a leader needs to see a change in workforce outcomes.",
+      "sources": [
+        {
+          "title": "Data Formulator 2: Iterative Creation of Data Visualizations, with AI Transforming Data Along the Way",
+          "author": "Wang et al. · CHI",
+          "year": 2025,
+          "url": "https://doi.org/10.1145/3706598.3713296",
+          "doi": "10.1145/3706598.3713296"
+        },
+        {
+          "title": "VisEval: A Benchmark for Data Visualization in the Era of Large Language Models",
+          "author": "Chen et al. · IEEE Transactions on Visualization and Computer Graphics",
+          "year": 2024,
+          "url": "https://doi.org/10.1109/TVCG.2024.3456320",
+          "doi": "10.1109/TVCG.2024.3456320"
+        },
+        {
+          "title": "Anthropic Economic Index report: Cadences",
+          "author": "Anthropic · Claude chat and Cowork",
+          "year": 2026,
+          "url": "https://www.anthropic.com/research/economic-index-june-2026-report",
+          "dataUrl": "https://huggingface.co/datasets/Anthropic/EconomicIndex/blob/4e5f69fab13a9c3f7d0dcc31a6f893a9818738f6/release_2026_06_26/data/aei_claude_ai_2026-06-26.csv"
+        }
+      ]
+    },
+    {
+      "id": "estimate-impact",
+      "title": "Evaluate interventions",
+      "task": "Estimate what would have happened without a program, using a comparison and a defined outcome.",
+      "sources": [
+        {
+          "title": "CLadder: Assessing Causal Reasoning in Language Models",
+          "author": "Jin et al. · NeurIPS",
+          "year": 2023,
+          "url": "https://doi.org/10.52202/075280-1353",
+          "doi": "10.52202/075280-1353"
+        },
+        {
+          "title": "Causal Reasoning and Large Language Models: Opening a New Frontier for Causality",
+          "author": "Kıcıman et al. · Transactions on Machine Learning Research",
+          "year": 2024,
+          "url": "https://arxiv.org/abs/2305.00050",
+          "doi": "10.48550/arXiv.2305.00050"
+        },
+        {
+          "title": "Large language models can predict the results of social science experiments",
+          "author": "Ashokkumar et al. · Nature",
+          "year": 2026,
+          "url": "https://doi.org/10.1038/s41586-026-10742-x",
+          "doi": "10.1038/s41586-026-10742-x"
+        }
+      ]
+    },
+    {
+      "id": "harmonize-jobs",
+      "title": "Map jobs and skills",
+      "task": "Match local job titles and skill terms to a shared taxonomy without losing meaningful differences.",
+      "sources": [
+        {
+          "title": "JobSkape: A Framework for Generating Synthetic Job Postings to Enhance Skill Matching",
+          "author": "Magron et al. · arXiv",
+          "year": 2024,
+          "url": "https://arxiv.org/abs/2402.03242",
+          "doi": "10.48550/arXiv.2402.03242"
+        },
+        {
+          "title": "JobBERT: Understanding Job Titles through Skills",
+          "author": "Decorte et al. · FEAST workshop",
+          "year": 2021,
+          "url": "https://arxiv.org/abs/2109.09605",
+          "doi": "10.48550/arXiv.2109.09605"
+        },
+        {
+          "title": "Generative AI and Jobs: A Refined Global Index of Occupational Exposure",
+          "author": "Gmyrek et al. · International Labour Organization and NASK",
+          "year": 2025,
+          "url": "https://doi.org/10.54394/HETP0387",
+          "doi": "10.54394/HETP0387",
+          "dataUrl": "https://github.com/pgmyrek/2025_GenAI_scores_ISCO08/blob/ce5fc25c2a0db2757c5bfa797c4cfc8b408431ea/output_data.json"
+        }
+      ]
+    },
+    {
+      "id": "design-measures",
+      "title": "Define success measures",
+      "task": "Specify the outcome, eligible population, baseline and time window before commissioning analysis.",
+      "sources": [
+        {
+          "title": "Large language models can predict the results of social science experiments",
+          "author": "Ashokkumar et al. · Nature",
+          "year": 2026,
+          "url": "https://doi.org/10.1038/s41586-026-10742-x",
+          "doi": "10.1038/s41586-026-10742-x"
+        }
+      ]
+    },
+    {
+      "id": "document-data",
+      "title": "Document workforce data",
+      "task": "Maintain field definitions, data lineage, reference dates and exceptions in the team’s data dictionary.",
+      "sources": [
+        {
+          "title": "DataAtlas: automatic generation of data dictionaries using large language models",
+          "author": "Giancotti et al. · JAMIA Open",
+          "year": 2026,
+          "url": "https://doi.org/10.1093/jamiaopen/ooag119",
+          "doi": "10.1093/jamiaopen/ooag119"
+        }
+      ]
+    },
+    {
+      "id": "analyze-interviews",
+      "title": "Analyze interview transcripts",
+      "task": "Trace themes, exceptions and competing explanations across employee interviews.",
+      "sources": [
+        {
+          "title": "Evaluating ChatGPT in Qualitative Thematic Analysis With Human Researchers in the Japanese Clinical Context and Its Cultural Interpretation Challenges: Comparative Qualitative Study",
+          "author": "Sakaguchi, Sakama & Watari · Journal of Medical Internet Research",
+          "year": 2025,
+          "url": "https://doi.org/10.2196/71521",
+          "doi": "10.2196/71521"
+        },
+        {
+          "title": "Performing an Inductive Thematic Analysis of Semi-Structured Interviews With a Large Language Model: An Exploration and Provocation on the Limits of the Approach",
+          "author": "De Paoli · Social Science Computer Review",
+          "year": 2023,
+          "url": "https://doi.org/10.1177/08944393231220483",
+          "doi": "10.1177/08944393231220483"
+        }
+      ]
+    },
+    {
+      "id": "write-briefs",
+      "title": "Write manager briefings",
+      "task": "Turn a verified finding into a concise explanation of its uncertainty and the decision it informs.",
+      "sources": [
+        {
+          "title": "Experimental evidence on the productivity effects of generative artificial intelligence",
+          "author": "Noy & Zhang · Science",
+          "year": 2023,
+          "url": "https://doi.org/10.1126/science.adh2586",
+          "doi": "10.1126/science.adh2586"
+        },
+        {
+          "title": "Anthropic Economic Index report: Cadences",
+          "author": "Anthropic · Claude chat and Cowork",
+          "year": 2026,
+          "url": "https://www.anthropic.com/research/economic-index-june-2026-report",
+          "dataUrl": "https://huggingface.co/datasets/Anthropic/EconomicIndex/blob/4e5f69fab13a9c3f7d0dcc31a6f893a9818738f6/release_2026_06_26/data/aei_claude_ai_2026-06-26.csv"
+        },
+        {
+          "title": "Working with AI: Measuring the Applicability of Generative AI to Occupations",
+          "author": "Tomlinson et al. · Microsoft Research",
+          "year": 2025,
+          "url": "https://arxiv.org/abs/2507.07935",
+          "doi": "10.48550/arXiv.2507.07935",
+          "dataUrl": "https://github.com/microsoft/working-with-ai/blob/550c00c9d1b054ac78b87da3a26165bace334779/iwa_metrics.csv"
+        }
+      ]
+    },
+    {
+      "id": "validate-data",
+      "title": "Check data quality",
+      "task": "Find duplicate records, inconsistent codes and transformations that change headcount or pay totals.",
+      "sources": [
+        {
+          "title": "Can Foundation Models Wrangle Your Data?",
+          "author": "Narayan et al. · Proceedings of the VLDB Endowment",
+          "year": 2022,
+          "url": "https://doi.org/10.14778/3574245.3574258",
+          "doi": "10.14778/3574245.3574258"
+        },
+        {
+          "title": "Towards Efficient Data Wrangling with LLMs using Code Generation",
+          "author": "Li & Döhmen · aiDM",
+          "year": 2024,
+          "url": "https://doi.org/10.1145/3650203.3663334",
+          "doi": "10.1145/3650203.3663334"
+        },
+        {
+          "title": "Anthropic Economic Index report: Cadences",
+          "author": "Anthropic · Claude chat and Cowork",
+          "year": 2026,
+          "url": "https://www.anthropic.com/research/economic-index-june-2026-report",
+          "dataUrl": "https://huggingface.co/datasets/Anthropic/EconomicIndex/blob/4e5f69fab13a9c3f7d0dcc31a6f893a9818738f6/release_2026_06_26/data/aei_claude_ai_2026-06-26.csv"
+        }
+      ]
+    },
+    {
+      "id": "audit-fairness",
+      "title": "Audit for bias",
+      "task": "Test whether similarly qualified people receive different scores under an AI-assisted process.",
+      "sources": [
+        {
+          "title": "Measuring gender and racial biases in large language models: Intersectional evidence from automated resume evaluation",
+          "author": "An et al. · PNAS Nexus",
+          "year": 2025,
+          "url": "https://doi.org/10.1093/pnasnexus/pgaf089",
+          "doi": "10.1093/pnasnexus/pgaf089"
+        },
+        {
+          "title": "Gender, Race, and Intersectional Bias in Resume Screening via Language Model Retrieval",
+          "author": "Wilson & Caliskan · AIES",
+          "year": 2024,
+          "url": "https://doi.org/10.1609/aies.v7i1.31748",
+          "doi": "10.1609/aies.v7i1.31748"
+        },
+        {
+          "title": "The Silicon Ceiling: Auditing GPT’s Race and Gender Biases in Hiring",
+          "author": "Armstrong et al. · EAAMO",
+          "year": 2024,
+          "url": "https://doi.org/10.1145/3689904.3694699",
+          "doi": "10.1145/3689904.3694699"
+        }
+      ]
+    },
+    {
+      "id": "interpret-feedback",
+      "title": "Interpret employee voice",
+      "task": "Decide whose experience a theme represents and what follow-up would clarify it.",
+      "sources": [
+        {
+          "title": "A Comment on Employee Surveys: Negativity Bias in Open-Ended Responses",
+          "author": "Poncheri et al. · Organizational Research Methods",
+          "year": 2007,
+          "url": "https://doi.org/10.1177/1094428106295504",
+          "doi": "10.1177/1094428106295504"
+        },
+        {
+          "title": "Exploring the Impact of COVID-19 on Job Satisfaction Trends: A Text Mining Analysis of Employee Reviews Using the DMR Topic Model",
+          "author": "Kim, Lee & Park · Applied Sciences",
+          "year": 2025,
+          "url": "https://doi.org/10.3390/app15062912",
+          "doi": "10.3390/app15062912"
+        }
+      ]
+    },
+    {
+      "id": "monitor-ai",
+      "title": "Measure AI use and impact",
+      "task": "Track which tasks use AI, who reviews the output and whether quality or effort changes.",
+      "sources": [
+        {
+          "title": "Anthropic Economic Index report: Economic primitives",
+          "author": "Anthropic",
+          "year": 2026,
+          "url": "https://www.anthropic.com/research/anthropic-economic-index-january-2026-report"
+        },
+        {
+          "title": "Navigating AI and People Analytics: From Ambition to Action",
+          "author": "Insight222",
+          "year": 2025,
+          "url": "https://www.insight222.com/articles/insight222-people-analytics-trends-2025-26-navigating-ai-and-people-analytics-from-ambition-to-action"
+        },
+        {
+          "title": "Labor market impacts of AI: A new measure and early evidence",
+          "author": "Massenkoff & McCrory · Anthropic",
+          "year": 2026,
+          "url": "https://www.anthropic.com/research/labor-market-impacts"
+        }
+      ]
+    },
+    {
+      "id": "prioritize-work",
+      "title": "Prioritize requests",
+      "task": "Choose the next project by the value of the decision, data readiness and cost of delivery.",
+      "sources": [
+        {
+          "title": "Navigating the Jagged Technological Frontier: Field Experimental Evidence of the Effects of Artificial Intelligence on Knowledge Worker Productivity and Quality",
+          "author": "Dell’Acqua et al. · Organization Science",
+          "year": 2026,
+          "url": "https://doi.org/10.1287/orsc.2025.21838",
+          "doi": "10.1287/orsc.2025.21838"
+        },
+        {
+          "title": "Navigating AI and People Analytics: From Ambition to Action",
+          "author": "Insight222",
+          "year": 2025,
+          "url": "https://www.insight222.com/articles/insight222-people-analytics-trends-2025-26-navigating-ai-and-people-analytics-from-ambition-to-action"
+        }
+      ]
+    },
+    {
+      "id": "evaluate-selection",
+      "title": "Evaluate hiring models",
+      "task": "Compare selection rules on downstream outcomes, who reaches each stage and who is missing from training data.",
+      "sources": [
+        {
+          "title": "Hiring as Exploration",
+          "author": "Li, Raymond & Bergman · Review of Economic Studies",
+          "year": 2025,
+          "url": "https://doi.org/10.1093/restud/rdaf040",
+          "doi": "10.1093/restud/rdaf040"
+        }
+      ]
+    },
+    {
+      "id": "forecast-demand",
+      "title": "Forecast workforce demand",
+      "task": "Estimate future skill or staffing needs and test scenarios against recent observations.",
+      "sources": [
+        {
+          "title": "Job-SDF: A Multi-Granularity Dataset for Job Skill Demand Forecasting and Benchmarking",
+          "author": "Chen et al. · NeurIPS Datasets and Benchmarks",
+          "year": 2024,
+          "url": "https://arxiv.org/abs/2406.11920",
+          "doi": "10.52202/079017-4109"
+        },
+        {
+          "title": "Incorporating AI impacts in BLS employment projections: occupational case studies",
+          "author": "U.S. Bureau of Labor Statistics · Monthly Labor Review",
+          "year": 2025,
+          "url": "https://www.bls.gov/opub/mlr/2025/article/incorporating-ai-impacts-in-bls-employment-projections.htm",
+          "doi": "10.21916/mlr.2025.1"
+        }
+      ]
+    },
+    {
+      "id": "support-adoption",
+      "title": "Support managers",
+      "task": "Answer follow-up questions, coach managers on interpretation and observe whether they act on the findings.",
+      "sources": [
+        {
+          "title": "Generative AI at Work",
+          "author": "Brynjolfsson, Li & Raymond · Quarterly Journal of Economics",
+          "year": 2025,
+          "url": "https://doi.org/10.1093/qje/qjae044",
+          "doi": "10.1093/qje/qjae044"
+        },
+        {
+          "title": "Working with AI",
+          "author": "Wilmers, Massenkoff & McCrory · Anthropic",
+          "year": 2026,
+          "url": "https://www.anthropic.com/research/working-with-ai"
+        }
+      ]
+    },
+    {
+      "id": "code-comments",
+      "title": "Code open-text feedback",
+      "task": "Assign themes to comments, including infrequent issues that matter to particular groups.",
+      "sources": [
+        {
+          "title": "ChatGPT outperforms crowd workers for text-annotation tasks",
+          "author": "Gilardi, Alizadeh & Kubli · PNAS",
+          "year": 2023,
+          "url": "https://doi.org/10.1073/pnas.2305016120",
+          "doi": "10.1073/pnas.2305016120"
+        },
+        {
+          "title": "Can Large Language Models Transform Computational Social Science?",
+          "author": "Ziems et al. · Computational Linguistics",
+          "year": 2024,
+          "url": "https://doi.org/10.1162/coli_a_00502",
+          "doi": "10.1162/coli_a_00502"
+        },
+        {
+          "title": "Scaling hermeneutics: a guide to qualitative coding with LLMs for reflexive content analysis",
+          "author": "Dunivin · EPJ Data Science",
+          "year": 2025,
+          "url": "https://doi.org/10.1140/epjds/s13688-025-00548-8",
+          "doi": "10.1140/epjds/s13688-025-00548-8"
+        },
+        {
+          "title": "Exploring the Impact of COVID-19 on Job Satisfaction Trends: A Text Mining Analysis of Employee Reviews Using the DMR Topic Model",
+          "author": "Kim, Lee & Park · Applied Sciences",
+          "year": 2025,
+          "url": "https://doi.org/10.3390/app15062912",
+          "doi": "10.3390/app15062912"
+        }
+      ]
+    },
+    {
+      "id": "synthesize-research",
+      "title": "Synthesize research",
+      "task": "Find, appraise and summarize studies relevant to a workforce decision.",
+      "sources": [
+        {
+          "title": "Synthesizing scientific literature with retrieval-augmented language models",
+          "author": "Asai et al. · Nature",
+          "year": 2026,
+          "url": "https://doi.org/10.1038/s41586-025-10072-4",
+          "doi": "10.1038/s41586-025-10072-4"
+        },
+        {
+          "title": "Do Multi-Document Summarization Models Synthesize?",
+          "author": "DeYoung et al. · Transactions of the Association for Computational Linguistics",
+          "year": 2024,
+          "url": "https://doi.org/10.1162/tacl_a_00687",
+          "doi": "10.1162/tacl_a_00687"
+        }
+      ]
+    },
+    {
+      "id": "query-hr-data",
+      "title": "Query workforce data",
+      "task": "Translate a question into joins across the HR system, payroll, recruiting or survey tables.",
+      "sources": [
+        {
+          "title": "Visier Ships “Vee,” an Industry First Generative AI Digital Assistant for People Insights",
+          "author": "Visier · customer preview report",
+          "year": 2024,
+          "url": "https://www.visier.com/company/news/press-releases/visier-ships-vee-an-industry-first-generative-ai-digital-assistant/"
+        },
+        {
+          "title": "Spider 2.0: Evaluating Language Models on Real-World Enterprise Text-to-SQL Workflows",
+          "author": "Lei et al. · ICLR",
+          "year": 2025,
+          "url": "https://arxiv.org/abs/2411.07763",
+          "doi": "10.48550/arXiv.2411.07763"
+        },
+        {
+          "title": "Can LLM Already Serve as A Database Interface? A BIg Bench for Large-Scale Database Grounded Text-to-SQLs",
+          "author": "Li et al. · NeurIPS",
+          "year": 2023,
+          "url": "https://arxiv.org/abs/2305.03111",
+          "doi": "10.52202/075280-1835"
+        }
+      ]
+    },
+    {
+      "id": "write-analysis-code",
+      "title": "Write and review analysis code",
+      "task": "Write, debug and review R or Python transformations and statistical analyses.",
+      "sources": [
+        {
+          "title": "DS-1000: A Natural and Reliable Benchmark for Data Science Code Generation",
+          "author": "Lai et al. · ICML",
+          "year": 2023,
+          "url": "https://proceedings.mlr.press/v202/lai23b.html",
+          "doi": "10.48550/arXiv.2211.11501"
+        },
+        {
+          "title": "Evaluation of prompt engineering strategies for pharmacokinetic data analysis with the ChatGPT large language model",
+          "author": "Shin & Ramanathan · Journal of Pharmacokinetics and Pharmacodynamics",
+          "year": 2024,
+          "url": "https://doi.org/10.1007/s10928-023-09892-6",
+          "doi": "10.1007/s10928-023-09892-6"
+        }
+      ]
+    }
+  ]
+}

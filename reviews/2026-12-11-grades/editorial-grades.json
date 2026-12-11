@@ -1,0 +1,27 @@
+{
+  "baseline": "Edition 3.1 editorial assessment, frozen before the second assessment. The job-mapping grade was revised to C and the survey-item grade was retained at B for generating and testing candidate items.",
+  "grades": {
+    "frame-decisions": "No direct evidence",
+    "design-measures": "No direct evidence",
+    "prioritize-work": "No direct evidence",
+    "synthesize-research": "C",
+    "query-hr-data": "C",
+    "harmonize-jobs": "C",
+    "validate-data": "C",
+    "document-data": "C",
+    "design-surveys": "B",
+    "code-comments": "C",
+    "interpret-feedback": "No direct evidence",
+    "analyze-interviews": "C",
+    "forecast-demand": "No direct evidence",
+    "evaluate-selection": "No direct evidence",
+    "estimate-impact": "C",
+    "write-analysis-code": "C",
+    "build-charts": "C",
+    "write-briefs": "C",
+    "support-adoption": "C",
+    "audit-fairness": "No direct evidence",
+    "protect-privacy": "C",
+    "monitor-ai": "No direct evidence"
+  }
+}
