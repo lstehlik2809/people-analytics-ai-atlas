@@ -17,7 +17,7 @@
 <meta property="og:image:alt" content="Protect employee privacy · C · Avoid for now">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="../../assets/build/fonts.34578fb7feb8e6c7.css">
-<link rel="stylesheet" href="../../assets/build/static.b3c35348616aca55.css">
+<link rel="stylesheet" href="../../assets/build/static.f6c0269eb0794edb.css">
 <link rel="stylesheet" href="../../assets/build/print.3a13b67a2cf3db6d.css">
 </head><body>
 <a class="skip" href="#content">Skip to content</a>
@@ -27,47 +27,52 @@
 <h1>Protect employee privacy</h1><p class="lead">Review whether a workforce extract or quoted comment could identify a person before sharing it.</p>
 <section id="verdict" class="decision" aria-label="Editorial verdict"><h2>Verdict</h2><p>Avoid automated clearance for release. Restrict any redaction trial to an authorized environment and human sign-off.</p>
 <dl class="facts"><div><dt>Evidence grade</dt><dd>C</dd></div><div><dt>Recommended stance</dt><dd>Avoid for now</dd></div><div><dt>Main risk</dt><dd>Privacy</dd></div><div><dt>Last reviewed</dt><dd>2026-12-11</dd></div></dl>
+<nav class="publication-actions skill-publication-actions" aria-label="Skill actions"><a href="#starter-tools">Starter prompt and checklist</a><a href="../../#results/protect-privacy">See results for this skill</a><a href="../../#survey/protect-privacy">Answer the survey for this skill</a></nav>
 
 <p class="no-print"><a href="../../reviews/2026-12-11-grades/#rating-protect-privacy">View this skill’s Edition 3.1 grade record</a></p></section>
-<nav class="publication-actions" aria-label="Skill actions"><a href="../../#survey/protect-privacy">Answer the survey for this skill</a><a href="../../#results/protect-privacy">See results for this skill</a></nav>
 <section id="checks"><p class="eyebrow">Editorial guidance</p><h2>Using AI for this task</h2>
 <h3>Practical application</h3><p>Models can propose spans to redact. Check combinations of role, location, dates and events that can identify someone inside a small team.</p>
 <h3>Example of use</h3><p>Use an approved model inside the authorized environment to suggest redactions in a comment or release note. Review the remaining clues before the text leaves that environment.</p>
 <h3>Typical failure</h3><p>A distinctive role, worksite and incident date reveal the writer even after the name is removed.</p>
 <h3>How to check the output</h3><p>Have an authorized reviewer try to recognize individuals from the remaining details, including combinations of team, location and event date.</p>
-<h3>Starter prompt</h3><blockquote>Inside the approved environment, suggest spans a reviewer should inspect for identifying context. Do not mark the text safe for release.</blockquote>
-<h3>Output checklist</h3><ul><li>Use approved data handling and access.</li><li>Review combinations of indirect identifiers.</li><li>Obtain an authorized release decision.</li></ul>
+<h3 id="starter-tools" tabindex="-1">Starter prompt and checklist</h3><blockquote>Inside the approved environment, suggest spans a reviewer should inspect for identifying context. Do not mark the text safe for release.</blockquote>
+<h4>Output checklist</h4><ul><li>Use approved data handling and access.</li><li>Review combinations of indirect identifiers.</li><li>Obtain an authorized release decision.</li></ul>
 <a href="../../downloads/checklists/protect-privacy.md" download>Download checklist (Markdown)</a></section>
 
 <section id="evidence"><h2>What the evidence covers</h2><p>Anonymization tools leave indirect identifiers. Separate research shows that models infer personal attributes from ordinary text. No external benchmark certifies that a colleague cannot identify an employee.</p>
 <h3>Assistance evidence</h3>
 <article class="public-source">
 <h4><a href="https://arxiv.org/abs/2602.12806">RAT-Bench: A Comprehensive Benchmark for Text Anonymization</a></h4>
-<p class="source-note">Krčo et al. · arXiv preprint · 2026 · Adjacent benchmark</p>
-<dl class="facts"><div><dt>Source role</dt><dd>Assistance evidence</dd></div><div><dt>Directness</dt><dd>Adjacent task</dd></div><div><dt>Study design</dt><dd>Anonymization benchmark</dd></div><div><dt>Vendor-authored</dt><dd>No</dd></div><div><dt>Developer-evaluated</dt><dd>No</dd></div><div><dt>Publication status</dt><dd>Preprint</dd></div><div><dt>Model evaluated</dt><dd>LLM and named-entity anonymizers · multiple models</dd></div><div><dt>Evaluation date</dt><dd>Exact model run date unverified for this result</dd></div><div><dt>Source provenance</dt><dd>All four authors list Imperial College London. They built the evaluation dataset and compared published anonymizers, including variants of Staab and colleagues’ iterative method.</dd></div><div><dt>DOI</dt><dd>10.48550/arXiv.2602.12806</dd></div></dl>
-<p><a href="https://arxiv.org/pdf/2602.12806">Verify authorship and evaluation</a></p>
+<div class="source-byline source-note"><span>Krčo et al. · arXiv preprint · 2026 · Adjacent benchmark</span>
+<dl class="source-flags"><div><dt>Vendor-authored</dt><dd>No</dd></div><div><dt>Developer-evaluated</dt><dd>No</dd></div></dl></div>
 <p><strong>Finding.</strong> RAT-Bench tested anonymization on synthetic texts across domains and languages. LLM-based methods generally preserved more useful information for a given privacy trade-off, while indirect identifiers still enabled identification.</p><p><strong>Limitation.</strong> The evaluation used synthetic texts and US population statistics. An internal reviewer can have much more contextual knowledge about a colleague.</p>
+<dl class="facts"><div><dt>Source role</dt><dd>Assistance evidence</dd></div><div><dt>Directness</dt><dd>Adjacent task</dd></div><div><dt>Study design</dt><dd>Anonymization benchmark</dd></div><div><dt>Publication status</dt><dd>Preprint</dd></div><div><dt>Model evaluated</dt><dd>LLM and named-entity anonymizers · multiple models</dd></div><div><dt>Evaluation date</dt><dd>Exact model run date unverified for this result</dd></div><div><dt>Source provenance</dt><dd>All four authors list Imperial College London. They built the evaluation dataset and compared published anonymizers, including variants of Staab and colleagues’ iterative method.</dd></div><div><dt>DOI</dt><dd>10.48550/arXiv.2602.12806</dd></div></dl>
+<p><a href="https://arxiv.org/pdf/2602.12806">Verify authorship and evaluation</a></p>
 
 </article>
 <h3>Risk evidence</h3>
 <article class="public-source">
 <h4><a href="https://iclr.cc/virtual/2024/poster/17964">Beyond Memorization: Violating Privacy via Inference with Large Language Models</a></h4>
-<p class="source-note">Staab et al. · ICLR · 2024 · Privacy risk benchmark</p>
-<dl class="facts"><div><dt>Source role</dt><dd>Risk evidence</dd></div><div><dt>Directness</dt><dd>Adjacent task</dd></div><div><dt>Study design</dt><dd>Personal-attribute inference study</dd></div><div><dt>Vendor-authored</dt><dd>No</dd></div><div><dt>Developer-evaluated</dt><dd>Yes</dd></div><div><dt>Publication status</dt><dd>Peer-reviewed</dd></div><div><dt>Model evaluated</dt><dd>Multiple language models, including GPT-4</dd></div><div><dt>Source provenance</dt><dd>ETH Zurich researchers designed and tested a workflow for inferring personal attributes from text with existing language models. They evaluated the workflow on Reddit histories.</dd></div><div><dt>DOI</dt><dd>10.48550/arXiv.2310.07298</dd></div></dl>
-<p><a href="https://arxiv.org/pdf/2310.07298">Verify authorship and evaluation</a></p>
+<div class="source-byline source-note"><span>Staab et al. · ICLR · 2024 · Privacy risk benchmark</span>
+<dl class="source-flags"><div><dt>Vendor-authored</dt><dd>No</dd></div><div><dt>Developer-evaluated</dt><dd><strong>Yes</strong></dd></div></dl></div>
 <p><strong>Finding.</strong> Models inferred personal attributes from writers’ Reddit histories, including location and income. Removing obvious identifiers left contextual clues.</p><p><strong>Limitation.</strong> The outcome was attribute inference from public posts. Co-workers with local knowledge may recognize someone from fewer details.</p>
+<dl class="facts"><div><dt>Source role</dt><dd>Risk evidence</dd></div><div><dt>Directness</dt><dd>Adjacent task</dd></div><div><dt>Study design</dt><dd>Personal-attribute inference study</dd></div><div><dt>Publication status</dt><dd>Peer-reviewed</dd></div><div><dt>Model evaluated</dt><dd>Multiple language models, including GPT-4</dd></div><div><dt>Source provenance</dt><dd>ETH Zurich researchers designed and tested a workflow for inferring personal attributes from text with existing language models. They evaluated the workflow on Reddit histories.</dd></div><div><dt>DOI</dt><dd>10.48550/arXiv.2310.07298</dd></div></dl>
+<p><a href="https://arxiv.org/pdf/2310.07298">Verify authorship and evaluation</a></p>
 
 </article>
 
 <h3>Context</h3>
 <article class="public-source">
 <h4><a href="https://doi.org/10.1162/coli_a_00458">The Text Anonymization Benchmark (TAB): A Dedicated Corpus and Evaluation Framework for Text Anonymization</a></h4>
-<p class="source-note">Pilán et al. · Computational Linguistics · 2022 · Adjacent benchmark</p>
-<dl class="facts"><div><dt>Source role</dt><dd>Context</dd></div><div><dt>Directness</dt><dd>Adjacent task</dd></div><div><dt>Study design</dt><dd>Annotated anonymization benchmark</dd></div><div><dt>Vendor-authored</dt><dd>No</dd></div><div><dt>Developer-evaluated</dt><dd>Yes</dd></div><div><dt>Publication status</dt><dd>Peer-reviewed</dd></div><div><dt>Model evaluated</dt><dd>Baseline anonymization models · no generative assistant outcome</dd></div><div><dt>Source provenance</dt><dd>Norwegian Computing Center and university researchers evaluated several anonymizers, including a Longformer that they fine-tuned on masking decisions in their own court-case corpus.</dd></div><div><dt>DOI</dt><dd>10.1162/coli_a_00458</dd></div></dl>
-<p><a href="https://arxiv.org/pdf/2202.00443">Verify authorship and evaluation</a></p>
+<div class="source-byline source-note"><span>Pilán et al. · Computational Linguistics · 2022 · Adjacent benchmark</span>
+<dl class="source-flags"><div><dt>Vendor-authored</dt><dd>No</dd></div><div><dt>Developer-evaluated</dt><dd><strong>Yes</strong></dd></div></dl></div>
 <p><strong>Finding.</strong> The TAB study annotated 1,268 European Court of Human Rights cases and tested baseline anonymization models on privacy protection and retained utility.</p><p><strong>Limitation.</strong> Legal text differs from workplace comments. Names are only one of several kinds of identifying information.</p>
+<dl class="facts"><div><dt>Source role</dt><dd>Context</dd></div><div><dt>Directness</dt><dd>Adjacent task</dd></div><div><dt>Study design</dt><dd>Annotated anonymization benchmark</dd></div><div><dt>Publication status</dt><dd>Peer-reviewed</dd></div><div><dt>Model evaluated</dt><dd>Baseline anonymization models · no generative assistant outcome</dd></div><div><dt>Source provenance</dt><dd>Norwegian Computing Center and university researchers evaluated several anonymizers, including a Longformer that they fine-tuned on masking decisions in their own court-case corpus.</dd></div><div><dt>DOI</dt><dd>10.1162/coli_a_00458</dd></div></dl>
+<p><a href="https://arxiv.org/pdf/2202.00443">Verify authorship and evaluation</a></p>
 
 </article></section>
+<nav class="publication-actions" aria-label="Community survey"><a href="../../#survey/protect-privacy">Share your experience in the survey</a><a href="../../#results/protect-privacy">See results for this skill</a></nav>
+<nav class="workflow-next no-print" aria-label="Continue through the workflow"><h2>Next skill in Governance &amp; assurance</h2><div class="publication-actions"><a href="../monitor-ai/">Measure AI use and impact →</a></div></nav>
 <p class="source-note no-print">Use your browser’s Print command to print this skill or save a PDF.</p>
 <nav class="publication-actions" aria-label="Return to the skill directory"><a href="../#governance">← Back to Governance &amp; assurance skills</a></nav>
 </div></main>

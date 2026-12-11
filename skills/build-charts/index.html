@@ -17,7 +17,7 @@
 <meta property="og:image:alt" content="Build decision charts · C · Use with checks">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="../../assets/build/fonts.34578fb7feb8e6c7.css">
-<link rel="stylesheet" href="../../assets/build/static.b3c35348616aca55.css">
+<link rel="stylesheet" href="../../assets/build/static.f6c0269eb0794edb.css">
 <link rel="stylesheet" href="../../assets/build/print.3a13b67a2cf3db6d.css">
 </head><body>
 <a class="skip" href="#content">Skip to content</a>
@@ -27,16 +27,16 @@
 <h1>Build decision charts</h1><p class="lead">Select the comparison, chart and annotations a leader needs to see a change in workforce outcomes.</p>
 <section id="verdict" class="decision" aria-label="Editorial verdict"><h2>Verdict</h2><p>Use AI to prototype a chart. Recalculate the plotted comparison before a manager sees it.</p>
 <dl class="facts"><div><dt>Evidence grade</dt><dd>C</dd></div><div><dt>Recommended stance</dt><dd>Use with checks</dd></div><div><dt>Main risk</dt><dd>Accuracy</dd></div><div><dt>Last reviewed</dt><dd>2026-12-11</dd></div></dl>
+<nav class="publication-actions skill-publication-actions" aria-label="Skill actions"><a href="#pilot">Pilot plan</a><a href="../../#results/build-charts">See results for this skill</a><a href="../../#survey/build-charts">Answer the survey for this skill</a></nav>
 
 <p class="no-print"><a href="../../reviews/2026-12-11-grades/#rating-build-charts">View this skill’s Edition 3.1 grade record</a></p></section>
-<nav class="publication-actions" aria-label="Skill actions"><a href="../../#survey/build-charts">Answer the survey for this skill</a><a href="../../#results/build-charts">See results for this skill</a></nav>
 <section id="checks"><p class="eyebrow">Editorial guidance</p><h2>Using AI for this task</h2>
 <h3>Practical application</h3><p>Ask for chart alternatives or transformations. Verify the unit, denominator, scale and comparison group before a chart reaches a manager.</p>
 <h3>Example of use</h3><p>Give an assistant an approved aggregate table and a decision question, then use it to create or revise a chart that the team checks against the source.</p>
 <h3>Typical failure</h3><p>A headcount line uses the number of job records instead of distinct people.</p>
 <h3>How to check the output</h3><p>Recalculate two plotted values from the source table and ask a colleague to identify the comparison group, time period and units from the chart alone.</p>
-<h3>Starter prompt</h3><blockquote>Create a chart from this approved aggregate table for the stated decision. Identify the unit, denominator and comparison. Include the values used to plot it.</blockquote>
-<h3>Output checklist</h3><ul><li>Trace values to the aggregate table.</li><li>Check axis, units and period alignment.</li><li>Ask a colleague to read the chart unaided.</li></ul>
+<h3 id="starter-tools" tabindex="-1">Starter prompt and checklist</h3><blockquote>Create a chart from this approved aggregate table for the stated decision. Identify the unit, denominator and comparison. Include the values used to plot it.</blockquote>
+<h4>Output checklist</h4><ul><li>Trace values to the aggregate table.</li><li>Check axis, units and period alignment.</li><li>Ask a colleague to read the chart unaided.</li></ul>
 <a href="../../downloads/checklists/build-charts.md" download>Download checklist (Markdown)</a></section>
 <section id="pilot"><p class="eyebrow">Editorial pilot plan</p><h2>Feasibility and safety pilot</h2>
 <p class="lead">Can assisted chart drafting reduce authoring time while preserving accurate comparisons?</p>
@@ -46,31 +46,36 @@
 <h3>Assistance evidence</h3>
 <article class="public-source">
 <h4><a href="https://doi.org/10.1145/3706598.3713296">Data Formulator 2: Iterative Creation of Data Visualizations, with AI Transforming Data Along the Way</a></h4>
-<p class="source-note">Wang et al. · CHI · 2025 · Adjacent user study</p>
-<dl class="facts"><div><dt>Source role</dt><dd>Assistance evidence</dd></div><div><dt>Directness</dt><dd>Adjacent task</dd></div><div><dt>Study design</dt><dd>Prototype user study</dd></div><div><dt>Vendor-authored</dt><dd>Mixed</dd></div><div><dt>Developer-evaluated</dt><dd>Yes</dd></div><div><dt>Publication status</dt><dd>Peer-reviewed</dd></div><div><dt>Model evaluated</dt><dd>GPT-3.5-turbo in the user study</dd></div><div><dt>Source provenance</dt><dd>Four authors list Microsoft Research and Bongshin Lee lists Yonsei University. The team built Data Formulator 2 and studied eight participants using it to create and revise visualizations.</dd></div><div><dt>DOI</dt><dd>10.1145/3706598.3713296</dd></div></dl>
-<p><a href="https://arxiv.org/pdf/2408.16119">Verify authorship and evaluation</a></p>
+<div class="source-byline source-note"><span>Wang et al. · CHI · 2025 · Adjacent user study</span>
+<dl class="source-flags"><div><dt>Vendor-authored</dt><dd>Mixed</dd></div><div><dt>Developer-evaluated</dt><dd><strong>Yes</strong></dd></div></dl></div>
 <p><strong>Finding.</strong> Eight participants used Data Formulator 2 to build and revise visualizations by combining graphical controls and natural-language instructions for data transformation.</p><p><strong>Limitation.</strong> This small tool study demonstrated an authoring workflow. It did not estimate time saved across teams or the quality of managers’ decisions.</p>
+<dl class="facts"><div><dt>Source role</dt><dd>Assistance evidence</dd></div><div><dt>Directness</dt><dd>Adjacent task</dd></div><div><dt>Study design</dt><dd>Prototype user study</dd></div><div><dt>Publication status</dt><dd>Peer-reviewed</dd></div><div><dt>Model evaluated</dt><dd>GPT-3.5-turbo in the user study</dd></div><div><dt>Source provenance</dt><dd>Four authors list Microsoft Research and Bongshin Lee lists Yonsei University. The team built Data Formulator 2 and studied eight participants using it to create and revise visualizations.</dd></div><div><dt>DOI</dt><dd>10.1145/3706598.3713296</dd></div></dl>
+<p><a href="https://arxiv.org/pdf/2408.16119">Verify authorship and evaluation</a></p>
 
 </article>
 <article class="public-source">
 <h4><a href="https://doi.org/10.1109/TVCG.2024.3456320">VisEval: A Benchmark for Data Visualization in the Era of Large Language Models</a></h4>
-<p class="source-note">Chen et al. · IEEE Transactions on Visualization and Computer Graphics · 2024 · Visualization benchmark</p>
-<dl class="facts"><div><dt>Source role</dt><dd>Assistance evidence</dd></div><div><dt>Directness</dt><dd>Adjacent task</dd></div><div><dt>Study design</dt><dd>Ground-truth visualization benchmark</dd></div><div><dt>Vendor-authored</dt><dd>Mixed</dd></div><div><dt>Developer-evaluated</dt><dd>Yes</dd></div><div><dt>Publication status</dt><dd>Peer-reviewed</dd></div><div><dt>Model evaluated</dt><dd>GPT-3.5, GPT-4, Gemini and open-model comparisons</dd></div><div><dt>Evaluation date</dt><dd>Exact model run date unverified for this result</dd></div><div><dt>Source provenance</dt><dd>Microsoft Research and ShanghaiTech authors benchmarked chart-generation systems. Their comparison included Microsoft’s LIDA and a CoML4VIS prompt variant that the study authors modified and tested.</dd></div><div><dt>DOI</dt><dd>10.1109/TVCG.2024.3456320</dd></div></dl>
-<p><a href="https://arxiv.org/pdf/2407.00981">Verify authorship and evaluation</a></p>
+<div class="source-byline source-note"><span>Chen et al. · IEEE Transactions on Visualization and Computer Graphics · 2024 · Visualization benchmark</span>
+<dl class="source-flags"><div><dt>Vendor-authored</dt><dd>Mixed</dd></div><div><dt>Developer-evaluated</dt><dd><strong>Yes</strong></dd></div></dl></div>
 <p><strong>Finding.</strong> VisEval paired 2,524 requests across 146 databases with expected outputs. Its checks distinguish code that runs from charts that encode the requested data correctly and remain readable.</p><p><strong>Limitation.</strong> A chart that passes these tests may still invite a manager to compare unequal populations or overread a small change.</p>
+<dl class="facts"><div><dt>Source role</dt><dd>Assistance evidence</dd></div><div><dt>Directness</dt><dd>Adjacent task</dd></div><div><dt>Study design</dt><dd>Ground-truth visualization benchmark</dd></div><div><dt>Publication status</dt><dd>Peer-reviewed</dd></div><div><dt>Model evaluated</dt><dd>GPT-3.5, GPT-4, Gemini and open-model comparisons</dd></div><div><dt>Evaluation date</dt><dd>Exact model run date unverified for this result</dd></div><div><dt>Source provenance</dt><dd>Microsoft Research and ShanghaiTech authors benchmarked chart-generation systems. Their comparison included Microsoft’s LIDA and a CoML4VIS prompt variant that the study authors modified and tested.</dd></div><div><dt>DOI</dt><dd>10.1109/TVCG.2024.3456320</dd></div></dl>
+<p><a href="https://arxiv.org/pdf/2407.00981">Verify authorship and evaluation</a></p>
 
 </article>
 
 <h3>Usage signal</h3>
 <article class="public-source">
 <h4><a href="https://www.anthropic.com/research/economic-index-june-2026-report">Anthropic Economic Index report: Cadences</a></h4>
-<p class="source-note">Anthropic · Claude chat and Cowork · 2026 · Task usage proxy</p>
-<dl class="facts"><div><dt>Source role</dt><dd>Usage signal</dd></div><div><dt>Directness</dt><dd>Usage proxy</dd></div><div><dt>Study design</dt><dd>Provider usage telemetry</dd></div><div><dt>Vendor-authored</dt><dd>Yes</dd></div><div><dt>Developer-evaluated</dt><dd>No</dd></div><div><dt>Publication status</dt><dd>Grey literature</dd></div><div><dt>Model evaluated</dt><dd>Claude chat and Cowork · multiple model versions</dd></div><div><dt>Observation period</dt><dd>May 2026</dd></div><div><dt>Source provenance</dt><dd>Anthropic classified conversations on its own products. The cited task shares describe use and do not assess the quality of Claude’s work.</dd></div></dl>
-<p><a href="https://www.anthropic.com/research/economic-index-june-2026-report">Verify authorship and evaluation</a></p>
+<div class="source-byline source-note"><span>Anthropic · Claude chat and Cowork · 2026 · Task usage proxy</span>
+<dl class="source-flags"><div><dt>Vendor-authored</dt><dd><strong>Yes</strong></dd></div><div><dt>Developer-evaluated</dt><dd>No</dd></div></dl></div>
 <p><strong>Finding.</strong> Presenting survey summaries and graphs · 42% augmentation, 58% automation among classified collaboration patterns.</p><p><strong>Limitation.</strong> O*NET 7545 · “none” among all matched interactions: 0%.</p>
+<dl class="facts"><div><dt>Source role</dt><dd>Usage signal</dd></div><div><dt>Directness</dt><dd>Usage proxy</dd></div><div><dt>Study design</dt><dd>Provider usage telemetry</dd></div><div><dt>Publication status</dt><dd>Grey literature</dd></div><div><dt>Model evaluated</dt><dd>Claude chat and Cowork · multiple model versions</dd></div><div><dt>Observation period</dt><dd>May 2026</dd></div><div><dt>Source provenance</dt><dd>Anthropic classified conversations on its own products. The cited task shares describe use and do not assess the quality of Claude’s work.</dd></div></dl>
+<p><a href="https://www.anthropic.com/research/economic-index-june-2026-report">Verify authorship and evaluation</a></p>
 <a href="https://huggingface.co/datasets/Anthropic/EconomicIndex/blob/4e5f69fab13a9c3f7d0dcc31a6f893a9818738f6/release_2026_06_26/data/aei_claude_ai_2026-06-26.csv">Source data</a>
 </article>
 </section>
+<nav class="publication-actions" aria-label="Community survey"><a href="../../#survey/build-charts">Share your experience in the survey</a><a href="../../#results/build-charts">See results for this skill</a></nav>
+<nav class="workflow-next no-print" aria-label="Continue through the workflow"><h2>Next skill in Reporting &amp; adoption</h2><div class="publication-actions"><a href="../write-briefs/">Write manager briefings →</a></div></nav>
 <p class="source-note no-print">Use your browser’s Print command to print this skill or save a PDF.</p>
 <nav class="publication-actions" aria-label="Return to the skill directory"><a href="../#delivery">← Back to Reporting &amp; adoption skills</a></nav>
 </div></main>

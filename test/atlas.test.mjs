@@ -3,6 +3,7 @@ import {readFile} from 'node:fs/promises';
 import test from 'node:test';
 import {mapView, readRoute, routeHash} from '../routes.js';
 import {oversightArea, workflowPhases} from '../workflow.js';
+import {gradeDistribution, nextWorkflowStep} from '../workflow-model.js';
 import {profiles} from '../survey.js';
 
 const {areas} = JSON.parse(await readFile(new URL('../evidence.json', import.meta.url), 'utf8'));
@@ -83,6 +84,29 @@ test('the workflow covers every work area once and legacy matrix links still ope
   }
   assert.equal(mapView(parse('#map?view=workflow&area=data&stage=listening')), 'workflow');
   assert.equal(parse('#map?stage=unknown').stage, undefined);
+});
+
+test('the evidence key counts each skill once, distinguishes missing direct evidence, and follows the rubric', () => {
+  const grades = ['C', 'No direct evidence', 'A', 'D', 'C', 'B'];
+  assert.deepEqual(gradeDistribution(grades.map(grade => ({grade}))).map(({grade, count}) => [grade, count]),
+    [['A', 1], ['B', 1], ['C', 2], ['D', 1], ['No direct evidence', 1]]);
+  for (const area of areas) {
+    assert.equal(gradeDistribution(area.skills).reduce((sum, item) => sum + item.count, 0), area.skills.length);
+  }
+});
+
+test('walking a work area follows its skills, keeps evidence-gathering paths parallel and ends governance independently', () => {
+  const branches = {consulting: ['data', 'listening'], data: ['analysis'], listening: ['analysis'], analysis: ['delivery']};
+  for (const area of areas) {
+    for (const [i, skill] of area.skills.slice(0, -1).entries()) {
+      assert.deepEqual(nextWorkflowStep(areas, area, skill), {kind: 'skill', skill: area.skills[i + 1]});
+    }
+    const next = nextWorkflowStep(areas, area, area.skills.at(-1));
+    if (branches[area.id]) {
+      assert.equal(next.kind, 'stage');
+      assert.deepEqual(next.areas.map(item => item.id), branches[area.id]);
+    } else assert.deepEqual(next, {kind: 'end'});
+  }
 });
 
 test('skill, pilot, cohort and list context round-trip through the survey, results and methods', () => {

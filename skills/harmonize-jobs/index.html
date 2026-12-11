@@ -17,7 +17,7 @@
 <meta property="og:image:alt" content="Map jobs and skills · C · Pilot first">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="../../assets/build/fonts.34578fb7feb8e6c7.css">
-<link rel="stylesheet" href="../../assets/build/static.b3c35348616aca55.css">
+<link rel="stylesheet" href="../../assets/build/static.f6c0269eb0794edb.css">
 <link rel="stylesheet" href="../../assets/build/print.3a13b67a2cf3db6d.css">
 </head><body>
 <a class="skip" href="#content">Skip to content</a>
@@ -27,26 +27,27 @@
 <h1>Map jobs and skills</h1><p class="lead">Match local job titles and skill terms to a shared taxonomy without losing meaningful differences.</p>
 <section id="verdict" class="decision" aria-label="Editorial verdict"><h2>Verdict</h2><p>Pilot suggested job-family or skill matches. Send ambiguous titles to a job analyst.</p>
 <dl class="facts"><div><dt>Evidence grade</dt><dd>C</dd></div><div><dt>Recommended stance</dt><dd>Pilot first</dd></div><div><dt>Main risk</dt><dd>Validity</dd></div><div><dt>Last reviewed</dt><dd>2026-12-11</dd></div></dl>
+<nav class="publication-actions skill-publication-actions" aria-label="Skill actions"><a href="#starter-tools">Starter prompt and checklist</a><a href="../../#results/harmonize-jobs">See results for this skill</a><a href="../../#survey/harmonize-jobs">Answer the survey for this skill</a></nav>
 <p id="grade-rationale"><strong>Grade rationale.</strong> JobSkape’s developers evaluated skill extraction and matching in vacancy text. Mapping an internal job title to an employer’s role, level and skill taxonomy requires a different reference answer. JobBERT evaluated a non-generative encoder, and the ILO estimated occupational exposure.</p>
 <p class="no-print"><a href="../../reviews/2026-12-11-grades/#rating-harmonize-jobs">View this skill’s Edition 3.1 grade record</a></p></section>
-<nav class="publication-actions" aria-label="Skill actions"><a href="../../#survey/harmonize-jobs">Answer the survey for this skill</a><a href="../../#results/harmonize-jobs">See results for this skill</a></nav>
 <section id="checks"><p class="eyebrow">Editorial guidance</p><h2>Using AI for this task</h2>
 <h3>Practical application</h3><p>Rank possible matches for an analyst. A role title or vacancy requirement alone gives weak evidence of an individual employee’s proficiency.</p>
 <h3>Example of use</h3><p>Use a generative model to suggest a shortlist of job-family or skill matches from a role description, with a reason an analyst can check against the catalogue.</p>
 <h3>Typical failure</h3><p>A “lead” title maps to a manager level even though the role has no reports.</p>
 <h3>How to check the output</h3><p>Give a job analyst a sample of proposed matches, including ambiguous titles. Have them compare the duties in the source descriptions with the duties of the suggested roles.</p>
-<h3>Starter prompt</h3><blockquote>Suggest up to three catalogue entries for this role description. Quote the supporting duties. Leave the match unresolved if the duties do not distinguish them.</blockquote>
-<h3>Output checklist</h3><ul><li>Use versioned catalogue labels.</li><li>Check ambiguous and multilingual titles.</li><li>Keep level and proficiency as separate judgments.</li></ul>
+<h3 id="starter-tools" tabindex="-1">Starter prompt and checklist</h3><blockquote>Suggest up to three catalogue entries for this role description. Quote the supporting duties. Leave the match unresolved if the duties do not distinguish them.</blockquote>
+<h4>Output checklist</h4><ul><li>Use versioned catalogue labels.</li><li>Check ambiguous and multilingual titles.</li><li>Keep level and proficiency as separate judgments.</li></ul>
 <a href="../../downloads/checklists/harmonize-jobs.md" download>Download checklist (Markdown)</a></section>
 
 <section id="evidence"><h2>What the evidence covers</h2><p>JobSkape generated candidate skill labels from vacancy text and tested them against annotated examples. An internal job catalogue also encodes level, duties and local naming conventions. The study provides no accuracy estimate for that mapping.</p>
 <h3>Assistance evidence</h3>
 <article class="public-source">
 <h4><a href="https://aclanthology.org/2024.nlp4hr-1.4/">JobSkape: A Framework for Generating Synthetic Job Postings to Enhance Skill Matching</a></h4>
-<p class="source-note">Magron et al. · NLP4HR 2024 · 2024 · HR task benchmark</p>
-<dl class="facts"><div><dt>Source role</dt><dd>Assistance evidence</dd></div><div><dt>Directness</dt><dd>Adjacent task</dd></div><div><dt>Study design</dt><dd>Labeled skill-matching benchmark</dd></div><div><dt>Vendor-authored</dt><dd>No</dd></div><div><dt>Developer-evaluated</dt><dd>Yes</dd></div><div><dt>Publication status</dt><dd>Workshop paper</dd></div><div><dt>Model evaluated</dt><dd>GPT-3.5 generation and GPT-4 matching comparisons</dd></div><div><dt>Evaluation date</dt><dd>Exact model run date unverified for this result</dd></div><div><dt>Source provenance</dt><dd>EPFL and IT University of Copenhagen researchers developed JobSkape and evaluated its skill-matching pipeline on job-ad text. The published workshop paper compares outputs with labeled skills.</dd></div><div><dt>DOI</dt><dd>10.18653/v1/2024.nlp4hr-1.4</dd></div></dl>
-<p><a href="https://aclanthology.org/2024.nlp4hr-1.4/">Verify authorship and evaluation</a></p>
+<div class="source-byline source-note"><span>Magron et al. · NLP4HR 2024 · 2024 · HR task benchmark</span>
+<dl class="source-flags"><div><dt>Vendor-authored</dt><dd>No</dd></div><div><dt>Developer-evaluated</dt><dd><strong>Yes</strong></dd></div></dl></div>
 <p><strong>Finding.</strong> The researchers generated synthetic job-ad examples and tested skill extraction and matching on real job-ad text. Their pipeline improved on comparison methods for some matching tasks.</p><p><strong>Limitation.</strong> Success at matching a written skill describes the text. An internal proficiency rating requires separate evidence.</p>
+<dl class="facts"><div><dt>Source role</dt><dd>Assistance evidence</dd></div><div><dt>Directness</dt><dd>Adjacent task</dd></div><div><dt>Study design</dt><dd>Labeled skill-matching benchmark</dd></div><div><dt>Publication status</dt><dd>Workshop paper</dd></div><div><dt>Model evaluated</dt><dd>GPT-3.5 generation and GPT-4 matching comparisons</dd></div><div><dt>Evaluation date</dt><dd>Exact model run date unverified for this result</dd></div><div><dt>Source provenance</dt><dd>EPFL and IT University of Copenhagen researchers developed JobSkape and evaluated its skill-matching pipeline on job-ad text. The published workshop paper compares outputs with labeled skills.</dd></div><div><dt>DOI</dt><dd>10.18653/v1/2024.nlp4hr-1.4</dd></div></dl>
+<p><a href="https://aclanthology.org/2024.nlp4hr-1.4/">Verify authorship and evaluation</a></p>
 
 </article>
 
@@ -54,20 +55,24 @@
 <h3>Context</h3>
 <article class="public-source">
 <h4><a href="https://arxiv.org/abs/2109.09605">JobBERT: Understanding Job Titles through Skills</a></h4>
-<p class="source-note">Decorte et al. · FEAST workshop · 2021 · HR task benchmark</p>
-<dl class="facts"><div><dt>Source role</dt><dd>Context</dd></div><div><dt>Directness</dt><dd>HR task</dd></div><div><dt>Study design</dt><dd>Labeled retrieval benchmark</dd></div><div><dt>Vendor-authored</dt><dd>Mixed</dd></div><div><dt>Developer-evaluated</dt><dd>Yes</dd></div><div><dt>Publication status</dt><dd>Workshop paper</dd></div><div><dt>Model evaluated</dt><dd>JobBERT · encoder for job titles</dd></div><div><dt>Source provenance</dt><dd>Ghent University–imec and skills-technology provider TechWolf are credited, with Decorte affiliated to both. The authors trained JobBERT and tested their own encoder on title normalization.</dd></div><div><dt>DOI</dt><dd>10.48550/arXiv.2109.09605</dd></div></dl>
-<p><a href="https://arxiv.org/pdf/2109.09605">Verify authorship and evaluation</a></p>
+<div class="source-byline source-note"><span>Decorte et al. · FEAST workshop · 2021 · HR task benchmark</span>
+<dl class="source-flags"><div><dt>Vendor-authored</dt><dd>Mixed</dd></div><div><dt>Developer-evaluated</dt><dd><strong>Yes</strong></dd></div></dl></div>
 <p><strong>Finding.</strong> JobBERT learned from titles and skill labels in vacancies. It outperformed generic sentence encoders on the authors’ job-title normalization benchmark.</p><p><strong>Limitation.</strong> Public vacancies and a published taxonomy can differ from an employer’s titles, levels and languages.</p>
+<dl class="facts"><div><dt>Source role</dt><dd>Context</dd></div><div><dt>Directness</dt><dd>HR task</dd></div><div><dt>Study design</dt><dd>Labeled retrieval benchmark</dd></div><div><dt>Publication status</dt><dd>Workshop paper</dd></div><div><dt>Model evaluated</dt><dd>JobBERT · encoder for job titles</dd></div><div><dt>Source provenance</dt><dd>Ghent University–imec and skills-technology provider TechWolf are credited, with Decorte affiliated to both. The authors trained JobBERT and tested their own encoder on title normalization.</dd></div><div><dt>DOI</dt><dd>10.48550/arXiv.2109.09605</dd></div></dl>
+<p><a href="https://arxiv.org/pdf/2109.09605">Verify authorship and evaluation</a></p>
 
 </article>
 <article class="public-source">
 <h4><a href="https://doi.org/10.54394/HETP0387">Generative AI and Jobs: A Refined Global Index of Occupational Exposure</a></h4>
-<p class="source-note">Gmyrek et al. · International Labour Organization and NASK · 2025 · Task exposure estimate</p>
-<dl class="facts"><div><dt>Source role</dt><dd>Context</dd></div><div><dt>Directness</dt><dd>Context only</dd></div><div><dt>Study design</dt><dd>Expert-informed exposure index</dd></div><div><dt>Vendor-authored</dt><dd>No</dd></div><div><dt>Developer-evaluated</dt><dd>No</dd></div><div><dt>Publication status</dt><dd>Grey literature</dd></div><div><dt>Model evaluated</dt><dd>Multi-stage scoring · no model assistance outcome</dd></div><div><dt>Source provenance</dt><dd>ILO and NASK researchers and public-sector or academic colleagues produced occupational exposure scores. The cited estimates describe potential exposure and do not test an assistant’s work output.</dd></div><div><dt>DOI</dt><dd>10.54394/HETP0387</dd></div></dl>
-<p><a href="https://www.ilo.org/sites/default/files/2025-05/WP140_web.pdf">Verify authorship and evaluation</a></p>
+<div class="source-byline source-note"><span>Gmyrek et al. · International Labour Organization and NASK · 2025 · Task exposure estimate</span>
+<dl class="source-flags"><div><dt>Vendor-authored</dt><dd>No</dd></div><div><dt>Developer-evaluated</dt><dd>No</dd></div></dl></div>
 <p><strong>Finding.</strong> For personnel and careers professionals (ISCO-08 2423), the ILO estimates exposure at 0.505 on a 0–1 scale for preparing occupational information or working on classification systems. It scores studying jobs and writing descriptions at 0.53, and advising on job analysis, workforce research and planning at 0.385.</p><p><strong>Limitation.</strong> The scores estimate the technical potential for generative AI to perform each task. The study did not test the accuracy of matching jobs to an employer’s role catalogue.</p>
+<dl class="facts"><div><dt>Source role</dt><dd>Context</dd></div><div><dt>Directness</dt><dd>Context only</dd></div><div><dt>Study design</dt><dd>Expert-informed exposure index</dd></div><div><dt>Publication status</dt><dd>Grey literature</dd></div><div><dt>Model evaluated</dt><dd>Multi-stage scoring · no model assistance outcome</dd></div><div><dt>Source provenance</dt><dd>ILO and NASK researchers and public-sector or academic colleagues produced occupational exposure scores. The cited estimates describe potential exposure and do not test an assistant’s work output.</dd></div><div><dt>DOI</dt><dd>10.54394/HETP0387</dd></div></dl>
+<p><a href="https://www.ilo.org/sites/default/files/2025-05/WP140_web.pdf">Verify authorship and evaluation</a></p>
 <a href="https://github.com/pgmyrek/2025_GenAI_scores_ISCO08/blob/ce5fc25c2a0db2757c5bfa797c4cfc8b408431ea/output_data.json">Source data</a>
 </article></section>
+<nav class="publication-actions" aria-label="Community survey"><a href="../../#survey/harmonize-jobs">Share your experience in the survey</a><a href="../../#results/harmonize-jobs">See results for this skill</a></nav>
+<nav class="workflow-next no-print" aria-label="Continue through the workflow"><h2>Next skill in Data foundations</h2><div class="publication-actions"><a href="../validate-data/">Check data quality →</a></div></nav>
 <p class="source-note no-print">Use your browser’s Print command to print this skill or save a PDF.</p>
 <nav class="publication-actions" aria-label="Return to the skill directory"><a href="../#data">← Back to Data foundations skills</a></nav>
 </div></main>

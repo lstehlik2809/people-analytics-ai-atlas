@@ -3,12 +3,15 @@ import {provenanceFlags, sourceDisplayValue} from '../../source-metadata.js';
 export const SITE = 'https://lstehlik2809.github.io/people-analytics-ai-atlas/';
 const ATLAS = 'People Analytics AI Atlas';
 
-export const sourceFields = [
-  ['role', 'Source role'], ['directness', 'Directness'], ['design', 'Study design'],
-  ...provenanceFlags, ['publicationStatus', 'Publication status'],
+const studyFields = [
+  ['role', 'Source role'], ['directness', 'Directness'], ['design', 'Study design']
+];
+const documentationFields = [
+  ['publicationStatus', 'Publication status'],
   ['model', 'Model evaluated'], ['evaluationDate', 'Evaluation date'], ['observedPeriod', 'Observation period'],
   ['provenance', 'Source provenance'], ['doi', 'DOI']
 ];
+export const sourceFields = [...studyFields, ...provenanceFlags, ...documentationFields];
 export const pilotFields = [
   ['input', 'Prepare the inputs'], ['baseline', 'Set up the comparison'],
   ['check', 'Review the work'], ['outcome', 'Measure accepted work'],
@@ -69,12 +72,17 @@ ${body}
 }
 
 function sourceCard(source) {
+  const flags = provenanceFlags.map(([key, label]) => {
+    const value = sourceDisplayValue(source, key);
+    return `<div><dt>${escape(label)}</dt><dd>${value === 'Yes' ? '<strong>Yes</strong>' : escape(value)}</dd></div>`;
+  }).join('');
   return `<article class="public-source">
 <h4>${external(source.url, source.title)}</h4>
-<p class="source-note">${[source.author, source.year, source.kind].filter(Boolean).map(escape).join(' · ')}</p>
-${facts(sourceFields.map(([key, label]) => [label, sourceDisplayValue(source, key)]))}
-<p>${external(source.provenanceUrl, 'Verify authorship and evaluation')}</p>
+<div class="source-byline source-note"><span>${[source.author, source.year, source.kind].filter(Boolean).map(escape).join(' · ')}</span>
+<dl class="source-flags">${flags}</dl></div>
 <p><strong>Finding.</strong> ${escape(source.finding)}</p><p><strong>Limitation.</strong> ${escape(source.limit)}</p>
+${facts([...studyFields, ...documentationFields].map(([key, label]) => [label, source[key]]))}
+<p>${external(source.provenanceUrl, 'Verify authorship and evaluation')}</p>
 ${source.dataUrl ? external(source.dataUrl, 'Source data') : ''}
 </article>`;
 }
@@ -98,10 +106,25 @@ function pilotBlock(skill, root) {
 <nav class="publication-actions" aria-label="Pilot actions">${link(root + '#pilot/' + skill.id, 'Open the interactive pilot')}${link(root + 'downloads/pilots/' + skill.id + '.md', 'Download editable pilot template (Markdown)', true)}</nav></section>`;
 }
 
-export function skillPage(area, skill, css, reviewPath) {
+function workflowContinuation(area, nextStep) {
+  let heading = 'Choose another work area';
+  let links = link('../', 'Browse the skill directory');
+  if (nextStep.kind === 'skill') {
+    heading = 'Next skill in ' + area.title;
+    links = link('../' + nextStep.skill.id + '/', nextStep.skill.title + ' →');
+  } else if (nextStep.kind === 'stage') {
+    heading = 'Next stage · ' + nextStep.title;
+    links = nextStep.areas.map(nextArea => link('../#' + nextArea.id, nextArea.title + ' →')).join('');
+  }
+  return `<nav class="workflow-next no-print" aria-label="Continue through the workflow"><h2>${escape(heading)}</h2><div class="publication-actions">${links}</div></nav>`;
+}
+
+export function skillPage(area, skill, css, reviewPath, nextStep = {kind: 'end'}) {
   const root = '../../';
   const self = 'skills/' + skill.id + '/';
   const checklist = (skill.checklist ?? []).map(item => `<li>${escape(item)}</li>`).join('');
+  const surveyUrl = root + '#survey/' + skill.id;
+  const primaryAction = skill.pilot ? link('#pilot', 'Pilot plan') : link('#starter-tools', 'Starter prompt and checklist');
   const editorial = [['assessment', 'Practical application'], ['aiUse', 'Example of use'],
     ['failureMode', 'Typical failure'], ['outputCheck', 'How to check the output']];
   const body = `<main id="content" class="public-main"><div class="public-reading">
@@ -109,17 +132,19 @@ export function skillPage(area, skill, css, reviewPath) {
 <h1>${escape(skill.title)}</h1><p class="lead">${escape(skill.description)}</p>
 <section id="verdict" class="decision" aria-label="Editorial verdict"><h2>Verdict</h2><p>${escape(skill.verdict)}</p>
 ${facts([['Evidence grade', skill.grade], ['Recommended stance', skill.stance], ['Main risk', skill.risk], ['Last reviewed', skill.lastReviewed]])}
+<nav class="publication-actions skill-publication-actions" aria-label="Skill actions">${primaryAction}${link(root + '#results/' + skill.id, 'See results for this skill')}${link(surveyUrl, 'Answer the survey for this skill')}</nav>
 ${skill.gradeRationale ? `<p id="grade-rationale"><strong>Grade rationale.</strong> ${escape(skill.gradeRationale)}</p>` : ''}
 ${reviewPath ? `<p class="no-print">${link(root + reviewPath + '#rating-' + skill.id, 'View this skill’s Edition 3.1 grade record')}</p>` : ''}</section>
-<nav class="publication-actions" aria-label="Skill actions">${link(root + '#survey/' + skill.id, 'Answer the survey for this skill')}${link(root + '#results/' + skill.id, 'See results for this skill')}</nav>
 <section id="checks"><p class="eyebrow">Editorial guidance</p><h2>Using AI for this task</h2>
 ${editorial.filter(([key]) => skill[key]).map(([key, label]) => `<h3>${label}</h3><p>${escape(skill[key])}</p>`).join('\n')}
-<h3>Starter prompt</h3><blockquote>${escape(skill.starterPrompt)}</blockquote>
-<h3>Output checklist</h3><ul>${checklist}</ul>
+<h3 id="starter-tools" tabindex="-1">Starter prompt and checklist</h3><blockquote>${escape(skill.starterPrompt)}</blockquote>
+<h4>Output checklist</h4><ul>${checklist}</ul>
 ${link(root + 'downloads/checklists/' + skill.id + '.md', 'Download checklist (Markdown)', true)}</section>
 ${pilotBlock(skill, root)}
 <section id="evidence"><h2>What the evidence covers</h2><p>${escape(skill.evidenceSummary)}</p>
 ${sourceGroups(skill.evidence)}</section>
+<nav class="publication-actions" aria-label="Community survey">${link(surveyUrl, 'Share your experience in the survey')}${link(root + '#results/' + skill.id, 'See results for this skill')}</nav>
+${workflowContinuation(area, nextStep)}
 <p class="source-note no-print">Use your browser’s Print command to print this skill or save a PDF.</p>
 <nav class="publication-actions" aria-label="Return to the skill directory">${link('../#' + area.id, '← Back to ' + area.title + ' skills')}</nav>
 </div></main>`;

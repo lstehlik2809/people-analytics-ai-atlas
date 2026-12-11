@@ -42,8 +42,19 @@ blockquote { border-left: .2rem solid var(--line); margin: .5rem 0; padding-left
 .public-source { border-top: 1px solid var(--line); padding-block: .6rem; }
 .public-source h4 { font-size: 1.08rem; line-height: 1.3; margin: .5rem 0; }
 .public-source .facts { margin-block: .75rem; }
+.source-byline, .source-flags, .source-flags div { display: flex; flex-wrap: wrap; align-items: baseline; }
+.source-byline { gap: .1rem .85rem; margin-block: .4rem .8rem; }
+.source-flags { gap: .1rem .7rem; margin: 0; font-size: .85rem; }
+.source-flags div { gap: .25rem; }
+.source-flags dt, .source-flags dd { font-size: inherit; margin: 0; }
+.source-flags dt { font-weight: 400; }
+.source-flags strong { color: var(--ink); }
 .public-pilot-step { margin: .8rem 0; }
 .publication-actions { margin-block: 1rem; }
+.skill-publication-actions a:first-child { padding: .52rem .9rem; border-radius: .25rem; background: var(--link); color: var(--paper); font-weight: 600; text-decoration: none; }
+.skill-publication-actions a:first-child:hover { text-decoration: underline; }
+.skill-publication-actions a:first-child:focus-visible { outline-color: var(--link); }
+.workflow-next { border-top: 1px solid var(--line); margin-block: 2rem; padding-top: 1.4rem; }
 footer { border-top: 1px solid var(--line); color: var(--muted); }
 .directory-table { width: 100%; border-collapse: collapse; }
 .directory-table th, .directory-table td { text-align: left; vertical-align: top; border-bottom: 1px solid var(--line); padding: .68rem .8rem .68rem 0; }

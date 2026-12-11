@@ -86,7 +86,7 @@ async function start() {
 
   function overviewState(id) {
     const area = index.get(id)?.area;
-    return area && !route.stage && mapView(route) === 'workflow' ? {...route, stage: area.id} : route;
+    return area && !route.view && !route.stage && mapView(route) === 'workflow' ? {...route, stage: area.id} : route;
   }
 
   function showReturn() {
@@ -137,6 +137,7 @@ async function start() {
     $('.edition-links a').href = routeHash('results', '', route);
     $('footer a').href = routeHash('methods', 'editorial', route);
     if (section !== 'results') results.hide();
+    if (!inOverview) map.hideMatrix();
     if (inOverview) map.showOverview(route);
     else if (section === 'map') map.showSkill(route);
     else if (section === 'survey') survey.show(route.skillId, route);
@@ -155,6 +156,8 @@ async function start() {
         (route.skillId === previous.skillId || document.activeElement?.id === 'result-skill')) return;
     if (inOverview && previous?.page === 'map' && !previous.skillId) {
       if (document.activeElement?.closest('.matrix-tools, #matrix-head, .map-views')) return;
+      if (mapView(route) === 'workflow' && !route.stage && mapView(previous) === 'workflow' && previous.stage &&
+        map.focusWorkAreaControl(previous.stage)) return;
     }
     if (inOverview && mapView(route) === 'workflow' && route.stage) {
       map.focusWorkArea();

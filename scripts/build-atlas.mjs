@@ -5,6 +5,7 @@ import {tmpdir} from 'node:os';
 import {dirname, join} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {createAssets, linkAssets} from './publication/assets.mjs';
+import {nextWorkflowStep} from '../workflow-model.js';
 import {directoryPage, skillPage, sitemap} from './publication/pages.mjs';
 import {checklist, evidenceTable, pilotTemplate} from './publication/downloads.mjs';
 import {schema} from './publication/evidence-schema.mjs';
@@ -50,7 +51,8 @@ function generate() {
         throw new Error('Invalid or duplicate skill ID: ' + skill.id);
       }
       ids.add(skill.id);
-      write('skills/' + skill.id + '/index.html', skillPage(area, skill, css, reviewedSkills.has(skill.id) ? gradeReviewPath : undefined));
+      const reviewPath = reviewedSkills.has(skill.id) ? gradeReviewPath : undefined;
+      write('skills/' + skill.id + '/index.html', skillPage(area, skill, css, reviewPath, nextWorkflowStep(areas, area, skill)));
       write('downloads/checklists/' + skill.id + '.md', checklist(skill));
       if (skill.pilot) write('downloads/pilots/' + skill.id + '.md', pilotTemplate(skill));
       cards.push({area: area.title, id: skill.id, title: skill.title, grade: skill.grade, stance: skill.stance});

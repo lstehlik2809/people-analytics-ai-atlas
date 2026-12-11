@@ -1,4 +1,5 @@
 export const surveyApi = 'https://people-analytics-ai-atlas-survey.ludek-stehlik.workers.dev/api';
+export const unfilteredThreshold = 10;
 
 async function getJson(url, signal) {
   const timeout = AbortSignal.timeout(6000);
@@ -11,7 +12,7 @@ async function getJson(url, signal) {
 }
 
 function assertWave(data, filtered) {
-  if (data?.version !== 3 || !data.skills || !data.submissions || data.threshold !== (filtered ? 20 : 10)) {
+  if (data?.version !== 3 || !data.skills || !data.submissions || data.threshold !== (filtered ? 20 : unfilteredThreshold)) {
     throw new Error('Unexpected survey wave or disclosure threshold');
   }
 }

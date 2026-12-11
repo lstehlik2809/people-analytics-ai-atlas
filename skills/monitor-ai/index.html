@@ -17,7 +17,7 @@
 <meta property="og:image:alt" content="Measure AI use and impact · No direct evidence · Pilot first">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="../../assets/build/fonts.34578fb7feb8e6c7.css">
-<link rel="stylesheet" href="../../assets/build/static.b3c35348616aca55.css">
+<link rel="stylesheet" href="../../assets/build/static.f6c0269eb0794edb.css">
 <link rel="stylesheet" href="../../assets/build/print.3a13b67a2cf3db6d.css">
 </head><body>
 <a class="skip" href="#content">Skip to content</a>
@@ -27,16 +27,16 @@
 <h1>Measure AI use and impact</h1><p class="lead">Track which tasks use AI, who reviews the output and whether quality or effort changes.</p>
 <section id="verdict" class="decision" aria-label="Editorial verdict"><h2>Verdict</h2><p>Trial generated usage labels on a human-coded sample before reporting adoption or impact.</p>
 <dl class="facts"><div><dt>Evidence grade</dt><dd>No direct evidence</dd></div><div><dt>Recommended stance</dt><dd>Pilot first</dd></div><div><dt>Main risk</dt><dd>Validity</dd></div><div><dt>Last reviewed</dt><dd>2026-12-11</dd></div></dl>
+<nav class="publication-actions skill-publication-actions" aria-label="Skill actions"><a href="#starter-tools">Starter prompt and checklist</a><a href="../../#results/monitor-ai">See results for this skill</a><a href="../../#survey/monitor-ai">Answer the survey for this skill</a></nav>
 <p id="grade-rationale"><strong>Grade rationale.</strong> Anthropic reports that a simpler classifier agreed more often with one researcher about apparent task success. The report gives neither the agreement rate nor the number of cases compared. None of the listed studies checks whether AI-assisted monitoring captures the quality or effort of completed PA work.</p>
 <p class="no-print"><a href="../../reviews/2026-12-11-grades/#rating-monitor-ai">View this skill’s Edition 3.1 grade record</a></p></section>
-<nav class="publication-actions" aria-label="Skill actions"><a href="../../#survey/monitor-ai">Answer the survey for this skill</a><a href="../../#results/monitor-ai">See results for this skill</a></nav>
 <section id="checks"><p class="eyebrow">Editorial guidance</p><h2>Using AI for this task</h2>
 <h3>Practical application</h3><p>Record tool use, corrections and time to an accepted output. Compare similar work under a credible baseline and examine differences by experience level.</p>
 <h3>Example of use</h3><p>Have an assistant classify approved workflow records by task and review step or summarize logged corrections. Compare its labels with a human-coded sample before using them to report adoption.</p>
 <h3>Typical failure</h3><p>Logged prompts are counted as accepted outputs even when analysts discard their drafts.</p>
 <h3>How to check the output</h3><p>Sample completed cases and compare the logs with the actual corrections and review time, including drafts that staff rejected.</p>
-<h3>Starter prompt</h3><blockquote>Classify each approved record by task, review step and accepted or rejected outcome. Mark missing fields unknown. Preserve the reference to the original record.</blockquote>
-<h3>Output checklist</h3><ul><li>Define the unit of work before counting.</li><li>Check model labels against human-coded logs.</li><li>Include review time and discarded drafts.</li></ul>
+<h3 id="starter-tools" tabindex="-1">Starter prompt and checklist</h3><blockquote>Classify each approved record by task, review step and accepted or rejected outcome. Mark missing fields unknown. Preserve the reference to the original record.</blockquote>
+<h4>Output checklist</h4><ul><li>Define the unit of work before counting.</li><li>Check model labels against human-coded logs.</li><li>Include review time and discarded drafts.</li></ul>
 <a href="../../downloads/checklists/monitor-ai.md" download>Download checklist (Markdown)</a></section>
 
 <section id="evidence"><h2>What the evidence covers</h2><p>Anthropic describes how people used Claude. Its internal check on apparent task success leaves the error rate unknown. The organizational survey and the occupational exposure study provide context for a local pilot.</p>
@@ -45,29 +45,34 @@
 <h3>Usage signal</h3>
 <article class="public-source">
 <h4><a href="https://www.anthropic.com/research/anthropic-economic-index-january-2026-report">Anthropic Economic Index report: Economic primitives</a></h4>
-<p class="source-note">Anthropic · 2026 · Observed AI use</p>
-<dl class="facts"><div><dt>Source role</dt><dd>Usage signal</dd></div><div><dt>Directness</dt><dd>Usage proxy</dd></div><div><dt>Study design</dt><dd>Provider usage telemetry and an internal classifier comparison</dd></div><div><dt>Vendor-authored</dt><dd>Yes</dd></div><div><dt>Developer-evaluated</dt><dd>Yes</dd></div><div><dt>Publication status</dt><dd>Grey literature</dd></div><div><dt>Model evaluated</dt><dd>Claude Sonnet 4.5 as classifier</dd></div><div><dt>Observation period</dt><dd>Usage sampled 13–20 November 2025</dd></div><div><dt>Source provenance</dt><dd>Anthropic classified use of its own platforms and evaluated its own task-success classifier. The augmentation shares come from a separate classification of how people interacted with Claude.</dd></div></dl>
-<p><a href="https://www.anthropic.com/research/anthropic-economic-index-january-2026-report#selecting-and-validating-the-new-measures">Verify authorship and evaluation</a></p>
+<div class="source-byline source-note"><span>Anthropic · 2026 · Observed AI use</span>
+<dl class="source-flags"><div><dt>Vendor-authored</dt><dd><strong>Yes</strong></dd></div><div><dt>Developer-evaluated</dt><dd><strong>Yes</strong></dd></div></dl></div>
 <p><strong>Finding.</strong> In the November 2025 sample, Anthropic classified 52% of Claude.ai conversations as augmentation and 45% as automation. Automation predominated in its first-party API traffic.</p><p><strong>Limitation.</strong> Anthropic compared two classifiers of apparent task success against one researcher’s ratings on a small set of feedback transcripts. It reports which classifier performed better, without giving an agreement rate or an exact sample size. Actual workplace acceptance, quality and time saved were outside that comparison.</p>
+<dl class="facts"><div><dt>Source role</dt><dd>Usage signal</dd></div><div><dt>Directness</dt><dd>Usage proxy</dd></div><div><dt>Study design</dt><dd>Provider usage telemetry and an internal classifier comparison</dd></div><div><dt>Publication status</dt><dd>Grey literature</dd></div><div><dt>Model evaluated</dt><dd>Claude Sonnet 4.5 as classifier</dd></div><div><dt>Observation period</dt><dd>Usage sampled 13–20 November 2025</dd></div><div><dt>Source provenance</dt><dd>Anthropic classified use of its own platforms and evaluated its own task-success classifier. The augmentation shares come from a separate classification of how people interacted with Claude.</dd></div></dl>
+<p><a href="https://www.anthropic.com/research/anthropic-economic-index-january-2026-report#selecting-and-validating-the-new-measures">Verify authorship and evaluation</a></p>
 
 </article>
 <h3>Context</h3>
 <article class="public-source">
 <h4><a href="https://www.insight222.com/articles/insight222-people-analytics-trends-2025-26-navigating-ai-and-people-analytics-from-ambition-to-action">Navigating AI and People Analytics: From Ambition to Action</a></h4>
-<p class="source-note">Insight222 · 2025 · People Analytics survey</p>
-<dl class="facts"><div><dt>Source role</dt><dd>Context</dd></div><div><dt>Directness</dt><dd>Context only</dd></div><div><dt>Study design</dt><dd>Practitioner survey</dd></div><div><dt>Vendor-authored</dt><dd>Yes</dd></div><div><dt>Developer-evaluated</dt><dd>No</dd></div><div><dt>Publication status</dt><dd>Grey literature</dd></div><div><dt>Model evaluated</dt><dd>Not applicable · no generative model evaluated</dd></div><div><dt>Source provenance</dt><dd>Insight222, a commercial People Analytics advisory provider, conducted and reported this organizational survey. The cited responses describe practices and investment.</dd></div></dl>
-<p><a href="https://www.insight222.com/articles/insight222-people-analytics-trends-2025-26-navigating-ai-and-people-analytics-from-ambition-to-action">Verify authorship and evaluation</a></p>
+<div class="source-byline source-note"><span>Insight222 · 2025 · People Analytics survey</span>
+<dl class="source-flags"><div><dt>Vendor-authored</dt><dd><strong>Yes</strong></dd></div><div><dt>Developer-evaluated</dt><dd>No</dd></div></dl></div>
 <p><strong>Finding.</strong> Insight222’s 2025/26 study reports that many participating organizations lacked clarity about AI use in HR or its impact on productivity and engagement.</p><p><strong>Limitation.</strong> A survey documents reported practice. It does not identify a causal effect of introducing a particular tool.</p>
+<dl class="facts"><div><dt>Source role</dt><dd>Context</dd></div><div><dt>Directness</dt><dd>Context only</dd></div><div><dt>Study design</dt><dd>Practitioner survey</dd></div><div><dt>Publication status</dt><dd>Grey literature</dd></div><div><dt>Model evaluated</dt><dd>Not applicable · no generative model evaluated</dd></div><div><dt>Source provenance</dt><dd>Insight222, a commercial People Analytics advisory provider, conducted and reported this organizational survey. The cited responses describe practices and investment.</dd></div></dl>
+<p><a href="https://www.insight222.com/articles/insight222-people-analytics-trends-2025-26-navigating-ai-and-people-analytics-from-ambition-to-action">Verify authorship and evaluation</a></p>
 
 </article>
 <article class="public-source">
 <h4><a href="https://www.anthropic.com/research/labor-market-impacts">Labor market impacts of AI: A new measure and early evidence</a></h4>
-<p class="source-note">Massenkoff &amp; McCrory · Anthropic · 2026 · Occupational exposure</p>
-<dl class="facts"><div><dt>Source role</dt><dd>Context</dd></div><div><dt>Directness</dt><dd>Context only</dd></div><div><dt>Study design</dt><dd>Observational labor-market analysis</dd></div><div><dt>Vendor-authored</dt><dd>Yes</dd></div><div><dt>Developer-evaluated</dt><dd>No</dd></div><div><dt>Publication status</dt><dd>Grey literature</dd></div><div><dt>Model evaluated</dt><dd>Claude usage and theoretical exposure estimates</dd></div><div><dt>Source provenance</dt><dd>Anthropic economists Massenkoff and McCrory constructed an occupational exposure measure and examined its association with labor-market trends. They did not score an assistant’s output or validate its performance.</dd></div></dl>
-<p><a href="https://www.anthropic.com/research/labor-market-impacts">Verify authorship and evaluation</a></p>
+<div class="source-byline source-note"><span>Massenkoff &amp; McCrory · Anthropic · 2026 · Occupational exposure</span>
+<dl class="source-flags"><div><dt>Vendor-authored</dt><dd><strong>Yes</strong></dd></div><div><dt>Developer-evaluated</dt><dd>No</dd></div></dl></div>
 <p><strong>Finding.</strong> Anthropic combined O*NET tasks, theoretical capability and Claude usage into an occupational exposure measure. The researchers found no systematic rise in unemployment among highly exposed occupations in their analysis.</p><p><strong>Limitation.</strong> An occupational average mixes distinct tasks. Neither that average nor an absence of observed unemployment growth measures team productivity.</p>
+<dl class="facts"><div><dt>Source role</dt><dd>Context</dd></div><div><dt>Directness</dt><dd>Context only</dd></div><div><dt>Study design</dt><dd>Observational labor-market analysis</dd></div><div><dt>Publication status</dt><dd>Grey literature</dd></div><div><dt>Model evaluated</dt><dd>Claude usage and theoretical exposure estimates</dd></div><div><dt>Source provenance</dt><dd>Anthropic economists Massenkoff and McCrory constructed an occupational exposure measure and examined its association with labor-market trends. They did not score an assistant’s output or validate its performance.</dd></div></dl>
+<p><a href="https://www.anthropic.com/research/labor-market-impacts">Verify authorship and evaluation</a></p>
 
 </article></section>
+<nav class="publication-actions" aria-label="Community survey"><a href="../../#survey/monitor-ai">Share your experience in the survey</a><a href="../../#results/monitor-ai">See results for this skill</a></nav>
+<nav class="workflow-next no-print" aria-label="Continue through the workflow"><h2>Choose another work area</h2><div class="publication-actions"><a href="../">Browse the skill directory</a></div></nav>
 <p class="source-note no-print">Use your browser’s Print command to print this skill or save a PDF.</p>
 <nav class="publication-actions" aria-label="Return to the skill directory"><a href="../#governance">← Back to Governance &amp; assurance skills</a></nav>
 </div></main>

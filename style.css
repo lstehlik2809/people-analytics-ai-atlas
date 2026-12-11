@@ -72,6 +72,7 @@ select { display: block; width: 100%; min-height: 40px; margin-top: 4px; padding
 .matrix-scope { margin: 11px 1px 5px; font: 500 12px var(--mono); color: var(--muted); }
 .matrix-scroll { max-width: 100%; overflow-x: auto; background: var(--surface); border: 1px solid var(--line); border-top: 2px solid var(--blue); border-radius: 3px; }
 .skill-matrix { border-collapse: separate; border-spacing: 0; width: 100%; min-width: 850px; text-align: left; font-size: 14px; font-variant-numeric: tabular-nums; }
+.skill-matrix:not(.has-survey-column) { min-width: 740px; }
 .skill-matrix td, .skill-matrix th { border-bottom: 1px solid var(--line); padding: 7px 12px; }
 .skill-matrix thead th { background: var(--tint); padding-block: 0; }
 .skill-matrix th button { background: transparent; padding: 9px 0; border: 0; display: inline-flex; gap: 5px; align-items: center; color: var(--ink); font: 600 13px/1.25 var(--sans); text-align: left; }
@@ -105,14 +106,29 @@ select { display: block; width: 100%; min-height: 40px; margin-top: 4px; padding
 .map-views a { padding: 6px 13px; border-radius: 3px; color: var(--muted); font-weight: 600; font-size: 14px; text-decoration: none; }
 .map-views a[aria-current] { color: var(--surface); background: var(--ink); }
 .map-views a:not([aria-current]):hover { color: var(--blue); background: var(--tint); }
-.workflow-diagram { --route-line: #88a6cc; --route-gap: clamp(20px, 2.5vw, 40px); background: var(--surface); border: 1px solid var(--line); border-top: 2px solid var(--blue); padding: 15px clamp(14px, 2.2vw, 32px) 0; }
+.workflow-diagram { --route-line: #88a6cc; --route-gap: clamp(20px, 2.5vw, 40px); background: var(--surface); border: 1px solid var(--line); border-top: 2px solid var(--blue); padding: 21px clamp(14px, 2.2vw, 32px) 0; }
+.workflow-finding { display: grid; grid-template-columns: minmax(0,1.8fr) minmax(0,1fr); align-items: start; gap: clamp(18px,4vw,60px); }
+.workflow-finding h3 { font: 500 clamp(26px,2.4vw,36px)/1.08 var(--serif); letter-spacing: -.025em; text-wrap: balance; }
+.workflow-finding p { margin: 6px 0 0; font-size: 15px; line-height: 1.45; }
+.workflow-finding .workflow-implication { margin: 0; padding-left: 17px; border-left: 2px solid var(--line); color: var(--muted); font-size: 14px; }
+.workflow-grade-key, .workflow-grade-key ul, .workflow-grade-key li, .stop-grades, .skill-grade { display: flex; align-items: center; }
+.workflow-grade-key { flex-wrap: wrap; gap: 5px 16px; padding: 13px 0; margin-bottom: 12px; border-bottom: 1px solid var(--line); font-size: 13px; }
+.workflow-grade-key p, .workflow-grade-key ul { margin: 0; }
+.workflow-grade-key p { font-weight: 600; }
+.workflow-grade-key ul { flex-wrap: wrap; gap: 6px 16px; list-style: none; padding: 0; }
+.workflow-grade-key li, .skill-grade { gap: 5px; }
+.workflow-grade-key .workflow-method { margin-left: auto; }
+.key-count { color: var(--muted); font-variant-numeric: tabular-nums; }
+.grade-mark { width: 18px; height: 18px; display: inline-grid; flex: none; place-items: center; border: 1px solid var(--blue); background: var(--tint); color: var(--blue); border-radius: 50%; font: 600 11px/1 var(--mono); letter-spacing: 0; }
+.grade-mark:is([data-grade=A],[data-grade=B]) { background: var(--blue); color: var(--surface); }
+.grade-mark[data-grade=none] { background: transparent; border: 1.5px dashed var(--muted); }
 .workflow-caption { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
 .workflow-caption p { margin: 0; color: var(--muted); font-size: 15px; }
 .workflow-method { font-size: 13px; white-space: nowrap; }
 .workflow-sequence { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: var(--route-gap); padding: 0; margin: 23px 0 16px; list-style: none; }
 .workflow-phase { min-width: 0; }
 .phase-label { display: flex; align-items: baseline; gap: 8px; margin: 0; font: 500 clamp(18px, 1.65vw, 23px)/1.13 var(--serif); }
-.phase-number, .oversight-label, .stop-count { font-family: var(--mono); }
+.phase-number, .oversight-label { font-family: var(--mono); }
 .phase-number { color: var(--muted); font-size: 11px; }
 .phase-stops { position: relative; display: grid; grid-template-rows: repeat(2, 1fr); align-items: center; min-height: 126px; }
 .phase-stops:not(.parallel) .workflow-stop { grid-row: span 2; }
@@ -124,30 +140,34 @@ select { display: block; width: 100%; min-height: 40px; margin-top: 4px; padding
 .parallel .workflow-stop::before, .parallel .workflow-stop::after { content: ''; position: absolute; top: 50%; width: 10px; border-top: 1px solid var(--route-line); }
 .parallel .workflow-stop::before { right: calc(100% + 1px); }
 .parallel .workflow-stop::after { left: calc(100% + 1px); }
-.workflow-stop { position: relative; display: grid; grid-template-columns: 10px 1fr; column-gap: 9px; align-content: center; align-items: center; min-height: 50px; border: 1px solid var(--route-line); padding: 6px 11px; border-radius: 3px; background: var(--surface); color: var(--ink); text-decoration: none; }
-.stop-marker { width: 9px; height: 9px; border: 2px solid var(--blue); border-radius: 50%; }
+.workflow-stop { position: relative; display: grid; align-content: center; align-items: center; gap: 5px; min-height: 52px; border: 1px solid var(--route-line); padding: 6px 12px; border-radius: 3px; background: var(--surface); color: var(--ink); text-decoration: none; }
 .stop-name { font-weight: 600; font-size: 15px; line-height: 1.2; }
-.stop-count { grid-column: 2; color: var(--muted); font-size: 11px; line-height: 1.4; }
+.stop-grades { gap: 4px; }
 .workflow-stop:hover { color: var(--blue); background: var(--tint); border-color: var(--blue); }
-.workflow-stop[aria-current] { color: var(--surface); background: var(--ink); border-color: var(--ink); }
-.workflow-stop[aria-current] .stop-count { color: inherit; }
-.workflow-stop[aria-current] .stop-marker { background: currentColor; border-color: currentColor; }
+.workflow-stop[aria-current] { border-color: var(--blue); box-shadow: inset 3px 0 var(--blue); background: var(--tint); }
 .workflow-oversight { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 20px; border-top: 1px dashed var(--route-line); padding: 12px 0; }
 .oversight-label { margin: 0; color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: .04em; }
 .workflow-oversight .workflow-stop { display: inline-flex; min-height: 36px; gap: 9px; padding-inline: 11px; }
-.workflow-oversight .stop-count { margin-left: 4px; }
 .oversight-description { margin: 0; color: var(--muted); font-size: 13px; }
 #workflow-skills { display: grid; grid-template-columns: minmax(200px, .7fr) minmax(0, 1.6fr); gap: clamp(20px,4vw,55px); margin: 25px 0 0; padding-block: 4px; }
+.workflow-area-intro { scroll-margin-block-start: var(--header-offset); }
 .workflow-area-intro h3 { margin: 0; font: 500 clamp(26px,2.4vw,36px)/1.1 var(--serif); }
 .area-description { color: var(--muted); margin: 9px 0; max-width: 45ch; font-size: 15px; }
 .workflow-reselect { display: inline-block; padding: 5px 0; color: var(--blue); background: transparent; border: 0; font: 500 14px var(--sans); text-decoration: underline; text-underline-offset: .17em; }
 .workflow-skill-list { list-style: none; display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); column-gap: 25px; padding: 0; margin: 0; }
-.workflow-skill { display: grid; grid-template-columns: 1fr auto; gap: 4px 8px; height: 100%; padding: 11px 0; border-top: 1px solid var(--line); color: var(--ink); text-decoration: none; }
+.workflow-skill { display: grid; grid-template-columns: 1fr auto; align-content: start; gap: 6px 8px; height: 100%; padding: 11px 0 15px; border-top: 1px solid var(--line); color: var(--ink); text-decoration: none; }
 .workflow-skill strong { font-size: 16px; line-height: 1.3; }
 .skill-arrow { color: var(--blue); line-height: 1.3; }
-.workflow-skill-description { grid-column: 1/-1; color: var(--muted); font-size: 14px; line-height: 1.4; }
+.workflow-skill-meta { grid-column: 1/-1; display: flex; flex-wrap: wrap; align-items: center; gap: 3px 8px; font-size: 12px; color: var(--muted); }
+.skill-stance { border-inline-start: 1px solid var(--line); padding-inline-start: 8px; font-weight: 600; color: var(--ink); }
+.skill-stance.caution { color: #983d27; }
+[data-theme=dark] .skill-stance.caution { color: #ffb59d; }
+.workflow-skill-verdict { grid-column: 1/-1; font-size: 14px; line-height: 1.4; }
 .workflow-skill:hover strong, .workflow-skill:focus-visible strong { color: var(--blue); text-decoration: underline; text-underline-offset: .18em; }
 @media (max-width: 800px) {
+  .workflow-finding { grid-template-columns: 1fr; gap: 8px; }
+  .workflow-finding .workflow-implication { padding-left: 0; border: 0; }
+  .workflow-grade-key { align-items: baseline; }
   .workflow-caption { align-items: start; }
   .workflow-sequence { display: flex; flex-direction: column; gap: 0; margin: 15px 0 11px; }
   .workflow-phase { display: grid; grid-template-columns: minmax(114px, .5fr) minmax(0, 1fr); align-items: center; gap: 14px; }
@@ -167,7 +187,13 @@ select { display: block; width: 100%; min-height: 40px; margin-top: 4px; padding
 @media (max-width: 650px) {
   .map-views { margin-top: 6px; }
   .map-views a { padding-block: 5px; }
-  .workflow-diagram { padding-inline: 12px; }
+  .workflow-diagram { padding: 13px 12px 0; }
+  .workflow-finding h3 { font-size: 25px; }
+  .workflow-finding p, .workflow-finding .workflow-implication { font-size: 14px; }
+  .workflow-diagram > .workflow-implication { margin: 0; padding: 10px 0 12px; border-top: 1px solid var(--line); font-size: 14px; color: var(--muted); }
+  .workflow-grade-key { display: grid; grid-template-columns: 1fr auto; gap: 6px; padding: 10px 0; margin-bottom: 9px; }
+  .workflow-grade-key ul { grid-row: 2; grid-column: 1/-1; gap: 5px 11px; }
+  .workflow-grade-key .workflow-method { grid-column: 2; grid-row: 1; }
   .workflow-caption { flex-wrap: wrap; gap: 3px 12px; }
   .workflow-caption p { font-size: 14px; }
   .workflow-method { font-size: 12px; }
@@ -196,6 +222,12 @@ select { display: block; width: 100%; min-height: 40px; margin-top: 4px; padding
 .share-link, .text-control { border: 0; background: transparent; padding: 3px 0; font: 500 14px var(--sans); color: var(--blue); text-decoration: underline; text-underline-offset: .17em; }
 .share-status { max-width: 100%; font-size: 13px; color: var(--muted); }
 .share-status input { max-width: 12rem; }
+#starter-tools summary { scroll-margin-block-start: var(--header-offset); }
+.after-evidence-action { margin: 16px 0; font-size: 14px; }
+.workflow-next { margin-top: 18px; border-top: 1px solid var(--line); padding-top: 15px; }
+.workflow-next h3 { font: 500 14px var(--sans); color: var(--muted); letter-spacing: 0; }
+.workflow-next-links { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 22px; }
+.workflow-next a { display: inline-block; padding-block: 4px; font-weight: 600; }
 .detail h4 { font: 600 19px/1.25 var(--sans); margin: 0 0 6px; }
 .evidence-summary p, .editorial-check p { margin: 6px 0 10px; }
 .editorial-check, .pilot-plan { background: var(--tint); border-left: 3px solid var(--blue); margin-block: 15px; padding: 14px 17px; }
@@ -209,6 +241,8 @@ blockquote { border-left: 2px solid var(--line); margin: 10px 0; padding-inline-
 .source p { margin: 5px 0; }
 .source a { font-weight: 600; }
 .source .source-meta { color: var(--muted); font: 500 12px/1.45 var(--mono); }
+.source-flag { display: inline-block; }
+.source-flag strong { color: var(--ink); }
 .byline { color: var(--muted); font-size: 14px; }
 .source-facts, .pilot-steps { margin: 8px 0; }
 .source-facts > div, .pilot-steps > div { display: grid; grid-template-columns: minmax(95px,.28fr) 1fr; gap: 6px 13px; margin-bottom: 5px; }
@@ -265,6 +299,7 @@ footer .wrap { padding-block: 15px; display: flex; flex-wrap: wrap; justify-cont
   .matrix-scope { margin-top: 1px; }
   .matrix-scope::after { content: ' · Swipe for more columns'; font: 12px var(--sans); color: var(--muted); }
   .skill-matrix { min-width: 735px; }
+  .skill-matrix:not(.has-survey-column) { min-width: 625px; }
   .skill-matrix td, .skill-matrix th { padding-inline: 8px; }
   .skill-matrix tbody th { width: 140px; min-width: 132px; }
   .map-layout, .method-grid { display: flex; flex-direction: column; }

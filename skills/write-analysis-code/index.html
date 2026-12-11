@@ -17,7 +17,7 @@
 <meta property="og:image:alt" content="Write and review analysis code · C · Use with checks">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="../../assets/build/fonts.34578fb7feb8e6c7.css">
-<link rel="stylesheet" href="../../assets/build/static.b3c35348616aca55.css">
+<link rel="stylesheet" href="../../assets/build/static.f6c0269eb0794edb.css">
 <link rel="stylesheet" href="../../assets/build/print.3a13b67a2cf3db6d.css">
 </head><body>
 <a class="skip" href="#content">Skip to content</a>
@@ -27,16 +27,16 @@
 <h1>Write and review analysis code</h1><p class="lead">Write, debug and review R or Python transformations and statistical analyses.</p>
 <section id="verdict" class="decision" aria-label="Editorial verdict"><h2>Verdict</h2><p>Use generated R or Python for bounded transformations whose results you can test independently.</p>
 <dl class="facts"><div><dt>Evidence grade</dt><dd>C</dd></div><div><dt>Recommended stance</dt><dd>Use with checks</dd></div><div><dt>Main risk</dt><dd>Accuracy</dd></div><div><dt>Last reviewed</dt><dd>2026-12-11</dd></div></dl>
+<nav class="publication-actions skill-publication-actions" aria-label="Skill actions"><a href="#pilot">Pilot plan</a><a href="../../#results/write-analysis-code">See results for this skill</a><a href="../../#survey/write-analysis-code">Answer the survey for this skill</a></nav>
 
 <p class="no-print"><a href="../../reviews/2026-12-11-grades/#rating-write-analysis-code">View this skill’s Edition 3.1 grade record</a></p></section>
-<nav class="publication-actions" aria-label="Skill actions"><a href="../../#survey/write-analysis-code">Answer the survey for this skill</a><a href="../../#results/write-analysis-code">See results for this skill</a></nav>
 <section id="checks"><p class="eyebrow">Editorial guidance</p><h2>Using AI for this task</h2>
 <h3>Practical application</h3><p>Keep the assistant’s code and its tests separate from the reference checks you use to accept the result.</p>
 <h3>Example of use</h3><p>Ask it to draft an R or Python function from a data contract and a worked example, or to identify edge cases in existing analysis code.</p>
 <h3>Typical failure</h3><p>Pandas drops a population with missing group labels, changing an otherwise plausible group comparison.</p>
 <h3>How to check the output</h3><p>Run the code on a held-out fixture with known answers. Inspect joins, missing values, category reference levels and effective dates.</p>
-<h3>Starter prompt</h3><blockquote>Write a function for this data contract. Show how missing groups, duplicate IDs and effective dates are handled. Return explicit checks and explain each join.</blockquote>
-<h3>Output checklist</h3><ul><li>Use a small fixture with known results.</li><li>Review statistical assumptions and reference groups.</li><li>Run held-out tests independently of generated tests.</li></ul>
+<h3 id="starter-tools" tabindex="-1">Starter prompt and checklist</h3><blockquote>Write a function for this data contract. Show how missing groups, duplicate IDs and effective dates are handled. Return explicit checks and explain each join.</blockquote>
+<h4>Output checklist</h4><ul><li>Use a small fixture with known results.</li><li>Review statistical assumptions and reference groups.</li><li>Run held-out tests independently of generated tests.</li></ul>
 <a href="../../downloads/checklists/write-analysis-code.md" download>Download checklist (Markdown)</a></section>
 <section id="pilot"><p class="eyebrow">Editorial pilot plan</p><h2>Feasibility and safety pilot</h2>
 <p class="lead">Can assisted R or Python pass independent tests with less analyst and reviewer time?</p>
@@ -46,23 +46,27 @@
 <h3>Assistance evidence</h3>
 <article class="public-source">
 <h4><a href="https://proceedings.mlr.press/v202/lai23b.html">DS-1000: A Natural and Reliable Benchmark for Data Science Code Generation</a></h4>
-<p class="source-note">Lai et al. · ICML · 2023 · Data-science code benchmark</p>
-<dl class="facts"><div><dt>Source role</dt><dd>Assistance evidence</dd></div><div><dt>Directness</dt><dd>Adjacent task</dd></div><div><dt>Study design</dt><dd>Executable Python benchmark</dd></div><div><dt>Vendor-authored</dt><dd>Mixed</dd></div><div><dt>Developer-evaluated</dt><dd>Yes</dd></div><div><dt>Publication status</dt><dd>Peer-reviewed</dd></div><div><dt>Model evaluated</dt><dd>OpenAI Codex-002 in the reported comparison</dd></div><div><dt>Evaluation date</dt><dd>Exact model run date unverified for this result</dd></div><div><dt>Source provenance</dt><dd>The university and Meta AI team tested InCoder-6B, co-developed by several of the authors, alongside external models. The reported 43.3% result belongs to OpenAI’s Codex-002.</dd></div><div><dt>DOI</dt><dd>10.48550/arXiv.2211.11501</dd></div></dl>
-<p><a href="https://proceedings.mlr.press/v202/lai23b/lai23b.pdf">Verify authorship and evaluation</a></p>
+<div class="source-byline source-note"><span>Lai et al. · ICML · 2023 · Data-science code benchmark</span>
+<dl class="source-flags"><div><dt>Vendor-authored</dt><dd>Mixed</dd></div><div><dt>Developer-evaluated</dt><dd><strong>Yes</strong></dd></div></dl></div>
 <p><strong>Finding.</strong> DS-1000 tested 1,000 Python data-science problems from seven libraries using execution and API constraints. Codex-002 solved 43.3% in this historical evaluation.</p><p><strong>Limitation.</strong> The benchmark supplies neither an R result nor a measure of how quickly PA analysts can deliver a correct analysis.</p>
+<dl class="facts"><div><dt>Source role</dt><dd>Assistance evidence</dd></div><div><dt>Directness</dt><dd>Adjacent task</dd></div><div><dt>Study design</dt><dd>Executable Python benchmark</dd></div><div><dt>Publication status</dt><dd>Peer-reviewed</dd></div><div><dt>Model evaluated</dt><dd>OpenAI Codex-002 in the reported comparison</dd></div><div><dt>Evaluation date</dt><dd>Exact model run date unverified for this result</dd></div><div><dt>Source provenance</dt><dd>The university and Meta AI team tested InCoder-6B, co-developed by several of the authors, alongside external models. The reported 43.3% result belongs to OpenAI’s Codex-002.</dd></div><div><dt>DOI</dt><dd>10.48550/arXiv.2211.11501</dd></div></dl>
+<p><a href="https://proceedings.mlr.press/v202/lai23b/lai23b.pdf">Verify authorship and evaluation</a></p>
 
 </article>
 <article class="public-source">
 <h4><a href="https://doi.org/10.1007/s10928-023-09892-6">Evaluation of prompt engineering strategies for pharmacokinetic data analysis with the ChatGPT large language model</a></h4>
-<p class="source-note">Shin &amp; Ramanathan · Journal of Pharmacokinetics and Pharmacodynamics · 2024 · R coding case study</p>
-<dl class="facts"><div><dt>Source role</dt><dd>Assistance evidence</dd></div><div><dt>Directness</dt><dd>Adjacent task</dd></div><div><dt>Study design</dt><dd>Small case evaluation</dd></div><div><dt>Vendor-authored</dt><dd>No</dd></div><div><dt>Developer-evaluated</dt><dd>No</dd></div><div><dt>Publication status</dt><dd>Peer-reviewed</dd></div><div><dt>Model evaluated</dt><dd>ChatGPT, June 26, 2023 version</dd></div><div><dt>Evaluation date</dt><dd>Exact model run date unverified for this result</dd></div><div><dt>Source provenance</dt><dd>The University at Buffalo authors evaluated OpenAI’s ChatGPT on R tasks and tested established prompting strategies when it erred. The paper reports no author-built coding assistant.</dd></div><div><dt>DOI</dt><dd>10.1007/s10928-023-09892-6</dd></div></dl>
-<p><a href="https://link.springer.com/article/10.1007/s10928-023-09892-6">Verify authorship and evaluation</a></p>
+<div class="source-byline source-note"><span>Shin &amp; Ramanathan · Journal of Pharmacokinetics and Pharmacodynamics · 2024 · R coding case study</span>
+<dl class="source-flags"><div><dt>Vendor-authored</dt><dd>No</dd></div><div><dt>Developer-evaluated</dt><dd>No</dd></div></dl></div>
 <p><strong>Finding.</strong> The authors obtained working R code for tasks such as plotting concentration data. Repeating an identical prompt could change the response.</p><p><strong>Limitation.</strong> The study used a few pharmacokinetic tasks selected and rated by the investigators. It did not estimate time saved or an R error rate.</p>
+<dl class="facts"><div><dt>Source role</dt><dd>Assistance evidence</dd></div><div><dt>Directness</dt><dd>Adjacent task</dd></div><div><dt>Study design</dt><dd>Small case evaluation</dd></div><div><dt>Publication status</dt><dd>Peer-reviewed</dd></div><div><dt>Model evaluated</dt><dd>ChatGPT, June 26, 2023 version</dd></div><div><dt>Evaluation date</dt><dd>Exact model run date unverified for this result</dd></div><div><dt>Source provenance</dt><dd>The University at Buffalo authors evaluated OpenAI’s ChatGPT on R tasks and tested established prompting strategies when it erred. The paper reports no author-built coding assistant.</dd></div><div><dt>DOI</dt><dd>10.1007/s10928-023-09892-6</dd></div></dl>
+<p><a href="https://link.springer.com/article/10.1007/s10928-023-09892-6">Verify authorship and evaluation</a></p>
 
 </article>
 
 
 </section>
+<nav class="publication-actions" aria-label="Community survey"><a href="../../#survey/write-analysis-code">Share your experience in the survey</a><a href="../../#results/write-analysis-code">See results for this skill</a></nav>
+<nav class="workflow-next no-print" aria-label="Continue through the workflow"><h2>Next stage · Put findings to work</h2><div class="publication-actions"><a href="../#delivery">Reporting &amp; adoption →</a></div></nav>
 <p class="source-note no-print">Use your browser’s Print command to print this skill or save a PDF.</p>
 <nav class="publication-actions" aria-label="Return to the skill directory"><a href="../#analysis">← Back to Workforce analysis skills</a></nav>
 </div></main>

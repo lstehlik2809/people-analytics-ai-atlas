@@ -17,7 +17,7 @@
 <meta property="og:image:alt" content="Evaluate hiring models · No direct evidence · Pilot first">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="../../assets/build/fonts.34578fb7feb8e6c7.css">
-<link rel="stylesheet" href="../../assets/build/static.b3c35348616aca55.css">
+<link rel="stylesheet" href="../../assets/build/static.f6c0269eb0794edb.css">
 <link rel="stylesheet" href="../../assets/build/print.3a13b67a2cf3db6d.css">
 </head><body>
 <a class="skip" href="#content">Skip to content</a>
@@ -27,16 +27,16 @@
 <h1>Evaluate hiring models</h1><p class="lead">Compare selection rules on downstream outcomes, who reaches each stage and who is missing from training data.</p>
 <section id="verdict" class="decision" aria-label="Editorial verdict"><h2>Verdict</h2><p>Use AI to draft evaluation tests. Keep candidate scoring and policy decisions outside this pilot.</p>
 <dl class="facts"><div><dt>Evidence grade</dt><dd>No direct evidence</dd></div><div><dt>Recommended stance</dt><dd>Pilot first</dd></div><div><dt>Main risk</dt><dd>Fairness</dd></div><div><dt>Last reviewed</dt><dd>2026-12-11</dd></div></dl>
+<nav class="publication-actions skill-publication-actions" aria-label="Skill actions"><a href="#starter-tools">Starter prompt and checklist</a><a href="../../#results/evaluate-selection">See results for this skill</a><a href="../../#survey/evaluate-selection">Answer the survey for this skill</a></nav>
 
 <p class="no-print"><a href="../../reviews/2026-12-11-grades/#rating-evaluate-selection">View this skill’s Edition 3.1 grade record</a></p></section>
-<nav class="publication-actions" aria-label="Skill actions"><a href="../../#survey/evaluate-selection">Answer the survey for this skill</a><a href="../../#results/evaluate-selection">See results for this skill</a></nav>
 <section id="checks"><p class="eyebrow">Editorial guidance</p><h2>Using AI for this task</h2>
 <h3>Practical application</h3><p>Test ranking rules against a documented baseline. A label such as “hired” reflects earlier choices and may omit strong candidates who never received interviews.</p>
 <h3>Example of use</h3><p>Ask an assistant to draft comparison code for two screening rules at the same shortlist size and flag applicants with missing outcomes. Have an analyst verify the comparison.</p>
 <h3>Typical failure</h3><p>The evaluation interprets “not interviewed” as poor performance and validates past exclusions.</p>
 <h3>How to check the output</h3><p>For a past hiring round, compare the proposed shortlist with the existing rule at the same shortlist size. Record which candidates have subsequent performance data.</p>
-<h3>Starter prompt</h3><blockquote>Draft an evaluation plan for these screening rules at a fixed shortlist size. Identify which outcomes are missing because of the earlier rule.</blockquote>
-<h3>Output checklist</h3><ul><li>Hold shortlist size constant.</li><li>Report outcome availability and subgroup sizes.</li><li>Have an analyst reproduce the comparison.</li></ul>
+<h3 id="starter-tools" tabindex="-1">Starter prompt and checklist</h3><blockquote>Draft an evaluation plan for these screening rules at a fixed shortlist size. Identify which outcomes are missing because of the earlier rule.</blockquote>
+<h4>Output checklist</h4><ul><li>Hold shortlist size constant.</li><li>Report outcome availability and subgroup sizes.</li><li>Have an analyst reproduce the comparison.</li></ul>
 <a href="../../downloads/checklists/evaluate-selection.md" download>Download checklist (Markdown)</a></section>
 
 <section id="evidence"><h2>What the evidence covers</h2><p>One hiring study evaluated an exploration-based screening rule against prior practice. The lesson concerns how a selection rule works. It leaves the benefit of using a generative assistant to evaluate that rule unmeasured.</p>
@@ -46,12 +46,15 @@
 <h3>Context</h3>
 <article class="public-source">
 <h4><a href="https://doi.org/10.1093/restud/rdaf040">Hiring as Exploration</a></h4>
-<p class="source-note">Li, Raymond &amp; Bergman · Review of Economic Studies · 2025 · Hiring data study</p>
-<dl class="facts"><div><dt>Source role</dt><dd>Context</dd></div><div><dt>Directness</dt><dd>HR task</dd></div><div><dt>Study design</dt><dd>Retrospective hiring-policy evaluation</dd></div><div><dt>Vendor-authored</dt><dd>No</dd></div><div><dt>Developer-evaluated</dt><dd>Yes</dd></div><div><dt>Publication status</dt><dd>Peer-reviewed</dd></div><div><dt>Model evaluated</dt><dd>Exploration-based ranking and supervised ML · non-LLM</dd></div><div><dt>Source provenance</dt><dd>The journal lists MIT and the University of Texas at Austin. The authors built and evaluated a screening rule that balances exploration and exploitation using a Fortune 500 employer’s recruiting data.</dd></div><div><dt>DOI</dt><dd>10.1093/restud/rdaf040</dd></div></dl>
-<p><a href="https://www.restud.com/hiring-as-exploration/">Verify authorship and evaluation</a></p>
+<div class="source-byline source-note"><span>Li, Raymond &amp; Bergman · Review of Economic Studies · 2025 · Hiring data study</span>
+<dl class="source-flags"><div><dt>Vendor-authored</dt><dd>No</dd></div><div><dt>Developer-evaluated</dt><dd><strong>Yes</strong></dd></div></dl></div>
 <p><strong>Finding.</strong> Using a Fortune 500 firm’s professional-services recruiting records, researchers found that a screening rule that explored uncertain candidates improved eventual hiring rates among selected interviewees and increased diversity in their evaluation.</p><p><strong>Limitation.</strong> This was one employer. Eventual hiring is an outcome of the selection process and does not establish subsequent job performance.</p>
+<dl class="facts"><div><dt>Source role</dt><dd>Context</dd></div><div><dt>Directness</dt><dd>HR task</dd></div><div><dt>Study design</dt><dd>Retrospective hiring-policy evaluation</dd></div><div><dt>Publication status</dt><dd>Peer-reviewed</dd></div><div><dt>Model evaluated</dt><dd>Exploration-based ranking and supervised ML · non-LLM</dd></div><div><dt>Source provenance</dt><dd>The journal lists MIT and the University of Texas at Austin. The authors built and evaluated a screening rule that balances exploration and exploitation using a Fortune 500 employer’s recruiting data.</dd></div><div><dt>DOI</dt><dd>10.1093/restud/rdaf040</dd></div></dl>
+<p><a href="https://www.restud.com/hiring-as-exploration/">Verify authorship and evaluation</a></p>
 
 </article></section>
+<nav class="publication-actions" aria-label="Community survey"><a href="../../#survey/evaluate-selection">Share your experience in the survey</a><a href="../../#results/evaluate-selection">See results for this skill</a></nav>
+<nav class="workflow-next no-print" aria-label="Continue through the workflow"><h2>Next skill in Workforce analysis</h2><div class="publication-actions"><a href="../estimate-impact/">Evaluate interventions →</a></div></nav>
 <p class="source-note no-print">Use your browser’s Print command to print this skill or save a PDF.</p>
 <nav class="publication-actions" aria-label="Return to the skill directory"><a href="../#analysis">← Back to Workforce analysis skills</a></nav>
 </div></main>
