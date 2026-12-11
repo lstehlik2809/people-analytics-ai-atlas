@@ -1,0 +1,25 @@
+#survey-form { max-width: 60rem; }
+#survey-form select, .case-actions button { min-height: 44px; }
+.case-picker-row { display: flex; flex-wrap: wrap; align-items: flex-end; gap: .55rem 1rem; margin-block: 1.2rem; }
+.case-picker { flex: 1 1 18rem; min-width: 0; max-width: 34rem; }
+.survey-results-link { min-height: 44px; }
+.case-question.skill-rating { padding: .8rem 1.15rem 1.1rem; margin: 0; }
+.case-question legend { font: 500 1.6rem/1.2 var(--serif); }
+.case-question .case-unit { margin: 0 0 1rem; color: var(--muted); }
+.case-fields { display: grid; gap: .9rem; max-width: 38rem; }
+.case-fields select { max-width: 24rem; }
+.case-example { margin-block: .9rem; font-size: .9rem; }
+.case-example summary { width: fit-content; color: var(--blue); cursor: pointer; }
+.case-example p { margin: .4rem 0; max-width: 65ch; }
+.case-actions { display: flex; flex-wrap: wrap; gap: .5rem; border-top: 1px solid var(--line); padding-top: .9rem; }
+.case-summary { margin-top: 1.25rem; }
+.case-summary h3 { font: 600 1rem var(--sans); letter-spacing: 0; }
+.case-summary ul { list-style: none; padding: 0; margin: .3rem 0 0; }
+.case-summary li { display: flex; flex-wrap: wrap; align-items: baseline; gap: .15rem 1rem; padding: .35rem 0; border-bottom: 1px solid var(--line); }
+.case-edit { color: var(--blue); background: transparent; padding: .2rem 0; border: 0; text-align: left; text-decoration: underline; text-underline-offset: .17em; }
+.case-summary li span { color: var(--muted); font-size: .875rem; }
+#survey-status { max-width: 62ch; }
+@media (max-width: 620px) {
+  .case-question.skill-rating { padding: .65rem .8rem .85rem; }
+  .case-summary li { display: grid; gap: 0; }
+}

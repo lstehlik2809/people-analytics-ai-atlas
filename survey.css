@@ -1,6 +1,8 @@
 #survey-form { max-width: 60rem; }
 #survey-form select, .case-actions button { min-height: 44px; }
-.case-picker { max-width: 34rem; margin-block: 1.2rem; }
+.case-picker-row { display: flex; flex-wrap: wrap; align-items: flex-end; gap: .55rem 1rem; margin-block: 1.2rem; }
+.case-picker { flex: 1 1 18rem; min-width: 0; max-width: 34rem; }
+.survey-results-link { min-height: 44px; }
 .case-question.skill-rating { padding: .8rem 1.15rem 1.1rem; margin: 0; }
 .case-question legend { font: 500 1.6rem/1.2 var(--serif); }
 .case-question .case-unit { margin: 0 0 1rem; color: var(--muted); }

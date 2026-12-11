@@ -1,5 +1,6 @@
 import {element, paragraph, externalLink} from './ui.js';
-import {routeHash} from './routes.js';
+import {mapView, routeHash} from './routes.js';
+import {createWorkflow} from './workflow.js';
 import {fetchAtlasResults} from './survey-data.js';
 import {provenanceFlags, sourceDisplayValue} from './source-metadata.js';
 
@@ -84,25 +85,27 @@ export function createMap({areas, index, navigate, api}) {
   const selectStance = byId('overview-stance');
   const onlyPilots = byId('overview-pilots');
   const detail = byId('detail');
+  const workflow = createWorkflow(byId('workflow-view'), areas);
   const entries = [...index.values()];
   let context = {};
+  let lastPick;
   let report;
   let lastCheck = 0;
   let checking = false;
   let unavailable = false;
   byId('map-scope').textContent = areas.length + ' work areas · ' + entries.length + ' skills';
 
-  function activate(event, page, id) {
-    if (event.defaultPrevented || event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
-    event.preventDefault();
-    navigate(page, id, context);
+  function skillLink(skill, className) {
+    return element('a', {class: className, 'data-skill': skill.id, href: routeHash('map', skill.id, context)}, skill.title);
   }
 
-  function skillLink(skill, className) {
-    const link = element('a', {class: className, 'data-skill': skill.id, href: skillPage(skill.id)}, skill.title);
-    link.addEventListener('click', event => activate(event, 'map', skill.id));
-    return link;
-  }
+  overview.addEventListener('click', event => {
+    const link = event.target.closest('a');
+    const id = link?.dataset.skill || link?.closest('tr')?.dataset.id;
+    if (!id || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    const kind = link.dataset.signal ? 'signal' : link.hash.startsWith('#pilot/') ? 'pilot' : 'skill';
+    lastPick = {id, kind, view: mapView(context), top: link.getBoundingClientRect().top};
+  });
 
   function expand(group, open) {
     group.querySelector('.area-button').setAttribute('aria-expanded', String(open));
@@ -177,7 +180,8 @@ export function createMap({areas, index, navigate, api}) {
     byId('matrix-scope').textContent = selected.length + ' of ' + entries.length + ' skills';
     rows.replaceChildren();
     for (const {area, skill} of selected) {
-      const signal = element('a', {'data-signal': skill.id, href: routeHash('results', skill.id)});
+      // The matrix displays all respondents, so its numeric link opens that same population.
+      const signal = element('a', {'data-signal': skill.id, href: routeHash('results', skill.id, {...context, filters: {}})});
       updateSignal(signal);
       const pilot = skill.pilot ? element('a', {href: routeHash('pilot', skill.id, context)}, 'Plan →') :
         element('span', {class: 'matrix-dash', 'aria-label': 'No worked pilot'}, '—');
@@ -210,9 +214,26 @@ export function createMap({areas, index, navigate, api}) {
     } catch { unavailable = true; }
     checking = false;
     lastCheck = Date.now();
-    if (overview.hidden) return;
-    if ((context.matrixSort || '').includes('use')) renderRows();
-    else for (const link of rows.querySelectorAll('[data-signal]')) updateSignal(link);
+    if (overview.hidden || byId('matrix-view').hidden) return;
+    if ((context.matrixSort || '').includes('use')) {
+      const active = rows.contains(document.activeElement) ? document.activeElement : null;
+      const id = active?.closest('tr')?.dataset.id;
+      const column = active?.closest('th,td')?.cellIndex;
+      const position = active?.getBoundingClientRect();
+      const expanded = [...rows.querySelectorAll('details[open]')].map(item => item.closest('tr').dataset.id);
+      renderRows();
+      for (const id of expanded) {
+        const cell = rows.querySelector('tr[data-id="' + id + '"] details');
+        if (cell) cell.open = true;
+      }
+      const item = id && rows.querySelector('tr[data-id="' + id + '"]')?.cells[column]?.querySelector('a, summary');
+      if (item) {
+        item.focus({preventScroll: true});
+        if (position.top >= document.querySelector('.top').offsetHeight && position.bottom <= innerHeight) {
+          window.scrollBy(0, item.getBoundingClientRect().top - position.top);
+        }
+      }
+    } else for (const link of rows.querySelectorAll('[data-signal]')) updateSignal(link);
     dataNote();
   }
 
@@ -220,6 +241,20 @@ export function createMap({areas, index, navigate, api}) {
     context = route;
     overview.hidden = false;
     explorer.hidden = true;
+    const matrix = mapView(route) === 'matrix';
+    byId('matrix-view').hidden = !matrix;
+    byId('workflow-view').hidden = matrix;
+    for (const view of ['workflow', 'matrix']) {
+      const link = byId('view-' + view);
+      link.href = routeHash('map', '', {...route, view});
+      if (view === mapView(route)) link.setAttribute('aria-current', 'page');
+      else link.removeAttribute('aria-current');
+    }
+    if (!matrix) {
+      workflow.show(route);
+      return;
+    }
+    byId('matrix-rubric').href = routeHash('methods', 'rubric', route);
     selectArea.value = route.area;
     selectStance.value = route.stance || '';
     onlyPilots.checked = Boolean(route.pilots);
@@ -228,25 +263,45 @@ export function createMap({areas, index, navigate, api}) {
     checkSignals();
   }
 
+  function restoreOverviewItem(id) {
+    if (!index.has(id)) return false;
+    const view = mapView(context);
+    const pick = lastPick?.view === view && lastPick.id === id ? lastPick : null;
+    const group = view === 'matrix' ? rows.querySelector('tr[data-id="' + id + '"]') : byId('workflow-skills');
+    const item = pick?.kind === 'signal' ? group?.querySelector('[data-signal]') :
+      pick?.kind === 'pilot' ? group?.querySelector('a[href^="#pilot/"]') : group?.querySelector('[data-skill="' + id + '"]');
+    if (!item) return false;
+    item.focus({preventScroll: true});
+    if (pick) {
+      const top = Math.max(document.querySelector('.top').offsetHeight + 10, Math.min(pick.top, innerHeight - item.offsetHeight - 10));
+      window.scrollBy(0, item.getBoundingClientRect().top - top);
+    } else item.scrollIntoView({block: 'center'});
+    return true;
+  }
+
   function showSkill(route) {
     const {area, skill} = index.get(route.skillId);
     context = route;
     overview.hidden = true;
     explorer.hidden = false;
-    explorer.querySelector('.back-link').href = routeHash('map', '', route);
     for (const group of menu.querySelectorAll('.area-group')) expand(group, group.dataset.area === area.id);
     for (const anchor of menu.querySelectorAll('[data-skill]')) {
+      anchor.href = routeHash('map', anchor.dataset.skill, route);
       if (anchor.dataset.skill === skill.id) anchor.setAttribute('aria-current', 'page');
       else anchor.removeAttribute('aria-current');
     }
 
-    const printable = skillPage(skill.id);
-    const personalContext = Object.keys(route.filters).length > 0;
-    const shareUrl = personalContext ? location.href : new URL(printable + (route.page === 'pilot' ? '#pilot' : ''), document.baseURI).href;
+    const printable = skillPage(skill.id) + (route.page === 'pilot' ? '#pilot' : '');
+    const shareUrl = location.hash.includes('?') ? location.href : new URL(printable, document.baseURI).href;
     const actions = element('div', {class: 'skill-actions'},
-      element('a', {href: routeHash('survey', skill.id, route), class: 'button primary'}, 'Rate this skill'),
+      element('a', {href: routeHash('survey', skill.id, route), class: 'button primary'}, 'Report your use of AI'),
       element('a', {href: routeHash('results', skill.id, route), class: 'button secondary'}, 'View live responses'),
       shareControl(shareUrl), element('a', {class: 'text-control', href: printable}, 'Printable profile'));
+    if (route.page === 'pilot') {
+      detail.replaceChildren(paragraph(area.title + ' · Feasibility pilot', 'eyebrow skill-area'),
+        element('h2', {id: 'skill-title', tabindex: '-1'}, skill.title), pilotPlan(skill), actions);
+      return;
+    }
     const evidence = element('section', {class: 'evidence-summary'},
       element('h4', {}, skill.grade === 'No direct evidence' ? 'No direct evidence yet' : 'What the strongest evidence shows'),
       paragraph(skill.evidenceSummary));
@@ -262,15 +317,14 @@ export function createMap({areas, index, navigate, api}) {
       paragraph(area.title, 'eyebrow skill-area'),
       element('h2', {id: 'skill-title', tabindex: '-1'}, skill.title),
       paragraph(skill.verdict, 'skill-verdict'),
-      element('div', {class: 'skill-meta'}, element('a', {href: '#methods/rubric'}, gradeLabel(skill.grade)),
+      element('div', {class: 'skill-meta'}, element('a', {href: routeHash('methods', 'rubric', route)}, gradeLabel(skill.grade)),
         element('span', {}, skill.stance), element('span', {}, 'Main risk · ' + skill.risk),
         element('span', {}, 'Reviewed ' + skill.lastReviewed)));
     if (skill.gradeRationale) detail.append(element('p', {id: 'grade-rationale'},
       element('strong', {}, 'Grade rationale. '), skill.gradeRationale));
     detail.append(actions);
-    if (route.page === 'pilot') detail.append(pilotPlan(skill));
     detail.append(evidence, editorial);
-    if (skill.pilot && route.page !== 'pilot') detail.append(element('a', {class: 'inline-pilot', href: routeHash('pilot', skill.id, route)},
+    if (skill.pilot) detail.append(element('a', {class: 'inline-pilot', href: routeHash('pilot', skill.id, route)},
       element('strong', {}, 'Feasibility pilot'), element('span', {}, skill.pilot.question + ' →')));
     for (const [role, heading] of [['Assistance evidence', 'Studies of AI assistance'], ['Risk evidence', 'Evidence on risks'],
       ['Usage signal', 'Observed use'], ['Context', 'Background and exposure']]) {
@@ -278,5 +332,5 @@ export function createMap({areas, index, navigate, api}) {
       if (records.length) detail.append(element('section', {class: 'source-group'}, element('h4', {}, heading), ...records.map(sourceCard)));
     }
   }
-  return {showOverview, showSkill};
+  return {showOverview, showSkill, restoreOverviewItem, focusWorkArea: workflow.focusArea};
 }

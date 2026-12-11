@@ -76,20 +76,21 @@ export function adjudicationSentence(review) {
 
 export function gradeReviewPage(review, css) {
   const root = '../../';
-  const rows = review.rows.map(({task, first, second, final}) => `<tr><th scope="row"><a href="${root}skills/${escape(task.id)}/">${escape(task.title)}</a></th>
+  const rows = review.rows.map(({task, first, second, final, resolution}) => `<tr id="rating-${escape(task.id)}"><th scope="row"><a href="${root}skills/${escape(task.id)}/#verdict">${escape(task.title)}</a>${resolution ? `<div class="no-print"><a href="#${escape(task.id)}" aria-label="Read the grading decision for ${escape(task.title)}">Grading decision</a></div>` : ''}</th>
 <td data-label="Initial editorial">${escape(first)}</td><td data-label="Astra Max">${escape(second.grade)}</td><td data-label="Edition 3.1">${escape(final)}</td></tr>`).join('\n');
   const margins = review.margins.map(({grade, editorial, model}) => `<tr><th scope="row">${escape(grade)}</th><td data-label="Initial editorial">${editorial}</td><td data-label="Astra Max">${model}</td></tr>`).join('\n');
   const sensitivity = review.sensitivity.length
     ? `Leaving out one skill at a time gives κ values from ${review.sensitivity[0].toFixed(2)} to ${review.sensitivity[1].toFixed(2)}.` : '';
   const decisions = review.rows.filter(row => row.resolution).map(({task, first, second, final, resolution}) => {
     const citations = resolution.sources.map(source => `<a href="${escape(source.url)}">${escape(source.title)}</a>`).join(' · ');
-    const correction = task.id === 'monitor-ai' ? `<p id="edition-3-2"><strong>Edition 3.2 correction.</strong> The editor returned this skill to <strong>No direct evidence</strong>. Anthropic reports which classifier better matched one researcher’s judgments, but gives no agreement rate or exact validation sample size. Its card now serves as a usage signal. <a href="${root}skills/monitor-ai/">Read the updated skill and sources →</a></p>` : '';
+    const correction = task.id === 'monitor-ai' ? `<p id="edition-3-2"><strong>Edition 3.2 correction.</strong> The editor returned this skill to <strong>No direct evidence</strong>. Anthropic reports which classifier better matched one researcher’s judgments, but gives no agreement rate or exact validation sample size. Its card now serves as a usage signal. <a href="${root}skills/monitor-ai/#verdict">Read the updated skill and sources →</a></p>` : '';
     return `<article id="${escape(task.id)}" class="public-source"><h3>${escape(task.title)}</h3>
 <p>Initial editorial <strong>${escape(first)}</strong> · Astra Max <strong>${escape(second.grade)}</strong> · Edition 3.1 <strong>${escape(final)}</strong></p>
-<p><strong>Blinded model assessment.</strong> ${escape(second.note)}</p><p><strong>Edition 3.1 decision.</strong> ${escape(resolution.note)}</p><p>${citations}</p>${correction}</article>`;
+<p><strong>Blinded model assessment.</strong> ${escape(second.note)}</p><p><strong>Edition 3.1 decision.</strong> ${escape(resolution.note)}</p><p>${citations}</p>${correction || `<p class="no-print"><a href="${root}skills/${escape(task.id)}/#verdict">Read the current skill profile →</a></p>`}</article>`;
   }).join('\n');
   const description = agreementSentence(review);
   const body = `<main id="content" class="public-main"><div class="public-reading">
+<nav class="publication-actions" aria-label="Return to methods"><a href="${root}#methods/rubric">← Back to the grading rubric</a></nav>
 <p class="eyebrow">Editorial record · Edition 3.1 · 11 December 2026</p>
 <h1>${checkTitle}</h1><p class="lead">${escape(description)}</p>
 <p>${escape(adjudicationSentence(review))} <a href="#edition-3-2">See the subsequent correction in Edition 3.2 →</a></p>

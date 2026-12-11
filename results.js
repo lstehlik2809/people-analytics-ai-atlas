@@ -119,8 +119,7 @@ export function createResults({container, areas, api, profiles, scale, getReceip
   const skillSelect = element('select', {id: 'result-skill', name: 'skill'}, element('option', {value: ''}, 'All skills'), ...areas.map(area =>
     element('optgroup', {label: area.title}, ...area.skills.map(skill => element('option', {value: skill.id}, skill.title)))));
   const rateLink = element('a', {class: 'button primary'});
-  const evidenceLink = element('a', {class: 'button secondary'});
-  const overviewLink = element('a', {class: 'bench-overview-link'}, '← All skills');
+  const overviewLink = element('a', {class: 'bench-overview-link'}, 'Results for all skills');
 
   const filterSelects = {};
   const filterFields = profileKeys.map(key => {
@@ -176,9 +175,10 @@ export function createResults({container, areas, api, profiles, scale, getReceip
     note('The two shares have 95% Wilson score intervals. The median interval inverts a 95% distribution-free band for the empirical cumulative distribution (the Dvoretzky–Kiefer–Wolfowitz bound). These intervals describe variation under an independent-response model. Self-selection and shared workplaces limit generalization. Time savings, errors and output quality were outside the questionnaire.'));
   container.classList.add('atlas-results');
   container.replaceChildren(element('div', {class: 'bench-toolbar'}, element('label', {}, 'Skill', skillSelect),
-    element('div', {class: 'bench-links'}, overviewLink, rateLink, evidenceLink)), receiptBox, filterPanel, publicPanel, participationPanel, reviewPanel, intervalNote, announcement);
+    element('div', {class: 'bench-links'}, rateLink, overviewLink)), receiptBox, filterPanel, publicPanel, participationPanel, reviewPanel, intervalNote, announcement);
 
   let visible = false;
+  let context = {};
   let skillId = '';
   let filters = {};
   let comparisonDimension = 'teamSize';
@@ -191,9 +191,12 @@ export function createResults({container, areas, api, profiles, scale, getReceip
   let summarySignature;
   let receiptSignature;
   const receiptCounts = new Map();
+  const overviewLinks = new Map();
 
-  function routeOptions() {
-    return comparisonValue ? {filters, [comparisonKeys[comparisonDimension]]: comparisonValue} : {filters};
+  function routeOptions(nextFilters = filters, comparison = comparisonValue) {
+    const options = {...context, filters: nextFilters, compareTeamSize: '', compareCompanySize: '', compareHq: ''};
+    if (comparison) options[comparisonKeys[comparisonDimension]] = comparison;
+    return options;
   }
 
   function followLink(event, page, id) {
@@ -219,11 +222,9 @@ export function createResults({container, areas, api, profiles, scale, getReceip
   function syncControls() {
     skillSelect.value = skillId;
     rateLink.href = routeHash('survey', skillId, routeOptions());
-    evidenceLink.href = routeHash('map', skillId, routeOptions());
     overviewLink.href = routeHash('results', '', routeOptions());
     overviewLink.hidden = !skillId;
-    rateLink.textContent = skillId ? 'Report your cases' : 'Take the survey';
-    evidenceLink.textContent = skillId ? 'Evidence and output check' : 'Explore the evidence';
+    rateLink.textContent = skillId ? 'Answer survey for this skill' : 'Take the survey';
     chartTitle.textContent = skillId ? skills.get(skillId).title : 'AI use across skills';
     explanation.textContent = skillId ? 'Each row shows the share of eligible responses in one frequency band. The two summary shares have 95% Wilson intervals for these volunteers.' :
       'Bars show the distribution of eligible responses. Rows are sorted by the share reporting any use' + (comparisonValue ? ' in the first group' : '') + '. Unpublished skills follow alphabetically. Different volunteers may answer each skill.';
@@ -291,8 +292,8 @@ export function createResults({container, areas, api, profiles, scale, getReceip
     }
     if (group.error && Object.keys(group.filters).length) {
       box.append(element('div', {class: 'bench-source-links'},
-        element('a', {href: routeHash('results', skillId)}, 'View unfiltered results'),
-        element('a', {href: './results-snapshot.json'}, 'Unfiltered snapshot (JSON)')));
+        element('a', {href: routeHash('results', skillId, routeOptions({}, ''))}, 'View unfiltered results'),
+        element('a', {href: './results-snapshot.json', download: ''}, 'Download unfiltered snapshot (JSON)')));
     }
     return box;
   }
@@ -346,6 +347,7 @@ export function createResults({container, areas, api, profiles, scale, getReceip
   }
 
   function renderOverview() {
+    overviewLinks.clear();
     const rows = Array.from(skills.values()).map(skill => {
       const cells = groups.map(group => disclosure(group, group.data?.skills?.[skill.id]));
       const first = cells[0];
@@ -362,27 +364,45 @@ export function createResults({container, areas, api, profiles, scale, getReceip
       element('thead', {}, element('tr', {}, element('th', {scope: 'col'}, 'Skill'), ...headers)),
       element('tbody', {}, ...rows.map(({skill, cells}) => {
         const link = element('a', {href: routeHash('results', skill.id, routeOptions()), 'data-result-skill': skill.id}, skill.title);
+        overviewLinks.set(skill.id, link);
         link.addEventListener('click', event => followLink(event, 'results', skill.id));
         return element('tr', {}, element('th', {scope: 'row'}, link), ...cells.map((cell, index) => overviewCell(cell, groups[index])));
       })));
     return element('div', {class: groups.length === 2 ? 'bench-overview bench-overview-compare' : 'bench-overview'}, legend, table);
   }
 
+  function focusOverviewRow(id) {
+    const link = overviewLinks.get(id);
+    if (!visible || skillId || !link || !cards.contains(link)) return false;
+    link.focus({preventScroll: true});
+    link.scrollIntoView({block: 'center', inline: 'nearest'});
+    return true;
+  }
+
   function renderGroups() {
     renderReceipt();
-    const signature = JSON.stringify([skillId, groups.map(group => [group.key, group.error, group.source, group.capturedAt, group.data])]);
+    const signature = JSON.stringify([routeHash('results', skillId, routeOptions()), groups.map(group => [group.key, group.error, group.source, group.capturedAt, group.data])]);
     if (signature === summarySignature) return;
     summarySignature = signature;
-    const previousLink = cards.contains(document.activeElement) ? document.activeElement?.dataset.resultSkill : '';
+    const focused = cards.contains(document.activeElement) && document.activeElement.dataset.resultSkill ? document.activeElement : null;
+    const previousPosition = focused?.getBoundingClientRect();
+    const viewport = container.ownerDocument.defaultView;
+    const headerBottom = focused ? Math.max(document.querySelector('.top')?.getBoundingClientRect().bottom || 0,
+      document.getElementById('return-nav')?.getBoundingClientRect().bottom || 0) : 0;
+    const wasOnScreen = previousPosition && previousPosition.top >= headerBottom && previousPosition.bottom <= viewport.innerHeight;
     groupSources.replaceChildren(...groups.map(sourceCard));
     groupSources.classList.toggle('bench-compare', groups.length === 2);
     cards.className = skillId ? 'bench-cards' : '';
     for (const section of [cards, reviewCards, participationCards]) section.classList.toggle('bench-compare', groups.length === 2);
     if (!skillId) {
       cards.replaceChildren(renderOverview());
-      if (previousLink) {
-        const retained = Array.from(cards.querySelectorAll('[data-result-skill]')).find(link => link.dataset.resultSkill === previousLink);
+      if (focused) {
+        const retained = overviewLinks.get(focused.dataset.resultSkill);
         retained?.focus({preventScroll: true});
+        if (retained && wasOnScreen) {
+          const shift = retained.getBoundingClientRect().top - previousPosition.top;
+          if (Math.abs(shift) > 1) viewport.scrollBy(0, shift);
+        }
       }
       return;
     }
@@ -439,15 +459,17 @@ export function createResults({container, areas, api, profiles, scale, getReceip
     timer = setTimeout(() => refresh(false), refreshInterval);
   }
 
-  function show({skillId: requestedSkill, filters: requestedFilters = {}, ...requested} = {}) {
+  function show(route = {}) {
+    context = route;
+    const {skillId: requestedSkill, filters: requestedFilters = {}} = route;
     const wasVisible = visible;
     visible = true;
     skillId = skills.has(requestedSkill) ? requestedSkill : '';
     filters = Object.fromEntries(profileKeys.filter(key => choices[key].has(requestedFilters?.[key])).map(key => [key, requestedFilters[key]]));
-    const axis = profileKeys.find(key => filters[key] && choices[key].has(requested[comparisonKeys[key]]) && requested[comparisonKeys[key]] !== filters[key]);
+    const axis = profileKeys.find(key => filters[key] && choices[key].has(route[comparisonKeys[key]]) && route[comparisonKeys[key]] !== filters[key]);
     if (axis) comparisonDimension = axis;
     else if (!wasVisible || (!dimensionChosen && !filters[comparisonDimension])) comparisonDimension = profileKeys.find(key => filters[key]) || 'teamSize';
-    comparisonValue = axis ? requested[comparisonKeys[axis]] : '';
+    comparisonValue = axis ? route[comparisonKeys[axis]] : '';
     const latest = getReceipt();
     const confirmed = latest?.version === 3 ? latest : null;
     const newReceipt = confirmed !== receipt;
@@ -478,7 +500,6 @@ export function createResults({container, areas, api, profiles, scale, getReceip
   }
 
   rateLink.addEventListener('click', event => followLink(event, 'survey', skillId));
-  evidenceLink.addEventListener('click', event => followLink(event, 'map', skillId));
   overviewLink.addEventListener('click', event => followLink(event, 'results', ''));
   skillSelect.addEventListener('change', () => navigate('results', skillSelect.value, routeOptions()));
   filterPanel.addEventListener('change', event => {
@@ -488,17 +509,16 @@ export function createResults({container, areas, api, profiles, scale, getReceip
       comparisonValue = '';
       dimensionChosen = true;
       syncControls();
-      if (hadComparison) navigate('results', skillId, {filters});
+      if (hadComparison) navigate('results', skillId, routeOptions(filters, ''));
       return;
     }
     const next = Object.fromEntries(profileKeys.filter(key => filterSelects[key].value).map(key => [key, filterSelects[key].value]));
     const second = next[comparisonDimension] && compareSelect.value !== next[comparisonDimension] ? compareSelect.value : '';
-    const context = second ? {filters: next, [comparisonKeys[comparisonDimension]]: second} : {filters: next};
-    navigate('results', skillId, context);
+    navigate('results', skillId, routeOptions(next, second));
   });
   clearFilters.addEventListener('click', () => {
     dimensionChosen = false;
-    navigate('results', skillId, {filters: {}});
+    navigate('results', skillId, routeOptions({}, ''));
   });
   refreshButton.addEventListener('click', () => refresh(true));
   document.addEventListener('visibilitychange', () => {
@@ -506,5 +526,5 @@ export function createResults({container, areas, api, profiles, scale, getReceip
     if (document.hidden) cancelRequest();
     else refresh(true);
   });
-  return {show, hide};
+  return {show, hide, focusOverviewRow};
 }

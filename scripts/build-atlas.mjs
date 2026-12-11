@@ -41,6 +41,7 @@ function generate() {
     '</p><p>' + adjudicationSentence(review) + ' <a href="' + gradeReviewPath + '">See all ratings and decisions →</a></p>';
   write('index.html', linkAssets(index, compile).replace(marker, '<!-- grade-review-summary:start -->' + summary + '<!-- grade-review-summary:end -->'));
   const {areas} = JSON.parse(readFileSync(join(root, 'evidence.json'), 'utf8'));
+  const reviewedSkills = new Set(review.rows.map(row => row.task.id));
   const ids = new Set();
   const cards = [];
   for (const area of areas) {
@@ -49,7 +50,7 @@ function generate() {
         throw new Error('Invalid or duplicate skill ID: ' + skill.id);
       }
       ids.add(skill.id);
-      write('skills/' + skill.id + '/index.html', skillPage(area, skill, css));
+      write('skills/' + skill.id + '/index.html', skillPage(area, skill, css, reviewedSkills.has(skill.id) ? gradeReviewPath : undefined));
       write('downloads/checklists/' + skill.id + '.md', checklist(skill));
       if (skill.pilot) write('downloads/pilots/' + skill.id + '.md', pilotTemplate(skill));
       cards.push({area: area.title, id: skill.id, title: skill.title, grade: skill.grade, stance: skill.stance});

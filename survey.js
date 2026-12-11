@@ -64,7 +64,7 @@ function tally(answer) {
 }
 
 // A fresh case count changes which work is in scope. Ask for the numerator again.
-function skillField(skill, answer, context, change, another, finish) {
+function skillField(skill, answer, change, another, finish) {
   const field = element('fieldset', {class: 'skill-rating case-question', id: 'rate-' + skill.id, tabindex: '-1'});
   const unitId = 'case-unit-' + skill.id;
   const cases = element('select', {'data-field': 'cases', 'aria-describedby': unitId},
@@ -119,8 +119,7 @@ function skillField(skill, answer, context, change, another, finish) {
   field.append(element('legend', {}, skill.title),
     element('p', {class: 'case-unit', id: unitId}, units[skill.id] || 'Count each separate piece of work you completed once.'),
     element('div', {class: 'case-fields'}, element('label', {}, 'In the past four weeks, how many cases did you personally complete?', cases), assistedLabel, reviewLabel),
-    element('details', {class: 'case-example'}, element('summary', {}, 'Example of AI use'), element('p', {}, skill.aiUse),
-      element('a', {class: 'evidence-return', href: routeHash('map', skill.id, context)}, 'Read the evidence for this skill')),
+    element('details', {class: 'case-example'}, element('summary', {}, 'Example of AI use'), element('p', {}, skill.aiUse)),
     element('div', {class: 'case-actions'}, add, done));
   return field;
 }
@@ -132,12 +131,15 @@ export function createSurvey({form, areas, api, onAccepted}) {
   const submit = form.querySelector('button[type="submit"]');
   const submitText = submit.textContent;
   const picker = element('select', {id: 'survey-skill'}, option('', 'Select a skill'));
+  const resultsLink = element('a', {class: 'button secondary survey-results-link'});
   for (const area of areas) {
     picker.append(element('optgroup', {label: area.title}, ...area.skills.map(s => option(s.id, s.title))));
   }
   const editor = element('div');
   const summary = element('div', {class: 'case-summary'});
-  form.querySelector('#survey-skills').append(element('label', {class: 'case-picker'}, 'Choose a skill to answer', picker), editor, summary);
+  form.querySelector('#survey-skills').append(
+    element('div', {class: 'case-picker-row'}, element('label', {class: 'case-picker'}, 'Choose a skill to answer', picker), resultsLink),
+    editor, summary);
   for (const [name, [title, options]] of Object.entries(profiles)) {
     form.querySelector('#survey-profile').append(element('label', {}, title,
       element('select', {name}, option('', 'Prefer not to say'), ...options.map(([value, label]) => option(value, label)))));
@@ -186,9 +188,11 @@ export function createSurvey({form, areas, api, onAccepted}) {
     context = route;
     activeSkill = skills.has(id) ? id : '';
     picker.value = activeSkill;
+    resultsLink.href = routeHash('results', activeSkill, context);
+    resultsLink.textContent = activeSkill ? 'View results for this skill' : 'Results for all skills';
     editor.replaceChildren();
     if (activeSkill) {
-      editor.append(skillField(skills.get(id), ratings.get(id), context, answer => {
+      editor.append(skillField(skills.get(id), ratings.get(id), answer => {
         if (answer) ratings.set(id, answer);
         else ratings.delete(id);
         status.textContent = '';
@@ -259,6 +263,8 @@ export function createSurvey({form, areas, api, onAccepted}) {
     }
 
     sending = true;
+    const submittedSkill = activeSkill;
+    const submittedContext = context;
     questions.disabled = true;
     submit.disabled = true;
     status.textContent = 'Submitting…';
@@ -290,13 +296,13 @@ export function createSurvey({form, areas, api, onAccepted}) {
       receipt = answers;
       saveSession(receiptKey, receipt);
       saveSession(pendingKey, null);
-      acceptedSkill = Object.hasOwn(receipt.ratings, activeSkill) ? activeSkill : Object.keys(receipt.ratings)[0];
+      acceptedSkill = Object.hasOwn(receipt.ratings, submittedSkill) ? submittedSkill : Object.keys(receipt.ratings)[0];
       pending = null;
       questions.disabled = false;
       form.reset();
       ratings.clear();
       updateSummary();
-      show('', context);
+      show(activeSkill, context);
       status.textContent = '';
       submit.textContent = submitText;
     } catch {
@@ -306,7 +312,7 @@ export function createSurvey({form, areas, api, onAccepted}) {
       sending = false;
       submit.disabled = retryAt > Date.now();
     }
-    if (acceptedSkill) onAccepted(acceptedSkill);
+    if (acceptedSkill) onAccepted(acceptedSkill, submittedContext);
   });
 
   return {show, getReceipt: () => receipt};

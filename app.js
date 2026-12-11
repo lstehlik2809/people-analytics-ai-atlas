@@ -1,6 +1,6 @@
 import {element, externalLink, paragraph} from './ui.js';
 import {createMap} from './map.js';
-import {readRoute, routeHash} from './routes.js';
+import {mapView, readRoute, routeHash} from './routes.js';
 import {createSurvey, profiles, scale} from './survey.js';
 import {createResults} from './results.js';
 import {surveyApi} from './survey-data.js';
@@ -37,7 +37,9 @@ async function start() {
   const map = createMap({areas, index, navigate, api: surveyApi});
   const survey = createSurvey({
     form: $('#survey-form'), areas, api: surveyApi,
-    onAccepted: skillId => navigate('results', skillId, route)
+    onAccepted: (skillId, context) => {
+      if (route.page === 'survey') navigate('results', skillId, context);
+    }
   });
   const results = createResults({
     container: $('#results-content'), areas, api: surveyApi, profiles, scale,
@@ -72,6 +74,49 @@ async function start() {
     return document.getElementById(activeSection()).querySelector('h2');
   }
 
+  const returnNav = $('#return-nav');
+  function sizeNavigation() {
+    const height = $('.top').getBoundingClientRect().height;
+    document.documentElement.style.setProperty('--top-height', height + 'px');
+    document.documentElement.style.setProperty('--header-offset', (height + returnNav.offsetHeight + 12) + 'px');
+  }
+  const headerSize = new ResizeObserver(sizeNavigation);
+  headerSize.observe($('.top'));
+  headerSize.observe(returnNav);
+
+  function overviewState(id) {
+    const area = index.get(id)?.area;
+    return area && !route.stage && mapView(route) === 'workflow' ? {...route, stage: area.id} : route;
+  }
+
+  function showReturn() {
+    returnNav.hidden = route.page === 'map' && !route.skillId;
+    if (returnNav.hidden) return;
+    const origin = route.page === 'methods' ? route.from : undefined;
+    const page = origin?.page || 'map';
+    const id = origin ? origin.skillId : route.page === 'map' ? '' : route.skillId;
+    const title = index.get(id)?.skill.title;
+    const context = page === 'map' && !id ? overviewState(route.skillId) : route;
+    let label;
+    if (page === 'map') {
+      const area = areas.find(item => item.id === context.stage);
+      label = title || (mapView(context) === 'matrix' ? 'comparison table' : area?.title || 'skill workflow');
+    } else if (page === 'pilot') label = title + ' pilot';
+    else if (page === 'results') label = title ? 'results for ' + title : 'results for all skills';
+    else label = title ? 'survey for ' + title : 'the survey';
+    $('#return-label').textContent = 'Back to ' + label;
+    $('#context-return').href = routeHash(page, id, context);
+    // A numeric cell or a pilot can send a visitor straight to another view of a skill.
+    const shortcut = route.page !== 'methods' && route.from;
+    const extra = $('#origin-return');
+    extra.hidden = !shortcut;
+    if (shortcut) {
+      extra.textContent = shortcut.page === 'pilot' ? 'Return to pilot plan' :
+        mapView(route) === 'matrix' ? 'Return to comparison table' : 'Return to workflow';
+      extra.href = routeHash(shortcut.page, shortcut.skillId, route);
+    }
+  }
+
   function render() {
     const previous = route;
     route = readRoute(location.hash, index, areas, profiles);
@@ -79,13 +124,18 @@ async function start() {
     const inOverview = section === 'map' && !route.skillId;
     for (const tab of document.querySelectorAll('.page-section')) tab.hidden = tab.id !== section;
     $('.hero').hidden = !inOverview;
+    showReturn();
+    sizeNavigation();
+    const currentSkill = route.skillId || route.from?.skillId;
     for (const link of document.querySelectorAll('nav [data-nav]')) {
       const destination = link.dataset.nav;
       if (destination === section) link.setAttribute('aria-current', 'page');
       else link.removeAttribute('aria-current');
       const preserveSkill = destination === 'survey' || destination === 'results';
-      link.href = routeHash(destination, preserveSkill ? route.skillId : '', route);
+      link.href = routeHash(destination, preserveSkill ? currentSkill : '', destination === 'map' ? overviewState(currentSkill) : route);
     }
+    $('.edition-links a').href = routeHash('results', '', route);
+    $('footer a').href = routeHash('methods', 'editorial', route);
     if (section !== 'results') results.hide();
     if (inOverview) map.showOverview(route);
     else if (section === 'map') map.showSkill(route);
@@ -97,17 +147,24 @@ async function start() {
     document.title = [selected, sectionName, 'People Analytics AI Atlas'].filter(Boolean).join(' · ');
 
     // Keep an active filter or comparison control in view when the results route updates.
+    if (inOverview && map.restoreOverviewItem(previous?.skillId || previous?.from?.skillId)) return;
+    if (route.page === 'results' && !route.skillId && previous?.page === 'results' && previous.skillId &&
+        document.activeElement?.id !== 'result-skill' && results.focusOverviewRow(previous.skillId)) return;
     if (!location.hash) return;
     if (section === 'results' && previous?.page === 'results' &&
         (route.skillId === previous.skillId || document.activeElement?.id === 'result-skill')) return;
     if (inOverview && previous?.page === 'map' && !previous.skillId) {
-      if (document.activeElement?.closest('.matrix-tools, #matrix-head')) return;
+      if (document.activeElement?.closest('.matrix-tools, #matrix-head, .map-views')) return;
+    }
+    if (inOverview && mapView(route) === 'workflow' && route.stage) {
+      map.focusWorkArea();
+      return;
     }
     if (section === 'survey' && previous?.page === 'survey' && document.activeElement?.id === 'survey-skill') return;
     const target = routeTarget();
     target.tabIndex = -1;
     target.focus({preventScroll: true});
-    target.scrollIntoView({block: 'start'});
+    (target.closest('.section-head') || target).scrollIntoView({block: 'start'});
   }
 
   $('.skip').addEventListener('click', event => {

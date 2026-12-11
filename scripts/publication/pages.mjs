@@ -34,8 +34,11 @@ function facts(pairs) {
     `<div><dt>${escape(label)}</dt><dd>${escape(value)}</dd></div>`).join('')}</dl>`;
 }
 
-export function documentPage({title, description, path, root, css, body, imageAlt}) {
+export function documentPage({title, description, path, root, css, body, imageAlt, skillId}) {
   const canonical = SITE + path;
+  const mapLink = skillId
+    ? link(root + '#map/' + skillId, 'Open this skill in the interactive map')
+    : link(root + '#map', 'Interactive skill map');
   const image = imageAlt ? `
 <meta property="og:image" content="${canonical}share.png">
 <meta property="og:image:width" content="1200">
@@ -58,7 +61,7 @@ export function documentPage({title, description, path, root, css, body, imageAl
 ${css.map(file => `<link rel="stylesheet" href="${root}${file}">`).join('\n')}
 </head><body>
 <a class="skip" href="#content">Skip to content</a>
-<header class="publication-header"><a class="brand" href="${root}">${ATLAS}</a><nav aria-label="Atlas navigation">${link(root + '#map', 'Interactive skill map')} · ${link(root + '#methods', 'Methods')}</nav></header>
+<header class="publication-header"><a class="brand" href="${root}">${ATLAS}</a><nav aria-label="Atlas navigation">${mapLink} · ${link(root + '#methods', 'Methods')}</nav></header>
 ${body}
 <footer>${link(root + 'skills/', 'Skill directory')}${link(root + 'downloads/evidence.csv', 'Download evidence table (CSV)', true)}${link(root + '#methods', 'Methods and editorial policy')}</footer>
 </body></html>
@@ -92,22 +95,23 @@ function pilotBlock(skill, root) {
 <p class="lead">${escape(pilot.question)}</p>
 <dl>${pilotFields.map(([key, label]) =>
     `<div class="public-pilot-step"><dt>${label}</dt><dd>${escape(pilot[key])}</dd></div>`).join('')}</dl>
-${link(root + 'downloads/pilots/' + skill.id + '.md', 'Download editable pilot template (Markdown)', true)}</section>`;
+<nav class="publication-actions" aria-label="Pilot actions">${link(root + '#pilot/' + skill.id, 'Open the interactive pilot')}${link(root + 'downloads/pilots/' + skill.id + '.md', 'Download editable pilot template (Markdown)', true)}</nav></section>`;
 }
 
-export function skillPage(area, skill, css) {
+export function skillPage(area, skill, css, reviewPath) {
   const root = '../../';
   const self = 'skills/' + skill.id + '/';
   const checklist = (skill.checklist ?? []).map(item => `<li>${escape(item)}</li>`).join('');
   const editorial = [['assessment', 'Practical application'], ['aiUse', 'Example of use'],
     ['failureMode', 'Typical failure'], ['outputCheck', 'How to check the output']];
   const body = `<main id="content" class="public-main"><div class="public-reading">
-<p class="eyebrow">${link('../', 'Skill directory')} / ${escape(area.title)}</p>
+<nav class="eyebrow" aria-label="Directory breadcrumb">${link('../', 'Skill directory')} <span aria-hidden="true">/</span> ${link('../#' + area.id, area.title)}</nav>
 <h1>${escape(skill.title)}</h1><p class="lead">${escape(skill.description)}</p>
-<section class="decision" aria-label="Editorial verdict"><h2>Verdict</h2><p>${escape(skill.verdict)}</p>
+<section id="verdict" class="decision" aria-label="Editorial verdict"><h2>Verdict</h2><p>${escape(skill.verdict)}</p>
 ${facts([['Evidence grade', skill.grade], ['Recommended stance', skill.stance], ['Main risk', skill.risk], ['Last reviewed', skill.lastReviewed]])}
-${skill.gradeRationale ? `<p id="grade-rationale"><strong>Grade rationale.</strong> ${escape(skill.gradeRationale)}</p>` : ''}</section>
-<nav class="publication-actions" aria-label="Skill actions">${link(root + '#map/' + skill.id, 'Open in interactive map')}${link(root + '#survey/' + skill.id, 'Answer the survey for this skill')}${link(root + '#results/' + skill.id, 'See community results')}</nav>
+${skill.gradeRationale ? `<p id="grade-rationale"><strong>Grade rationale.</strong> ${escape(skill.gradeRationale)}</p>` : ''}
+${reviewPath ? `<p class="no-print">${link(root + reviewPath + '#rating-' + skill.id, 'View this skill’s Edition 3.1 grade record')}</p>` : ''}</section>
+<nav class="publication-actions" aria-label="Skill actions">${link(root + '#survey/' + skill.id, 'Answer the survey for this skill')}${link(root + '#results/' + skill.id, 'See results for this skill')}</nav>
 <section id="checks"><p class="eyebrow">Editorial guidance</p><h2>Using AI for this task</h2>
 ${editorial.filter(([key]) => skill[key]).map(([key, label]) => `<h3>${label}</h3><p>${escape(skill[key])}</p>`).join('\n')}
 <h3>Starter prompt</h3><blockquote>${escape(skill.starterPrompt)}</blockquote>
@@ -117,9 +121,10 @@ ${pilotBlock(skill, root)}
 <section id="evidence"><h2>What the evidence covers</h2><p>${escape(skill.evidenceSummary)}</p>
 ${sourceGroups(skill.evidence)}</section>
 <p class="source-note no-print">Use your browser’s Print command to print this skill or save a PDF.</p>
+<nav class="publication-actions" aria-label="Return to the skill directory">${link('../#' + area.id, '← Back to ' + area.title + ' skills')}</nav>
 </div></main>`;
   return documentPage({title: skill.title, description: skill.verdict || skill.description, path: self,
-    imageAlt: [skill.title, skill.grade, skill.stance].filter(Boolean).join(' · '), root, body, css});
+    imageAlt: [skill.title, skill.grade, skill.stance].filter(Boolean).join(' · '), skillId: skill.id, root, body, css});
 }
 
 export function directoryPage(areas, css) {
@@ -134,6 +139,7 @@ export function directoryPage(areas, css) {
   const body = `<main id="content" class="public-main"><p class="eyebrow">${ATLAS}</p>
 <h1>Skill directory</h1>
 <p class="lead">Compare the evidence, recommended stance and main risk for ${areas.reduce((n, area) => n + area.skills.length, 0)} skills across ${areas.length} People Analytics work areas.</p>
+<nav class="publication-actions" aria-label="Jump to a work area">${areas.map(area => link('#' + area.id, area.title)).join('')}</nav>
 <nav class="publication-actions" aria-label="Data downloads">${link(root + 'downloads/evidence.csv', 'Evidence table (CSV)', true)}${link(root + 'evidence.json', 'Evidence dataset (JSON)', true)}${link(root + 'downloads/evidence.schema.json', 'Dataset schema', true)}</nav>${sections}</main>`;
   return documentPage({title: 'Skill directory', description: 'Browse evidence grades, recommendations, local checks and pilot plans for People Analytics work.', path: 'skills/', root, body, css});
 }

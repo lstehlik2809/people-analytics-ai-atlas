@@ -270,6 +270,7 @@
 .atlas-results .bench-overview-table thead th { color: var(--muted); font-size: 12px; }
 .atlas-results .bench-overview-table tbody tr { border-top: 1px solid var(--line); }
 .atlas-results .bench-overview-table th[scope=row] { font-weight: 500; }
+.atlas-results .bench-overview-table a[data-result-skill] { scroll-margin-block: var(--header-offset) 12px; }
 .atlas-results .bench-stack { display: flex; height: 12px; border-radius: 2px; overflow: hidden; }
 .atlas-results .bench-stack > span { display: block; min-width: 0; height: 100%; }
 .atlas-results .bench-stack-label,

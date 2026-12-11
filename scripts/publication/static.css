@@ -47,6 +47,8 @@ blockquote { border-left: .2rem solid var(--line); margin: .5rem 0; padding-left
 footer { border-top: 1px solid var(--line); color: var(--muted); }
 .directory-table { width: 100%; border-collapse: collapse; }
 .directory-table th, .directory-table td { text-align: left; vertical-align: top; border-bottom: 1px solid var(--line); padding: .68rem .8rem .68rem 0; }
+.directory-table tr:target { background: var(--tint); }
+section[id], tr[id], article[id] { scroll-margin-block-start: 1rem; }
 .directory-table thead th { font-size: .9rem; color: var(--muted); }
 .directory-table tbody th { width: 32%; }
 @media screen and (max-width: 46rem) {

@@ -1,17 +1,32 @@
 const pages = new Set(['map', 'pilot', 'results', 'survey', 'methods']);
 const stances = ['Use with checks', 'Pilot first', 'Avoid for now'];
 const matrixColumns = ['skill', 'grade', 'stance', 'risk', 'use', 'pilot'];
-const methodSections = ['rubric', 'survey', 'editorial', 'history'];
+const methodSections = ['workflow', 'rubric', 'survey', 'editorial', 'history'];
 const comparisons = [['teamSize', 'compareTeamSize'], ['companySize', 'compareCompanySize'], ['hq', 'compareHq']];
 
+export function mapView(context = {}) {
+  if (context.view) return context.view;
+  return !context.stage && (context.area || context.matrixSort || context.stance || context.pilots) ? 'matrix' : 'workflow';
+}
+
 export function routeHash(page, skillId, context = {}) {
-  const {filters = {}, area = '', matrixSort, stance, pilots} = context;
+  const {filters = {}, view, stage, area, matrixSort, stance, pilots} = context;
   const params = new URLSearchParams();
-  if (page === 'map' || page === 'pilot') {
-    if (area) params.set('area', area);
-    if (matrixSort && matrixSort !== 'grade') params.set('sort', matrixSort);
-    if (stance) params.set('stance', stance);
-    if (pilots) params.set('pilots', '1');
+  if (view === 'workflow' || view === 'matrix') params.set('view', view);
+  if (stage) params.set('stage', stage);
+  if (area) params.set('area', area);
+  if (matrixSort) params.set('sort', matrixSort);
+  if (stance) params.set('stance', stance);
+  if (pilots) params.set('pilots', '1');
+  let origin;
+  if (page === 'methods') origin = context.page === 'methods' ? context.from : context;
+  else if (skillId && ['results', 'survey', 'pilot'].includes(page)) {
+    if (context.page === 'map' && !context.skillId) origin = context;
+    else if (context.page === 'pilot' && page !== 'pilot' && skillId === context.skillId) origin = context;
+    else if (page === context.page && (context.from?.page === 'map' || context.from?.skillId === skillId)) origin = context.from;
+  }
+  if (origin && pages.has(origin.page) && origin.page !== 'methods') {
+    params.set('from', origin.page + (origin.skillId ? '/' + origin.skillId : ''));
   }
   for (const name of ['teamSize', 'companySize', 'hq']) {
     if (filters[name]) params.set(name, filters[name]);
@@ -31,7 +46,7 @@ export function readRoute(hash, skills, areas, profiles) {
   const [requested, id] = path.split('/');
   const params = new URLSearchParams(query);
   let page = pages.has(requested) ? requested : 'map';
-  const skillId = skills.has(id) ? id : '';
+  const skillId = page !== 'methods' && skills.has(id) ? id : '';
   if (page === 'pilot' && !skills.get(skillId)?.skill.pilot) page = 'map';
   const filters = {};
   const accepts = (name, value) => profiles[name][1].some(([key]) => key === value);
@@ -41,6 +56,9 @@ export function readRoute(hash, skills, areas, profiles) {
   }
   const area = areas.some(item => item.id === params.get('area')) ? params.get('area') : '';
   const route = {page, skillId, area, filters, compareTeamSize: ''};
+  const view = params.get('view');
+  if (view === 'workflow' || view === 'matrix') route.view = view;
+  if (areas.some(item => item.id === params.get('stage'))) route.stage = params.get('stage');
   for (const [dimension, key] of comparisons) {
     const comparison = params.get(key);
     if (filters[dimension] && comparison !== filters[dimension] && accepts(dimension, comparison)) {
@@ -49,6 +67,15 @@ export function readRoute(hash, skills, areas, profiles) {
     }
   }
   if (page === 'methods' && methodSections.includes(id)) route.section = id;
+  if (page !== 'map') {
+    const [sourcePage, sourceSkill = '', extra] = (params.get('from') || '').split('/');
+    const supported = page === 'methods' || (skillId && ((sourcePage === 'map' && !sourceSkill) ||
+      (sourcePage === 'pilot' && page !== 'pilot' && sourceSkill === skillId)));
+    if (supported && pages.has(sourcePage) && sourcePage !== 'methods' && extra === undefined &&
+        (!sourceSkill || skills.has(sourceSkill)) && (sourcePage !== 'pilot' || skills.get(sourceSkill)?.skill.pilot)) {
+      route.from = {page: sourcePage, skillId: sourceSkill};
+    }
+  }
   const sort = params.get('sort');
   if (sort && matrixColumns.includes(sort.replace(/^-/, ''))) route.matrixSort = sort;
   if (stances.includes(params.get('stance'))) route.stance = params.get('stance');
