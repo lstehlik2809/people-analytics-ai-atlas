@@ -14,6 +14,7 @@ Let AI draft read-only SQL when you can reconcile the answer to an approved work
 - [ ] Confirm the reporting date and row grain.
 - [ ] Check transfers and concurrent jobs.
 - [ ] Compare every published total with the reference report.
+- [ ] Test the same question with and without the approved business definitions. Investigate every difference.
 
 ## Sign-off
 

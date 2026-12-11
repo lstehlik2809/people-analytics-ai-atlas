@@ -2,7 +2,7 @@ import {pilotFields, sourceFields, SITE} from './pages.mjs';
 
 export function evidenceTable(areas) {
   const skillColumns = ['id', 'title', 'grade', 'gradeRationale', 'stance', 'risk', 'verdict', 'lastReviewed', 'evidenceSummary'];
-  const sourceColumns = ['title', 'author', 'year', 'url', 'kind', ...sourceFields.map(([key]) => key), 'provenanceUrl', 'finding', 'limit', 'dataUrl'];
+  const sourceColumns = ['title', 'author', 'year', 'url', 'kind', ...sourceFields.map(([key]) => key), 'provenanceUrl', 'finding', 'limit', 'dataUrl', 'freshness', 'freshnessNote', 'updateUrl'];
   const rows = [['areaId', 'areaTitle', ...skillColumns.map(key => 'skill_' + key), 'skillUrl', ...sourceColumns.map(key => 'source_' + key)]];
   for (const area of areas) {
     for (const skill of area.skills) {

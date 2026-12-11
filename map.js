@@ -4,7 +4,8 @@ import {createWorkflow} from './workflow.js';
 import {gradeLabel, gradeOrder, nextWorkflowStep} from './workflow-model.js';
 import {fetchAtlasResults, isOlderSnapshot, pollAccepting, pollRefreshInterval, unfilteredThreshold, useShare} from './survey-data.js';
 import {onPollSaved, pollCard, setPollApi} from './poll.js';
-import {evidenceCoverage, provenanceFlags, sourceDisplayValue} from './source-metadata.js';
+import {currentEvaluations, evidenceCoverage, freshnessLabels, freshnessSummary, matrixFreshness,
+  matchesFreshness, provenanceFlags, sourceDisplayValue} from './source-metadata.js';
 
 const stanceOrder = ['Use with checks', 'Pilot first', 'Avoid for now'];
 const columns = [['skill', 'Skill'], ['grade', 'Evidence grade'], ['stance', 'Recommendation'], ['risk', 'Main risk'], ['use', 'Used AI last time'], ['pilot', 'Pilot']];
@@ -25,11 +26,12 @@ function sourceCard(source) {
     meta,
     externalLink(source.title, source.url),
     paragraph(source.author + ' · ' + source.year, 'byline'));
-  if (source.evaluationDate) {
-    block.append(paragraph(source.model + ' · Evaluation date · ' + source.evaluationDate, 'note'));
-  }
+  if (source.evaluationDate) block.append(paragraph(source.model + ' · ' + source.evaluationDate, 'note'));
   if (source.observedPeriod) block.append(paragraph('Observations · ' + source.observedPeriod, 'note'));
-  block.append(paragraph(source.finding), paragraph(source.limit, 'note'));
+  const freshness = element('p', {class: 'source-freshness', 'data-freshness': source.freshness},
+    element('strong', {}, source.freshness), ' · ', source.freshnessNote);
+  if (source.updateUrl) freshness.append(' ', externalLink('Check the timeline', source.updateUrl));
+  block.append(freshness, paragraph(source.finding), paragraph(source.limit, 'note'));
   const provenance = element('details', {class: 'source-provenance'}, element('summary', {}, 'Source details and data'));
   const fields = [['Role', source.role], ['Source provenance', source.provenance],
     ['Primary documentation', externalLink('Verify authorship and evaluation', source.provenanceUrl)],
@@ -84,6 +86,9 @@ export function createMap({areas, index, navigate, api, onReport}) {
   const selectArea = byId('overview-area');
   const selectStance = byId('overview-stance');
   const onlyPilots = byId('overview-pilots');
+  const selectFreshness = byId('overview-freshness');
+  selectFreshness.append(element('option', {value: currentEvaluations}, 'Current evaluations'),
+    ...freshnessLabels.map(label => element('option', {value: label}, label)));
   const detail = byId('detail');
   const workflow = createWorkflow(byId('workflow-view'), areas);
   const entries = [...index.values()];
@@ -157,9 +162,9 @@ export function createMap({areas, index, navigate, api, onReport}) {
   }
 
   function changeFilters() {
-    navigate('map', '', {...context, area: selectArea.value, stance: selectStance.value, pilots: onlyPilots.checked});
+    navigate('map', '', {...context, area: selectArea.value, stance: selectStance.value, freshness: selectFreshness.value, pilots: onlyPilots.checked});
   }
-  for (const control of [selectArea, selectStance, onlyPilots]) control.addEventListener('change', changeFilters);
+  for (const control of [selectArea, selectStance, selectFreshness, onlyPilots]) control.addEventListener('change', changeFilters);
 
   function columnValue(skill, column) {
     if (column === 'grade') return gradeOrder.indexOf(skill.grade);
@@ -196,7 +201,8 @@ export function createMap({areas, index, navigate, api, onReport}) {
       indicator.textContent = key === column ? (direction === 1 ? '↑' : '↓') : '';
     }
     const selected = entries.filter(({area, skill}) => (!context.area || area.id === context.area) &&
-      (!context.stance || skill.stance === context.stance) && (!context.pilots || skill.pilot));
+      (!context.stance || skill.stance === context.stance) && (!context.pilots || skill.pilot) &&
+      matchesFreshness(skill, context.freshness));
     selected.sort(({skill: a}, {skill: b}) => {
       const left = columnValue(a, column);
       const right = columnValue(b, column);
@@ -221,7 +227,8 @@ export function createMap({areas, index, navigate, api, onReport}) {
         element('span', {class: 'matrix-dash', 'aria-label': 'No worked pilot'}, '—');
       rows.append(element('tr', {'data-id': skill.id},
         element('th', {scope: 'row'}, skillLink(skill, 'matrix-skill'), element('small', {}, area.title)),
-        element('td', {class: 'matrix-grade'}, gradeLabel(skill.grade)),
+        element('td', {class: 'matrix-grade'}, gradeLabel(skill.grade),
+          element('small', {}, matrixFreshness(skill, context.freshness))),
         element('td', {class: 'matrix-stance'}, element('details', {class: 'matrix-verdict'},
           element('summary', {class: 'stance stance-' + stanceOrder.indexOf(skill.stance)}, skill.stance),
           paragraph(skill.verdict))),
@@ -229,7 +236,7 @@ export function createMap({areas, index, navigate, api, onReport}) {
         ...surveyCells, element('td', {class: 'matrix-pilot'}, pilot)));
     }
     if (!selected.length) rows.append(element('tr', {}, element('td', {colspan: String(headerRow.cells.length), class: 'matrix-empty'},
-      'No skills match this selection. ', element('a', {href: routeHash('map', '', {...context, view: 'matrix', area: '', stance: '', pilots: false})}, 'Clear filters'))));
+      'No skills match this selection. ', element('a', {href: routeHash('map', '', {...context, view: 'matrix', area: '', stance: '', freshness: '', pilots: false})}, 'Clear filters'))));
   }
 
   function dataNote() {
@@ -350,6 +357,13 @@ export function createMap({areas, index, navigate, api, onReport}) {
     const entering = !matrixOpen;
     matrixOpen = true;
     byId('matrix-rubric').href = routeHash('methods', 'rubric', route);
+    byId('matrix-freshness').href = routeHash('methods', 'freshness', route);
+    selectFreshness.value = route.freshness || '';
+    const reason = byId('matrix-filter-note');
+    reason.hidden = !route.freshness;
+    if (route.freshness) reason.textContent = route.freshness === currentEvaluations
+      ? 'These skills have at least one current study of AI assistance. Check the grade for how closely the task matches.'
+      : 'A match can be an evaluation, a risk study, a usage report or background information. Select “Current evaluations” to limit matches to recent assistance studies.';
     selectArea.value = route.area;
     selectStance.value = route.stance || '';
     onlyPilots.checked = Boolean(route.pilots);
@@ -422,9 +436,12 @@ export function createMap({areas, index, navigate, api, onReport}) {
       element('a', {href: routeHash('methods', 'rubric', route)}, gradeLabel(skill.grade)),
       element('strong', {class: skill.stance === 'Avoid for now' ? 'caution' : ''}, skill.stance),
       element('span', {}, 'Main risk · ' + skill.risk), element('span', {}, 'Reviewed ' + skill.lastReviewed));
+    const recency = element('div', {class: 'skill-freshness'},
+      element('a', {href: routeHash('methods', 'freshness', route)}, 'Source freshness'),
+      ...freshnessSummary(skill).map(group => element('span', {}, group)));
     if (pilotPage) {
       detail.replaceChildren(paragraph(area.title + ' · Feasibility pilot', 'eyebrow skill-area'),
-        element('h2', {id: 'skill-title', tabindex: '-1'}, skill.title), metadata,
+        element('h2', {id: 'skill-title', tabindex: '-1'}, skill.title), metadata, recency,
         paragraph(skill.verdict, 'skill-verdict'), pilotPlan(skill), actions, sharing);
       return;
     }
@@ -442,7 +459,7 @@ export function createMap({areas, index, navigate, api, onReport}) {
       evidence.scrollIntoView({block: 'start'});
     });
     const evidence = element('section', {class: 'evidence-summary'},
-      element('h4', {}, skill.grade === 'No direct evidence' ? 'No direct evidence yet' : 'What the strongest evidence shows'),
+      element('h4', {}, skill.grade === 'No direct evidence' ? 'What the sources cover' : 'What the strongest evidence shows'),
       paragraph(skill.evidenceSummary),
       element('div', {class: 'evidence-coverage'}, review, element('span', {}, coverage.scope)));
     const starter = element('details', {id: 'starter-tools'}, element('summary', {}, 'Starter prompt and checklist'),
@@ -471,7 +488,7 @@ export function createMap({areas, index, navigate, api, onReport}) {
     detail.replaceChildren(
       paragraph(area.title, 'eyebrow skill-area'),
       element('h2', {id: 'skill-title', tabindex: '-1'}, skill.title),
-      paragraph(skill.verdict, 'skill-verdict'), metadata, actions);
+      paragraph(skill.verdict, 'skill-verdict'), metadata, recency, actions);
     if (skill.gradeRationale) detail.append(element('p', {id: 'grade-rationale'},
       element('strong', {}, 'Grade rationale. '), skill.gradeRationale));
     // The poll appears only once the live API accepts this questionnaire.

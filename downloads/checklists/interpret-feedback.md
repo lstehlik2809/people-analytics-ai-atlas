@@ -5,7 +5,7 @@ https://lstehlik2809.github.io/people-analytics-ai-atlas/skills/interpret-feedba
 
 ## Recommendation
 
-Use AI summaries to find examples. Estimate workforce prevalence from respondents and participation data.
+Check whose views are missing from the comments and which concerns disappear from the AI summary.
 
 **Main risk** Validity
 
@@ -14,6 +14,7 @@ Use AI summaries to find examples. Estimate workforce prevalence from respondent
 - [ ] Count distinct respondents per theme.
 - [ ] Compare participation across groups.
 - [ ] Trace examples and exceptions to the source.
+- [ ] Compare the original comments with the final summary for missing minority or high-severity concerns.
 
 ## Sign-off
 

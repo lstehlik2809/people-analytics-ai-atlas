@@ -1,12 +1,14 @@
+import {currentEvaluations, freshnessLabels} from './source-metadata.js';
+
 const pages = new Set(['map', 'pilot', 'results', 'survey', 'methods']);
 const stances = ['Use with checks', 'Pilot first', 'Avoid for now'];
 const matrixColumns = ['skill', 'grade', 'stance', 'risk', 'use', 'pilot'];
-const methodSections = ['workflow', 'rubric', 'survey', 'editorial', 'history'];
+const methodSections = ['workflow', 'rubric', 'freshness', 'survey', 'editorial', 'history'];
 const comparisons = [['teamSize', 'compareTeamSize'], ['companySize', 'compareCompanySize'], ['hq', 'compareHq']];
 
 export function mapView(context = {}) {
   if (context.view) return context.view;
-  return !context.stage && (context.area || context.matrixSort || context.stance || context.pilots) ? 'matrix' : 'workflow';
+  return !context.stage && (context.area || context.matrixSort || context.stance || context.freshness || context.pilots) ? 'matrix' : 'workflow';
 }
 
 export function routeHash(page, skillId, context = {}) {
@@ -16,6 +18,7 @@ export function routeHash(page, skillId, context = {}) {
   if (stage) params.set('stage', stage);
   if (area) params.set('area', area);
   if (matrixSort) params.set('sort', matrixSort);
+  if (context.freshness) params.set('freshness', context.freshness);
   if (stance) params.set('stance', stance);
   if (pilots) params.set('pilots', '1');
   let origin;
@@ -78,6 +81,8 @@ export function readRoute(hash, skills, areas, profiles) {
   }
   const sort = params.get('sort');
   if (sort && matrixColumns.includes(sort.replace(/^-/, ''))) route.matrixSort = sort;
+  const freshness = params.get('freshness');
+  if (freshnessLabels.includes(freshness) || freshness === currentEvaluations) route.freshness = freshness;
   if (stances.includes(params.get('stance'))) route.stance = params.get('stance');
   if (params.get('pilots') === '1') route.pilots = true;
   return route;

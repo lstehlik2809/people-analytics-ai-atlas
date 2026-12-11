@@ -14,6 +14,7 @@ Use a model to challenge a draft KPI. Require a worked denominator before adopti
 - [ ] Define population, event and window.
 - [ ] Hand-calculate boundary cases.
 - [ ] Obtain the metric owner’s sign-off.
+- [ ] Write down your metric choice before seeing AI suggestions and justify any revision.
 
 ## Sign-off
 

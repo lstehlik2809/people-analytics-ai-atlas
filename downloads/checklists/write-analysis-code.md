@@ -14,6 +14,7 @@ Use generated R or Python for bounded transformations whose results you can test
 - [ ] Use a small fixture with known results.
 - [ ] Review statistical assumptions and reference groups.
 - [ ] Run held-out tests independently of generated tests.
+- [ ] Compare values in every derived field with expected values. Check variables as well as row counts.
 
 ## Sign-off
 

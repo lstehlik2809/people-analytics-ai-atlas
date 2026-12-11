@@ -14,6 +14,7 @@ Use AI to critique a design or suggest checks. Estimate the intervention effect 
 - [ ] Define the counterfactual and timing.
 - [ ] Check confounding, overlap and spillovers.
 - [ ] Show uncertainty and sensitivity to assumptions.
+- [ ] Record the preferred design independently, then explain any change prompted by AI.
 
 ## Sign-off
 

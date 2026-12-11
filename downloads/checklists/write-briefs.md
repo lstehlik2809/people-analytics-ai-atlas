@@ -14,6 +14,7 @@ Draft from approved figures and caveats. Have an analyst sign off each compariso
 - [ ] Recalculate every quantitative comparison.
 - [ ] Retain material uncertainty and privacy rules.
 - [ ] Check the manager can identify the decision.
+- [ ] Ask the manager what decision the brief supports and what uncertainty remains.
 
 ## Sign-off
 

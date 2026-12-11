@@ -14,6 +14,7 @@ Trial generated usage labels on a human-coded sample before reporting adoption o
 - [ ] Define the unit of work before counting.
 - [ ] Check model labels against human-coded logs.
 - [ ] Include review time and discarded drafts.
+- [ ] Report projects started, accepted deliverables and resulting decisions separately.
 
 ## Sign-off
 

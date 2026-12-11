@@ -70,3 +70,7 @@ section[id], tr[id], article[id] { scroll-margin-block-start: 1rem; }
   .directory-table tbody th, .directory-table tbody td { width: auto; padding: 0; border: 0; }
   .directory-table tbody td::before { content: attr(data-label) "  "; color: var(--muted); font-size: .9rem; display: inline-block; min-width: 7rem; }
 }
+
+.skill-freshness, .source-freshness { font-size: .94rem; line-height: 1.5; }
+.source-freshness { padding: .5rem .75rem; background: var(--tint); border-left: 2px solid var(--link); }
+.directory-table small { display: block; color: var(--muted); line-height: 1.35; }

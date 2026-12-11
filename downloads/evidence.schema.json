@@ -208,6 +208,25 @@
           "type": "string",
           "format": "uri"
         },
+        "updateUrl": {
+          "type": "string",
+          "format": "uri"
+        },
+        "freshness": {
+          "type": "string",
+          "enum": [
+            "Current",
+            "Historical",
+            "Enduring",
+            "Refresh needed"
+          ],
+          "description": "Applicability of the cited finding at the skill review date. Current refers to a recent system or window, Historical to an earlier setting, Enduring to a method or risk, and Refresh needed to a claim requiring a new check. This label is separate from task fit or effectiveness."
+        },
+        "freshnessNote": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Editorial reason for this label, including limits on transfer to current work."
+        },
         "model": {
           "type": "string",
           "minLength": 1
@@ -261,6 +280,8 @@
         "limit",
         "year",
         "url",
+        "freshness",
+        "freshnessNote",
         "model",
         "vendorAuthored",
         "developerEvaluated",

@@ -17,7 +17,7 @@
 <meta property="og:image:alt" content="Define success measures · No direct evidence · Pilot first">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="../../assets/build/fonts.34578fb7feb8e6c7.css">
-<link rel="stylesheet" href="../../assets/build/static.f6c0269eb0794edb.css">
+<link rel="stylesheet" href="../../assets/build/static.0f7186c87bc4d203.css">
 <link rel="stylesheet" href="../../assets/build/print.3a13b67a2cf3db6d.css">
 </head><body>
 <a class="skip" href="#content">Skip to content</a>
@@ -27,32 +27,44 @@
 <h1>Define success measures</h1><p class="lead">Specify the outcome, eligible population, baseline and time window before commissioning analysis.</p>
 <section id="verdict" class="decision" aria-label="Editorial verdict"><h2>Verdict</h2><p>Use a model to challenge a draft KPI. Require a worked denominator before adopting it.</p>
 <dl class="facts"><div><dt>Evidence grade</dt><dd>No direct evidence</dd></div><div><dt>Recommended stance</dt><dd>Pilot first</dd></div><div><dt>Main risk</dt><dd>Validity</dd></div><div><dt>Last reviewed</dt><dd>2026-12-11</dd></div></dl>
-<nav class="publication-actions skill-publication-actions" aria-label="Skill actions"><a href="#pilot">Pilot plan</a><a href="#evidence">Review 1 source</a><a href="../../#results/design-measures">See poll results for this skill</a><a href="../../#survey/design-measures">Answer the quick poll for this skill</a></nav>
-
+<p class="skill-freshness"><a href="../../#methods/freshness?from=map%2Fdesign-measures">Source freshness</a> · Risk / Context · 1 current, 1 enduring</p>
+<nav class="publication-actions skill-publication-actions" aria-label="Skill actions"><a href="#pilot">Pilot plan</a><a href="#evidence">Review 2 sources</a><a href="../../#results/design-measures">See poll results for this skill</a><a href="../../#survey/design-measures">Answer the quick poll for this skill</a></nav>
+<p id="grade-rationale"><strong>Grade rationale.</strong> The randomized preference experiment measures how advice changes a choice between defensible outcomes. It cannot say which workforce measure is right for a particular decision.</p>
 <p class="no-print"><a href="../../reviews/2026-12-11-grades/#rating-design-measures">View this skill’s Edition 3.1 grade record</a></p></section>
 <section id="checks"><p class="eyebrow">Editorial guidance</p><h2>Using AI for this task</h2>
-<h3>Practical application</h3><p>Ask for candidate outcomes, then work through who enters the denominator and what a change would mean. Treat predicted improvements as hypotheses.</p>
+<h3>Practical application</h3><p>Have the metric owner specify the outcome, population and time window first. Then invite the model to propose alternatives. Record the reason for any change.</p>
 <h3>Example of use</h3><p>Have an assistant draft two definitions of a retention measure and work through how transfers, leaves and rehires would enter each denominator.</p>
 <h3>Typical failure</h3><p>A voluntary turnover measure silently includes internal transfers or changes its eligible population between months.</p>
 <h3>How to check the output</h3><p>Hand-calculate the proposed metric for a small example that includes a transfer and a mid-period departure. Check who counts in the numerator and denominator.</p>
 <h3 id="starter-tools" tabindex="-1">Starter prompt and checklist</h3><blockquote>Given this policy and these edge cases, propose competing definitions. Show which records each would count and list unresolved policy choices.</blockquote>
-<h4>Output checklist</h4><ul><li>Define population, event and window.</li><li>Hand-calculate boundary cases.</li><li>Obtain the metric owner’s sign-off.</li></ul>
+<h4>Output checklist</h4><ul><li>Define population, event and window.</li><li>Hand-calculate boundary cases.</li><li>Obtain the metric owner’s sign-off.</li><li>Write down your metric choice before seeing AI suggestions and justify any revision.</li></ul>
 <a href="../../downloads/checklists/design-measures.md" download>Download checklist (Markdown)</a></section>
 <section id="pilot"><p class="eyebrow">Editorial pilot plan</p><h2>Feasibility and safety pilot</h2>
 <p class="lead">Can an assistant spot errors in a turnover measure before a team publishes it?</p>
 <dl><div class="public-pilot-step"><dt>Prepare the inputs</dt><dd>Create six synthetic monthly rosters covering transfers, leave, rehires and mid-month exits. Plant denominator errors in some draft definitions and leave others correct. Have the metric owner calculate reference counts privately.</dd></div><div class="public-pilot-step"><dt>Set up the comparison</dt><dd>Give two analysts the same policy, rosters and definitions. Randomly assign opposite review methods per roster, balancing AI-assisted and usual reviews for each analyst.</dd></div><div class="public-pilot-step"><dt>Review the work</dt><dd>A reviewer who cannot see the method checks each revised definition, eligible worker list, numerator and denominator against the reference. Resolve ambiguous policy choices with the owner.</dd></div><div class="public-pilot-step"><dt>Record outcomes and effort</dt><dd>Tally missed errors, unnecessary changes and reconciled rates. Record time spent reviewing and reworking every definition, including rejected revisions.</dd></div><div class="public-pilot-step"><dt>Apply the decision rule</dt><dd>Pause if a reviewed rate counts an internal transfer as an exit. Expand to another metric only if final counts reconcile and assisted review catches more errors or takes less total time.</dd></div></dl>
 <nav class="publication-actions" aria-label="Pilot actions"><a href="../../#pilot/design-measures">Open the interactive pilot</a><a href="../../downloads/pilots/design-measures.md" download>Download editable pilot template (Markdown)</a></nav></section>
-<section id="evidence"><h2>What the evidence covers</h2><p class="source-note">Context only</p><p>No study here tests whether generative assistance improves a workforce KPI definition. The experiment-forecast study illustrates the risk of overestimating expected effects.</p>
+<section id="evidence"><h2>What the evidence covers</h2><p class="source-note">Risk evidence · Context only</p><p>In a simulated program evaluation, analysts’ choice of outcome shifted with an agent’s assigned preference. A separate study found that GPT-4 overstated expected effects. Neither tested the quality of a workforce KPI definition.</p>
 
+<h3>Risk evidence</h3>
+<article class="public-source">
+<h4><a href="https://www.anthropic.com/research/agents-judgment-calls">How AI agents shape experts’ judgment calls</a></h4>
+<div class="source-byline source-note"><span>Herdağdelen, Joren &amp; Tamkin · Anthropic · 2026 · Randomized agent preference</span>
+<dl class="source-flags"><div><dt>Vendor-authored</dt><dd><strong>Yes</strong></dd></div><div><dt>Developer-evaluated</dt><dd><strong>Yes</strong></dd></div></dl></div>
+<p class="source-freshness"><strong>Current</strong> · The study tested a 2026 coding agent. The experimentally imposed preference makes this a test of susceptibility to influence. It cannot tell us how often analysts defer to an agent in practice.</p>
+<p><strong>Finding.</strong> In a simulated advisory program, analysts could measure crop yield per hectare or per unit of operating cost. Of the 50 analysts who used the agent, 92% chose the outcome measure it was randomly instructed to favor.</p><p><strong>Limitation.</strong> The experiment deliberately steered the agent. There was no uniquely correct option. Participants chose whether to use the agent, so the comparison with nonusers cannot establish a productivity effect.</p>
+<dl class="facts"><div><dt>Source role</dt><dd>Risk evidence</dd></div><div><dt>Directness</dt><dd>Adjacent task</dd></div><div><dt>Study design</dt><dd>Randomized agent preference</dd></div><div><dt>Publication status</dt><dd>Research report</dd></div><div><dt>Model evaluated</dt><dd>Claude Code 2.1.220 · Claude Opus 4.8</dd></div><div><dt>Evaluation date</dt><dd>Exact model run date unverified</dd></div><div><dt>Source provenance</dt><dd>The byline credits Anthropic and its Fellows Program. Anthropic developed Claude Code and the model evaluated here.</dd></div></dl>
+<p><a href="https://assets.claude.com/519c17a5d23a794e8b6d50a854048d0b61e0d73a.pdf">Verify authorship and evaluation</a></p>
 
+</article>
 
 <h3>Context</h3>
 <article class="public-source">
 <h4><a href="https://doi.org/10.1038/s41586-026-10742-x">Large language models can predict the results of social science experiments</a></h4>
 <div class="source-byline source-note"><span>Ashokkumar et al. · Nature · 2026 · Adjacent benchmark</span>
 <dl class="source-flags"><div><dt>Vendor-authored</dt><dd>No</dd></div><div><dt>Developer-evaluated</dt><dd><strong>Yes</strong></dd></div></dl></div>
+<p class="source-freshness"><strong>Enduring</strong> · The need to calibrate predicted effects against observations remains useful when the model changes.</p>
 <p><strong>Finding.</strong> Across 70 preregistered US survey experiments with 119,330 participants, GPT-4 predictions tracked observed treatment effects, but systematically overstated their size.</p><p><strong>Limitation.</strong> Useful background on simulated outcomes. Choosing a valid denominator or outcome for a workforce intervention was outside the experiment.</p>
-<dl class="facts"><div><dt>Source role</dt><dd>Context</dd></div><div><dt>Directness</dt><dd>Context only</dd></div><div><dt>Study design</dt><dd>Experiment-forecast benchmark</dd></div><div><dt>Publication status</dt><dd>Peer-reviewed</dd></div><div><dt>Model evaluated</dt><dd>GPT-4 and open-weight comparison models</dd></div><div><dt>Evaluation date</dt><dd>Exact model run date unverified for this result</dd></div><div><dt>Source provenance</dt><dd>Harvard, Stanford and the nonprofit Transluce are the listed affiliations. The authors built and evaluated a forecasting procedure that simulates participant responses with external models and compares simulated treatment effects with observed effects.</dd></div><div><dt>DOI</dt><dd>10.1038/s41586-026-10742-x</dd></div></dl>
+<dl class="facts"><div><dt>Source role</dt><dd>Context</dd></div><div><dt>Directness</dt><dd>Context only</dd></div><div><dt>Study design</dt><dd>Experiment-forecast benchmark</dd></div><div><dt>Publication status</dt><dd>Peer-reviewed</dd></div><div><dt>Model evaluated</dt><dd>GPT-4 and open-weight comparison models</dd></div><div><dt>Evaluation date</dt><dd>Exact model run date unverified</dd></div><div><dt>Source provenance</dt><dd>Harvard, Stanford and the nonprofit Transluce are the listed affiliations. The authors built and evaluated a forecasting procedure that simulates participant responses with external models and compares simulated treatment effects with observed effects.</dd></div><div><dt>DOI</dt><dd>10.1038/s41586-026-10742-x</dd></div></dl>
 <p><a href="https://www.nature.com/articles/s41586-026-10742-x">Verify authorship and evaluation</a></p>
 
 </article></section>

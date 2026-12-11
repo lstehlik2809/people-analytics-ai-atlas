@@ -1,14 +1,27 @@
 # People Analytics AI Atlas
 
-The atlas helps a People Analytics practitioner decide where to use generative assistance, what to pilot, and which outputs need an independent check. Edition 3.3 covers 22 skills in six areas, with 54 skill–source placements and 18 worked feasibility pilots. All 13 skills marked “Pilot first” have a plan and an editable worksheet. It was reviewed on 11 December 2026. [Open the atlas](https://lstehlik2809.github.io/people-analytics-ai-atlas/)
+The atlas helps a People Analytics practitioner decide where to use generative assistance, what to pilot, and which outputs need an independent check. Edition 3.4 covers 22 skills in six areas, with 67 skill–source placements from 57 distinct publications and 18 worked feasibility pilots. All 13 skills marked “Pilot first” have a plan and an editable worksheet. It was reviewed on 11 December 2026. [Open the atlas](https://lstehlik2809.github.io/people-analytics-ai-atlas/)
 
 ## Evidence and reuse
 
 Find a task by name or by a familiar phrase such as “exit interviews”. Search runs in the browser, and returning from a skill restores the selection without putting the query in the URL. The workflow lets practitioners start with a work area. From scoping, it branches into workforce data and employee listening, then moves through analysis to delivery. Governance spans the project. Choosing an area reveals its skills. Switch to the comparison table to sort by evidence grade, recommendation, risk, reported AI use or pilot availability. Open the recommendation to read the verdict. Grades account for task fit, study design, measured outcomes and who evaluated the work. On every source card, `vendorAuthored` records the credited vendor affiliations and `developerEvaluated` records whether a developer tested their own tool or method in the cited comparison. The schema defines both fields, and the Methods table shows their overlap. [Read the rubric](https://lstehlik2809.github.io/people-analytics-ai-atlas/#methods/rubric)
 
+### How current is the evidence?
+
+Edition 3.4 added ten publications and checked the applicability of each cited finding on 11 December 2026. A targeted search and review of selected primary studies informed the update. The original grades and recommendations remain unchanged. The source cards and CSV explain the label for each finding. A study may test a recent tool and provide only indirect evidence for a PA task.
+
+- **Current** identifies a 2026 system or data window. An unverified exact run date remains explicit.
+- **Historical** places estimates in the original product, model or benchmark setting.
+- **Enduring** identifies a method or risk worth checking again as systems change.
+- **Refresh needed** flags a limitation in timing, tool version or applicability that warrants a new check.
+
+When selecting a freshness filter, a skill qualifies if any cited source carries the label. [Current evaluations](https://lstehlik2809.github.io/people-analytics-ai-atlas/#map?view=matrix&freshness=current-evaluations) additionally requires the assistance role. Usage reports, background and risk findings do not qualify on their own. Labels are editorial judgments at the review date. Revisit them each quarter and after major changes in tools or evaluation protocols. Check the original study, model, input period, comparison group and outcome before changing a label. The link checker tests availability only.
+
+### Grading history
+
 Edition 3.1 included a consistency check between two AI-assisted assessments. A fresh Astra Max session graded all 22 tasks from the rubric and source citations. The published record compares the frozen grades before the editor settled disagreements. It includes exact agreement, unweighted Cohen’s κ, the grade frequencies and each decision. Edition 3.2 returned *Measure AI use and impact* to *No direct evidence*. The original inputs and Edition 3.1 decisions remain available in `reviews/2026-12-11-grades/`. [Consistency check](https://lstehlik2809.github.io/people-analytics-ai-atlas/reviews/2026-12-11-grades/) · [Release history](https://lstehlik2809.github.io/people-analytics-ai-atlas/#methods/history)
 
-The printable directory and skill profiles work without JavaScript. Each profile has a permanent URL and its own social preview. The release includes an evidence CSV, JSON Schema, editable pilot worksheets and skill-specific checklists. Use the tagged source data to reproduce this edition. [Printable directory](https://lstehlik2809.github.io/people-analytics-ai-atlas/skills/) · [CSV](https://lstehlik2809.github.io/people-analytics-ai-atlas/downloads/evidence.csv) · [Tagged dataset](https://github.com/lstehlik2809/people-analytics-ai-atlas/blob/atlas-2026-12-11-v3.3/evidence.json)
+The printable directory and skill profiles work without JavaScript. Each profile has a permanent URL and its own social preview. The release includes an evidence CSV, JSON Schema, editable pilot worksheets and skill-specific checklists. Use the tagged source data to reproduce this edition. [Printable directory](https://lstehlik2809.github.io/people-analytics-ai-atlas/skills/) · [CSV](https://lstehlik2809.github.io/people-analytics-ai-atlas/downloads/evidence.csv) · [Tagged dataset](https://github.com/lstehlik2809/people-analytics-ai-atlas/blob/atlas-2026-12-11-v3.4/evidence.json)
 
 ## Quick poll
 

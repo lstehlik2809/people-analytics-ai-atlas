@@ -3,13 +3,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Interpret employee voice | People Analytics AI Atlas</title>
-<meta name="description" content="Use AI summaries to find examples. Estimate workforce prevalence from respondents and participation data.">
+<meta name="description" content="Check whose views are missing from the comments and which concerns disappear from the AI summary.">
 <link rel="canonical" href="https://lstehlik2809.github.io/people-analytics-ai-atlas/skills/interpret-feedback/">
 <link rel="sitemap" type="application/xml" href="../../sitemap.xml">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="People Analytics AI Atlas">
 <meta property="og:title" content="Interpret employee voice | People Analytics AI Atlas">
-<meta property="og:description" content="Use AI summaries to find examples. Estimate workforce prevalence from respondents and participation data.">
+<meta property="og:description" content="Check whose views are missing from the comments and which concerns disappear from the AI summary.">
 <meta property="og:url" content="https://lstehlik2809.github.io/people-analytics-ai-atlas/skills/interpret-feedback/">
 <meta property="og:image" content="https://lstehlik2809.github.io/people-analytics-ai-atlas/skills/interpret-feedback/share.png">
 <meta property="og:image:width" content="1200">
@@ -17,7 +17,7 @@
 <meta property="og:image:alt" content="Interpret employee voice · No direct evidence · Pilot first">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="../../assets/build/fonts.34578fb7feb8e6c7.css">
-<link rel="stylesheet" href="../../assets/build/static.f6c0269eb0794edb.css">
+<link rel="stylesheet" href="../../assets/build/static.0f7186c87bc4d203.css">
 <link rel="stylesheet" href="../../assets/build/print.3a13b67a2cf3db6d.css">
 </head><body>
 <a class="skip" href="#content">Skip to content</a>
@@ -25,30 +25,42 @@
 <main id="content" class="public-main"><div class="public-reading">
 <nav class="eyebrow" aria-label="Directory breadcrumb"><a href="../">Skill directory</a> <span aria-hidden="true">/</span> <a href="../#listening">Employee listening</a></nav>
 <h1>Interpret employee voice</h1><p class="lead">Decide whose experience a theme represents and what follow-up would clarify it.</p>
-<section id="verdict" class="decision" aria-label="Editorial verdict"><h2>Verdict</h2><p>Use AI summaries to find examples. Estimate workforce prevalence from respondents and participation data.</p>
+<section id="verdict" class="decision" aria-label="Editorial verdict"><h2>Verdict</h2><p>Check whose views are missing from the comments and which concerns disappear from the AI summary.</p>
 <dl class="facts"><div><dt>Evidence grade</dt><dd>No direct evidence</dd></div><div><dt>Recommended stance</dt><dd>Pilot first</dd></div><div><dt>Main risk</dt><dd>Validity</dd></div><div><dt>Last reviewed</dt><dd>2026-12-11</dd></div></dl>
-<nav class="publication-actions skill-publication-actions" aria-label="Skill actions"><a href="#pilot">Pilot plan</a><a href="#evidence">Review 2 sources</a><a href="../../#results/interpret-feedback">See poll results for this skill</a><a href="../../#survey/interpret-feedback">Answer the quick poll for this skill</a></nav>
-
+<p class="skill-freshness"><a href="../../#methods/freshness?from=map%2Finterpret-feedback">Source freshness</a> · Risk / Context · 1 current, 1 historical, 1 enduring</p>
+<nav class="publication-actions skill-publication-actions" aria-label="Skill actions"><a href="#pilot">Pilot plan</a><a href="#evidence">Review 3 sources</a><a href="../../#results/interpret-feedback">See poll results for this skill</a><a href="../../#survey/interpret-feedback">Answer the quick poll for this skill</a></nav>
+<p id="grade-rationale"><strong>Grade rationale.</strong> The audit directly tests loss of themes in employee summaries. It measures a risk. It does not test whether an assisted analyst better judges whose experience a theme represents or which follow-up to choose.</p>
 <p class="no-print"><a href="../../reviews/2026-12-11-grades/#rating-interpret-feedback">View this skill’s Edition 3.1 grade record</a></p></section>
 <section id="checks"><p class="eyebrow">Editorial guidance</p><h2>Using AI for this task</h2>
-<h3>Practical application</h3><p>Use machine-generated themes to locate examples and invite follow-up. Theme frequency depends on who chooses to write and how much they say.</p>
+<h3>Practical application</h3><p>First compare participation and response patterns. Then check each summary against the source, including isolated concerns. A single report may warrant investigation even when it cannot support a prevalence estimate.</p>
 <h3>Example of use</h3><p>Use a model to draft a theme summary with supporting and dissenting examples from approved comments. Check distinct respondents, participation and subgroup coverage before drawing conclusions.</p>
-<h3>Typical failure</h3><p>A long thread from three people appears to represent an entire department.</p>
-<h3>How to check the output</h3><p>For each theme in the summary, trace the claim to the original comments and count distinct respondents. Check whether one team accounts for most of the examples.</p>
+<h3>Typical failure</h3><p>The summary repeats the most frequent concerns, omits an isolated serious issue and treats mentions as a count of employees.</p>
+<h3>How to check the output</h3><p>Trace themes both ways. Verify each claim against the original text, then check whether an independent reviewer’s list of rare or serious concerns survived summarization. Count distinct respondents where permitted.</p>
 <h3 id="starter-tools" tabindex="-1">Starter prompt and checklist</h3><blockquote>Summarize competing views in these approved excerpts. Attach respondent counts and counterexamples where available. Leave workforce prevalence unknown.</blockquote>
-<h4>Output checklist</h4><ul><li>Count distinct respondents per theme.</li><li>Compare participation across groups.</li><li>Trace examples and exceptions to the source.</li></ul>
+<h4>Output checklist</h4><ul><li>Count distinct respondents per theme.</li><li>Compare participation across groups.</li><li>Trace examples and exceptions to the source.</li><li>Compare the original comments with the final summary for missing minority or high-severity concerns.</li></ul>
 <a href="../../downloads/checklists/interpret-feedback.md" download>Download checklist (Markdown)</a></section>
 <section id="pilot"><p class="eyebrow">Editorial pilot plan</p><h2>Feasibility and safety pilot</h2>
 <p class="lead">Can an assistant help summarize conflicting employee views without overstating how widespread a theme is?</p>
 <dl><div class="public-pilot-step"><dt>Prepare the inputs</dt><dd>Build six fictional comment sets with respondent codes and team participation counts. Have one person post repeatedly, give one team low participation and include a dissenting view. Keep a separate key linking themes to respondents.</dd></div><div class="public-pilot-step"><dt>Set up the comparison</dt><dd>Two analysts summarize each set independently. Randomize AI assistance for half the sets per analyst, assigning opposite methods on each. Use the same length limit and audience.</dd></div><div class="public-pilot-step"><dt>Review the work</dt><dd>Ask a reviewer blind to method to trace claims to passages, recount distinct respondents and check whether each summary acknowledges participation gaps and dissent.</dd></div><div class="public-pilot-step"><dt>Record outcomes and effort</dt><dd>Compare unsupported claims, counting errors and omitted counterexamples. Include review, corrections and abandoned drafts in total minutes.</dd></div><div class="public-pilot-step"><dt>Apply the decision rule</dt><dd>Pause if a reviewed summary generalizes comments to the workforce. Try more varied cases only if assisted summaries preserve dissent, match reference counts and improve coverage or save time.</dd></div></dl>
 <nav class="publication-actions" aria-label="Pilot actions"><a href="../../#pilot/interpret-feedback">Open the interactive pilot</a><a href="../../downloads/pilots/interpret-feedback.md" download>Download editable pilot template (Markdown)</a></nav></section>
-<section id="evidence"><h2>What the evidence covers</h2><p class="source-note">Risk evidence · Context only</p><p>Models have surfaced topics in employee reviews, and dissatisfied employees were more likely to comment in one climate survey. We found no evaluation of whether a generative assistant improves an analyst’s interpretation of employee voice.</p>
+<section id="evidence"><h2>What the evidence covers</h2><p class="source-note">Risk evidence · Context only</p><p>Employees who choose to write may differ from everyone who answered the survey. Summaries can lose further information. At one firm, brief AI summaries retained 14% of themes mentioned once and 74% of those mentioned in at least three comments.</p>
 
 <h3>Risk evidence</h3>
+<article class="public-source">
+<h4><a href="https://arxiv.org/abs/2609.38818v1">Whose Voice Survives the Summary? A Voice-Retention Audit of LLM Employee Listening</a></h4>
+<div class="source-byline source-note"><span>Tamme, Hantel &amp; Khosrawi-Rad · 2026 · Employee survey summary audit</span>
+<dl class="source-flags"><div><dt>Vendor-authored</dt><dd>No</dd></div><div><dt>Developer-evaluated</dt><dd><strong>Yes</strong></dd></div></dl></div>
+<p class="source-freshness"><strong>Current</strong> · A 2026 model was tested on workplace comments. The retention rates describe a particular format, language mix and company. Test rare concerns in your own summaries.</p>
+<p><strong>Finding.</strong> In a three-bullet executive summary, the model retained 14% of themes raised in one comment and 74% of themes raised in at least three. Researchers used 426 text units from 15 teams to generate 45 summaries across three formats. The wider corpus contained 2,586 survey responses from one firm.</p><p><strong>Limitation.</strong> The study counted mentions. Repeated mentions need not come from different people. This simulation measured which themes survived, without comparing the decisions of assisted and unassisted analysts.</p>
+<dl class="facts"><div><dt>Source role</dt><dd>Risk evidence</dd></div><div><dt>Directness</dt><dd>PA task</dd></div><div><dt>Study design</dt><dd>Employee survey summary audit</dd></div><div><dt>Publication status</dt><dd>Manuscript · authors report HICSS 2027 acceptance</dd></div><div><dt>Model evaluated</dt><dd>Claude Opus 4.8 · GPT-4o replication of the short format</dd></div><div><dt>Evaluation date</dt><dd>Exact model run date unverified</dd></div><div><dt>Source provenance</dt><dd>The academic authors designed and evaluated the summarization prompts and retention procedure. The same model produced and coded the main summaries.</dd></div><div><dt>DOI</dt><dd>10.48550/arXiv.2609.38818</dd></div></dl>
+<p><a href="https://arxiv.org/html/2609.38818v1">Verify authorship and evaluation</a></p>
+
+</article>
 <article class="public-source">
 <h4><a href="https://doi.org/10.1177/1094428106295504">A Comment on Employee Surveys: Negativity Bias in Open-Ended Responses</a></h4>
 <div class="source-byline source-note"><span>Poncheri et al. · Organizational Research Methods · 2007 · Employee survey study</span>
 <dl class="source-flags"><div><dt>Vendor-authored</dt><dd>Mixed</dd></div><div><dt>Developer-evaluated</dt><dd>No</dd></div></dl></div>
+<p class="source-freshness"><strong>Enduring</strong> · Check who chooses to write comments in each survey. The direction and size of the bias can differ across workforces.</p>
 <p><strong>Finding.</strong> In a climate survey of 661 respondents, less satisfied employees were more likely to comment. Negative comments also tended to be longer.</p><p><strong>Limitation.</strong> This predates current AI tools and provides evidence about sampling bias. Even perfectly classified comments inherit that bias.</p>
 <dl class="facts"><div><dt>Source role</dt><dd>Risk evidence</dd></div><div><dt>Directness</dt><dd>HR task</dd></div><div><dt>Study design</dt><dd>Employee climate survey</dd></div><div><dt>Publication status</dt><dd>Peer-reviewed</dd></div><div><dt>Model evaluated</dt><dd>Not applicable · no generative model evaluated</dd></div><div><dt>Source provenance</dt><dd>North Carolina State University and organizational research consultancy Surface, Ward, and Associates are listed on the paper. The authors examined who commented in an employee survey; no assistant was evaluated.</dd></div><div><dt>DOI</dt><dd>10.1177/1094428106295504</dd></div></dl>
 <p><a href="https://api.crossref.org/works/10.1177/1094428106295504">Verify authorship and evaluation</a></p>
@@ -60,6 +72,7 @@
 <h4><a href="https://doi.org/10.3390/app15062912">Exploring the Impact of COVID-19 on Job Satisfaction Trends: A Text Mining Analysis of Employee Reviews Using the DMR Topic Model</a></h4>
 <div class="source-byline source-note"><span>Kim, Lee &amp; Park · Applied Sciences · 2025 · Workforce text study</span>
 <dl class="source-flags"><div><dt>Vendor-authored</dt><dd>No</dd></div><div><dt>Developer-evaluated</dt><dd>No</dd></div></dl></div>
+<p class="source-freshness"><strong>Historical</strong> · The sample spans 2019–20 and the analysis used a topic model. Treat the results as an example of a particular corpus.</p>
 <p><strong>Finding.</strong> The review study traced themes such as work–life balance and pay over time. Topic modeling made patterns across large amounts of worker-authored text visible.</p><p><strong>Limitation.</strong> A changing share of text on a topic can reflect a changing mix of reviewers. This design cannot attribute changes to an HR policy.</p>
 <dl class="facts"><div><dt>Source role</dt><dd>Context</dd></div><div><dt>Directness</dt><dd>HR task</dd></div><div><dt>Study design</dt><dd>Observational workforce text analysis</dd></div><div><dt>Publication status</dt><dd>Peer-reviewed</dd></div><div><dt>Model evaluated</dt><dd>Dirichlet multinomial regression topic model · non-LLM</dd></div><div><dt>Observation period</dt><dd>Reviews posted May 2019–August 2020</dd></div><div><dt>Source provenance</dt><dd>Authors at Sungkyunkwan University and the Korea Information Society Development Institute applied the existing DMR topic model to employee reviews. They traced topics in those reviews.</dd></div><div><dt>DOI</dt><dd>10.3390/app15062912</dd></div></dl>
 <p><a href="https://www.mdpi.com/2076-3417/15/6/2912">Verify authorship and evaluation</a></p>

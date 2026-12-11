@@ -1,5 +1,6 @@
 import {element, paragraph} from './ui.js';
 import {routeHash} from './routes.js';
+import {currentEvaluations, matchesFreshness} from './source-metadata.js';
 import {gradeDistribution, gradeLabel, gradeName, oversightArea, workflowPhases} from './workflow-model.js';
 export {oversightArea, workflowPhases};
 
@@ -32,8 +33,16 @@ function evidenceFinding(areas) {
   }
   finding.append(skills.some(skill => skill.grade === 'A') ? 'Grade A requires independent corroboration.' :
     'No skill earned grade A.');
-  const story = element('div', {id: 'workflow-finding', class: 'workflow-finding'},
-    element('div', {}, element('h3', {}, heading), finding));
+  const lead = element('div', {}, element('h3', {}, heading), finding);
+  const recent = skills.filter(skill => matchesFreshness(skill, currentEvaluations));
+  if (recent.length) {
+    const comparison = paragraph('');
+    comparison.append(element('a', {id: 'compare-current'},
+      'Compare ' + recent.length + (recent.length === 1 ? ' skill' : ' skills') + ' with current evaluations'));
+    comparison.append(recent.every(skill => skill.grade === 'C') ? '. The evidence is indirect.' : '.');
+    lead.append(comparison);
+  }
+  const story = element('div', {id: 'workflow-finding', class: 'workflow-finding'}, lead);
   const implications = element('div', {class: 'workflow-implication'});
   const dataAndReporting = areas.filter(area => ['data', 'delivery'].includes(area.id)).flatMap(area => area.skills);
   if (dataAndReporting.length) {
@@ -89,6 +98,7 @@ export function createWorkflow(container, areas) {
   }
   const governance = areaControl(oversightArea);
   const finding = evidenceFinding(areas);
+  const compareCurrent = finding.querySelector('#compare-current');
   const findingLinks = finding.querySelectorAll('[data-skill]');
   for (const link of findingLinks) link.setAttribute('data-finding', '');
   const rubric = element('a', {class: 'workflow-method'}, 'How grades work');
@@ -165,11 +175,13 @@ export function createWorkflow(container, areas) {
     }
     methods.href = routeHash('methods', 'workflow', route);
     rubric.href = routeHash('methods', 'rubric', route);
+    if (compareCurrent) compareCurrent.href = routeHash('map', '', {...route, view: 'matrix', stage: '', area: '',
+      stance: '', pilots: false, freshness: currentEvaluations});
     for (const link of findingLinks) link.href = routeHash('map', link.dataset.skill, {...route, view: 'workflow'});
     panel.hidden = !area;
     if (!area) return;
     chooseArea.href = routeHash('map', '', {...route, view: 'workflow', stage: ''});
-    compareArea.href = routeHash('map', '', {...route, view: 'matrix', stage: area.id, area: area.id, stance: '', pilots: false});
+    compareArea.href = routeHash('map', '', {...route, view: 'matrix', stage: area.id, area: area.id, stance: '', freshness: '', pilots: false});
     if (selected !== area) {
       selected = area;
       areaCount.textContent = area.skills.length + ' skills in this area';

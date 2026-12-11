@@ -22,7 +22,7 @@ function sourceUrl(value) {
 }
 
 for (const record of records) {
-  const values = [record.url, record.doi, record.dataUrl, record.provenanceUrl].filter(Boolean);
+  const values = [record.url, record.doi, record.dataUrl, record.provenanceUrl, record.updateUrl].filter(Boolean);
   if (record.identifier && /^(?:https?:\/\/|doi:|10\.\d{4,9}\/|arxiv:)/i.test(record.identifier)) {
     values.push(record.identifier);
   }

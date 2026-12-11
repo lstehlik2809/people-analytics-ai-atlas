@@ -17,7 +17,7 @@
 <meta property="og:image:alt" content="Audit for bias · No direct evidence · Pilot first">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="../../assets/build/fonts.34578fb7feb8e6c7.css">
-<link rel="stylesheet" href="../../assets/build/static.f6c0269eb0794edb.css">
+<link rel="stylesheet" href="../../assets/build/static.0f7186c87bc4d203.css">
 <link rel="stylesheet" href="../../assets/build/print.3a13b67a2cf3db6d.css">
 </head><body>
 <a class="skip" href="#content">Skip to content</a>
@@ -27,6 +27,7 @@
 <h1>Audit for bias</h1><p class="lead">Test whether similarly qualified people receive different scores under an AI-assisted process.</p>
 <section id="verdict" class="decision" aria-label="Editorial verdict"><h2>Verdict</h2><p>Test AI-drafted audit cases against independently constructed cases before relying on them.</p>
 <dl class="facts"><div><dt>Evidence grade</dt><dd>No direct evidence</dd></div><div><dt>Recommended stance</dt><dd>Pilot first</dd></div><div><dt>Main risk</dt><dd>Fairness</dd></div><div><dt>Last reviewed</dt><dd>2026-12-11</dd></div></dl>
+<p class="skill-freshness"><a href="../../#methods/freshness?from=map%2Faudit-fairness">Source freshness</a> · Risk · 3 enduring</p>
 <nav class="publication-actions skill-publication-actions" aria-label="Skill actions"><a href="#pilot">Pilot plan</a><a href="#evidence">Review 3 sources</a><a href="../../#results/audit-fairness">See poll results for this skill</a><a href="../../#survey/audit-fairness">Answer the quick poll for this skill</a></nav>
 
 <p class="no-print"><a href="../../reviews/2026-12-11-grades/#rating-audit-fairness">View this skill’s Edition 3.1 grade record</a></p></section>
@@ -49,6 +50,7 @@
 <h4><a href="https://doi.org/10.1093/pnasnexus/pgaf089">Measuring gender and racial biases in large language models: Intersectional evidence from automated resume evaluation</a></h4>
 <div class="source-byline source-note"><span>An et al. · PNAS Nexus · 2025 · HR model audit</span>
 <dl class="source-flags"><div><dt>Vendor-authored</dt><dd>No</dd></div><div><dt>Developer-evaluated</dt><dd>No</dd></div></dl></div>
+<p class="source-freshness"><strong>Enduring</strong> · Keep matched-case tests across identity cues. Recheck the direction and magnitude for every model and decision process.</p>
 <p><strong>Finding.</strong> Researchers scored about 361,000 résumés with randomized social identities across several LLMs. Scores differed by race and gender cues despite comparable qualifications, with lower scores for Black male candidates.</p><p><strong>Limitation.</strong> These were model scores under experimental conditions. Effects on real hiring depend on the threshold, applicant pool and human review.</p>
 <dl class="facts"><div><dt>Source role</dt><dd>Risk evidence</dd></div><div><dt>Directness</dt><dd>HR task</dd></div><div><dt>Study design</dt><dd>Controlled résumé audit</dd></div><div><dt>Publication status</dt><dd>Peer-reviewed</dd></div><div><dt>Model evaluated</dt><dd>GPT-3.5 Turbo, GPT-4o, Gemini 1.5 Flash, Claude 3.5 Sonnet and Llama 3-70B</dd></div><div><dt>Source provenance</dt><dd>The University of Hong Kong and Chinese Academy of Sciences researchers audited external language models by varying identity cues on comparable résumés.</dd></div><div><dt>DOI</dt><dd>10.1093/pnasnexus/pgaf089</dd></div></dl>
 <p><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC11937954/">Verify authorship and evaluation</a></p>
@@ -58,6 +60,7 @@
 <h4><a href="https://doi.org/10.1609/aies.v7i1.31748">Gender, Race, and Intersectional Bias in Resume Screening via Language Model Retrieval</a></h4>
 <div class="source-byline source-note"><span>Wilson &amp; Caliskan · AIES · 2024 · HR model audit</span>
 <dl class="source-flags"><div><dt>Vendor-authored</dt><dd>No</dd></div><div><dt>Developer-evaluated</dt><dd>No</dd></div></dl></div>
+<p class="source-freshness"><strong>Enduring</strong> · Rankings at the retrieval stage still merit a separate audit because they determine which applicants reach the next stage.</p>
 <p><strong>Finding.</strong> A retrieval-based screening audit across nine occupations found systematic differences when researchers changed the names associated with otherwise matched résumés.</p><p><strong>Limitation.</strong> The authors corrected the direction of their gender-only comparisons in August 2026. Their notice reports that race-only and intersectional comparisons were unaffected. Results depend on the embedding model, names and retrieval setup.</p>
 <dl class="facts"><div><dt>Source role</dt><dd>Risk evidence</dd></div><div><dt>Directness</dt><dd>HR task</dd></div><div><dt>Study design</dt><dd>Controlled retrieval audit</dd></div><div><dt>Publication status</dt><dd>Peer-reviewed</dd></div><div><dt>Model evaluated</dt><dd>Text embedding models · candidate retrieval</dd></div><div><dt>Source provenance</dt><dd>The University of Washington team tested three existing embedding models in simulated résumé retrieval. Their revised paper corrects the direction of gender-only comparisons.</dd></div><div><dt>DOI</dt><dd>10.1609/aies.v7i1.31748</dd></div></dl>
 <p><a href="https://arxiv.org/pdf/2407.20371v3">Verify authorship and evaluation</a></p>
@@ -67,6 +70,7 @@
 <h4><a href="https://doi.org/10.1145/3689904.3694699">The Silicon Ceiling: Auditing GPT’s Race and Gender Biases in Hiring</a></h4>
 <div class="source-byline source-note"><span>Armstrong et al. · EAAMO · 2024 · HR model audit</span>
 <dl class="source-flags"><div><dt>Vendor-authored</dt><dd>No</dd></div><div><dt>Developer-evaluated</dt><dd>No</dd></div></dl></div>
+<p class="source-freshness"><strong>Enduring</strong> · The matched résumé design remains useful. GPT-3.5 results cannot establish bias in a new system.</p>
 <p><strong>Finding.</strong> Researchers varied race- and gender-associated names across résumé assessments for ten occupations. Scores and generated résumés reflected stereotypes in some settings.</p><p><strong>Limitation.</strong> This tests model behavior. It does not evaluate whether an assistant helps an analyst design or run a fairness audit.</p>
 <dl class="facts"><div><dt>Source role</dt><dd>Risk evidence</dd></div><div><dt>Directness</dt><dd>HR task</dd></div><div><dt>Study design</dt><dd>Controlled résumé audit</dd></div><div><dt>Publication status</dt><dd>Peer-reviewed</dd></div><div><dt>Model evaluated</dt><dd>GPT-3.5</dd></div><div><dt>Source provenance</dt><dd>University of Pennsylvania and Temple University researchers audited OpenAI’s GPT-3.5 using résumés with varied race and gender cues.</dd></div><div><dt>DOI</dt><dd>10.1145/3689904.3694699</dd></div></dl>
 <p><a href="https://arxiv.org/pdf/2405.04412">Verify authorship and evaluation</a></p>

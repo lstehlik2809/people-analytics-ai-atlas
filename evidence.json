@@ -29,7 +29,9 @@
               "publicationStatus": "Grey literature",
               "model": "Claude chat and Cowork · multiple model versions",
               "role": "Usage signal",
-              "directness": "Usage proxy"
+              "directness": "Usage proxy",
+              "freshness": "Current",
+              "freshnessNote": "The May 2026 sample describes the mix of classified Claude interactions on this task. Other products and unclassified conversations fall outside that denominator."
             },
             {
               "title": "The Cybernetic Teammate: A Field Experiment on Generative AI and Teamwork",
@@ -48,7 +50,9 @@
               "model": "GPT-4",
               "role": "Context",
               "directness": "Context only",
-              "doi": "10.1287/orsc.2025.20702"
+              "doi": "10.1287/orsc.2025.20702",
+              "freshness": "Historical",
+              "freshnessNote": "The publication is recent, but the experiment used GPT-4 for product development. Treat its results as evidence from that particular workflow."
             }
           ],
           "outputCheck": "Ask the decision owner what they would do if the result were higher than expected, and what they would do if it were lower.",
@@ -80,8 +84,29 @@
           "id": "design-measures",
           "title": "Define success measures",
           "description": "Specify the outcome, eligible population, baseline and time window before commissioning analysis.",
-          "assessment": "Ask for candidate outcomes, then work through who enters the denominator and what a change would mean. Treat predicted improvements as hypotheses.",
+          "assessment": "Have the metric owner specify the outcome, population and time window first. Then invite the model to propose alternatives. Record the reason for any change.",
           "evidence": [
+            {
+              "title": "How AI agents shape experts’ judgment calls",
+              "author": "Herdağdelen, Joren & Tamkin · Anthropic",
+              "year": 2026,
+              "url": "https://www.anthropic.com/research/agents-judgment-calls",
+              "kind": "Randomized agent preference",
+              "finding": "In a simulated advisory program, analysts could measure crop yield per hectare or per unit of operating cost. Of the 50 analysts who used the agent, 92% chose the outcome measure it was randomly instructed to favor.",
+              "limit": "The experiment deliberately steered the agent. There was no uniquely correct option. Participants chose whether to use the agent, so the comparison with nonusers cannot establish a productivity effect.",
+              "design": "Randomized agent preference",
+              "vendorAuthored": "yes",
+              "developerEvaluated": true,
+              "provenance": "The byline credits Anthropic and its Fellows Program. Anthropic developed Claude Code and the model evaluated here.",
+              "provenanceUrl": "https://assets.claude.com/519c17a5d23a794e8b6d50a854048d0b61e0d73a.pdf",
+              "publicationStatus": "Research report",
+              "model": "Claude Code 2.1.220 · Claude Opus 4.8",
+              "role": "Risk evidence",
+              "directness": "Adjacent task",
+              "freshness": "Current",
+              "freshnessNote": "The study tested a 2026 coding agent. The experimentally imposed preference makes this a test of susceptibility to influence. It cannot tell us how often analysts defer to an agent in practice.",
+              "evaluationDate": "Exact model run date unverified"
+            },
             {
               "title": "Large language models can predict the results of social science experiments",
               "author": "Ashokkumar et al. · Nature",
@@ -100,11 +125,13 @@
               "role": "Context",
               "directness": "Context only",
               "doi": "10.1038/s41586-026-10742-x",
-              "evaluationDate": "Exact model run date unverified for this result"
+              "evaluationDate": "Exact model run date unverified",
+              "freshness": "Enduring",
+              "freshnessNote": "The need to calibrate predicted effects against observations remains useful when the model changes."
             }
           ],
           "outputCheck": "Hand-calculate the proposed metric for a small example that includes a transfer and a mid-period departure. Check who counts in the numerator and denominator.",
-          "evidenceSummary": "No study here tests whether generative assistance improves a workforce KPI definition. The experiment-forecast study illustrates the risk of overestimating expected effects.",
+          "evidenceSummary": "In a simulated program evaluation, analysts’ choice of outcome shifted with an agent’s assigned preference. A separate study found that GPT-4 overstated expected effects. Neither tested the quality of a workforce KPI definition.",
           "aiUse": "Have an assistant draft two definitions of a retention measure and work through how transfers, leaves and rehires would enter each denominator.",
           "pilot": {
             "question": "Can an assistant spot errors in a turnover measure before a team publishes it?",
@@ -124,8 +151,10 @@
           "checklist": [
             "Define population, event and window.",
             "Hand-calculate boundary cases.",
-            "Obtain the metric owner’s sign-off."
-          ]
+            "Obtain the metric owner’s sign-off.",
+            "Write down your metric choice before seeing AI suggestions and justify any revision."
+          ],
+          "gradeRationale": "The randomized preference experiment measures how advice changes a choice between defensible outcomes. It cannot say which workforce measure is right for a particular decision."
         },
         {
           "id": "prioritize-work",
@@ -150,7 +179,9 @@
               "model": "GPT-4",
               "role": "Context",
               "directness": "Context only",
-              "doi": "10.1287/orsc.2025.21838"
+              "doi": "10.1287/orsc.2025.21838",
+              "freshness": "Historical",
+              "freshnessNote": "The tasks that challenged GPT-4 in this experiment may differ from those that challenge a current assistant."
             },
             {
               "title": "Navigating AI and People Analytics: From Ambition to Action",
@@ -168,7 +199,9 @@
               "publicationStatus": "Grey literature",
               "model": "Not applicable · no generative model evaluated",
               "role": "Context",
-              "directness": "Context only"
+              "directness": "Context only",
+              "freshness": "Refresh needed",
+              "freshnessNote": "The 2025–26 report describes its own sample. Check survey timing and recruitment before using it as a benchmark for today’s teams."
             }
           ],
           "outputCheck": "Have request owners confirm the deadline and decision for each top-ranked item. Rerank the list using effort estimates from the analysts who would do the work.",
@@ -223,7 +256,9 @@
               "limit": "The comparison measured preferred answers to questions in four scientific fields. It did not establish completeness of a systematic search or effectiveness of a workplace intervention.",
               "observedPeriod": "Benchmark questions collected April–October 2024",
               "doi": "10.1038/s41586-025-10072-4",
-              "evaluationDate": "Exact model run date unverified for this result"
+              "evaluationDate": "Exact model run date unverified",
+              "freshness": "Refresh needed",
+              "freshnessNote": "The questions date to 2024. The preference rates apply to those retrieval systems and model versions. Check newer systems with the same questions and raters."
             },
             {
               "title": "Do Multi-Document Summarization Models Synthesize?",
@@ -243,7 +278,9 @@
               "finding": "When researchers changed document order, model summaries could change their conclusions. Changing the balance of source evidence sometimes had too little effect.",
               "limit": "The study tested output sensitivity in controlled datasets. It did not estimate the error rate of analyst-reviewed HR evidence briefs.",
               "doi": "10.1162/tacl_a_00687",
-              "evaluationDate": "Exact model run date unverified for this result"
+              "evaluationDate": "Exact model run date unverified",
+              "freshness": "Enduring",
+              "freshnessNote": "Reordering source documents is still a useful sensitivity check when the conclusion matters."
             }
           ],
           "verdict": "Use retrieval-backed extraction on a defined corpus. Verify every decision-critical claim in the paper.",
@@ -271,8 +308,31 @@
           "id": "query-hr-data",
           "title": "Query workforce data",
           "description": "Translate a question into joins across the HR system, payroll, recruiting or survey tables.",
-          "assessment": "A generated query can be a starting point. Check effective dates, employee versus position counts, row-level permissions and totals before sharing results.",
+          "assessment": "Give the assistant the approved metric definition, table relationships and reporting date. Specify how to count transfers, leave and concurrent assignments. Compare the result with a reference report before sharing it.",
           "evidence": [
+            {
+              "title": "Semantic Layers for Reliable LLM-Powered Data Analytics: A Paired Benchmark of Accuracy and Hallucination Across Three Frontier Models",
+              "author": "Rumiantsau & Fokeev · Cube",
+              "year": 2026,
+              "url": "https://arxiv.org/abs/2604.25149",
+              "kind": "Paired text-to-SQL benchmark",
+              "finding": "For 99 scored retail questions, adding a short document defining measures and business rules to the schema raised the three models’ pass rates by 17–23 percentage points. The resulting rates ranged from 67.7% to 68.7%.",
+              "limit": "A model judge compared results on one retail database. The authors supplied the definitions and reference answers. A different schema, judge or question mix could change the result.",
+              "design": "Paired text-to-SQL benchmark",
+              "vendorAuthored": "yes",
+              "developerEvaluated": true,
+              "provenance": "The authors work for Cube, a provider of semantic layer software. They designed and evaluated the measures and disambiguation document supplied in the assisted condition.",
+              "provenanceUrl": "https://arxiv.org/pdf/2604.25149",
+              "publicationStatus": "Preprint",
+              "model": "Claude Opus 4.7, Claude Sonnet 4.6 and GPT-5.4 · Claude Sonnet 4.6 judge",
+              "role": "Assistance evidence",
+              "directness": "Adjacent task",
+              "freshness": "Current",
+              "freshnessNote": "The April 2026 study tested 2026 models on the same questions with and without definitions. Its pass rates do not share a scale with Spider.",
+              "doi": "10.48550/arXiv.2604.25149",
+              "evaluationDate": "Exact model run date unverified",
+              "dataUrl": "https://github.com/cubedevinc/semantic-layer-benchmark"
+            },
             {
               "title": "Visier Ships “Vee,” an Industry First Generative AI Digital Assistant for People Insights",
               "author": "Visier · customer preview report",
@@ -290,7 +350,10 @@
               "publicationStatus": "Grey literature",
               "model": "Vee using Azure OpenAI Service · release unspecified",
               "role": "Assistance evidence",
-              "directness": "PA task"
+              "directness": "PA task",
+              "freshness": "Historical",
+              "freshnessNote": "A 2024 launch preview establishes that customers tried the product. A current accuracy claim would need independent reconciliation tests.",
+              "evaluationDate": "No independent performance test reported"
             },
             {
               "title": "Spider 2.0: Evaluating Language Models on Real-World Enterprise Text-to-SQL Workflows",
@@ -299,7 +362,7 @@
               "url": "https://arxiv.org/abs/2411.07763",
               "kind": "Adjacent benchmark",
               "finding": "In the paper’s March 2025 revision, an o1-preview agent solved 21.3% of the evaluated enterprise workflows. The benchmark includes 632 multi-step problems with schemas, documentation and dialect-specific SQL.",
-              "limit": "The run date is unspecified. The published baseline describes that agent version; benchmark performance on later models and accuracy on a particular HR warehouse can differ.",
+              "limit": "The paper describes the original task setting. Later versions changed the task definitions. The score cannot estimate performance on an HR warehouse.",
               "design": "Execution benchmark",
               "vendorAuthored": "mixed",
               "developerEvaluated": true,
@@ -310,7 +373,10 @@
               "doi": "10.48550/arXiv.2411.07763",
               "role": "Assistance evidence",
               "directness": "Adjacent task",
-              "evaluationDate": "Exact model run date unverified for this result"
+              "evaluationDate": "Exact model run date unverified",
+              "freshness": "Historical",
+              "freshnessNote": "The maintainers retired the original Spider2 setting in May 2025. Scores for DBT, Snow and Lite use different tasks and cannot extend this series.",
+              "updateUrl": "https://spider2-sql.github.io/"
             },
             {
               "title": "Can LLM Already Serve as A Database Interface? A BIg Bench for Large-Scale Database Grounded Text-to-SQLs",
@@ -330,11 +396,13 @@
               "finding": "BIRD tests queries against database contents across 95 databases. Dirty values and questions that require external domain knowledge exposed errors even when generated SQL could execute.",
               "limit": "The datasets span 37 domains. Successful execution alone cannot validate a workforce definition or a historical headcount.",
               "doi": "10.52202/075280-1835",
-              "evaluationDate": "Exact model run date unverified for this result"
+              "evaluationDate": "Exact model run date unverified",
+              "freshness": "Historical",
+              "freshnessNote": "Keep the dirty-data test cases. The original model scores describe earlier versions of GPT and Claude."
             }
           ],
           "outputCheck": "Run the query for a closed reporting date and reconcile its distinct employee count with the approved headcount report for the same population.",
-          "evidenceSummary": "Errors persist on enterprise SQL benchmarks with complex schemas and business definitions. A workforce vendor reports a customer pilot, but gives no independently measured reconciliation rate.",
+          "evidenceSummary": "On one retail database, supplying business definitions alongside the schema raised query pass rates across three models. HR queries also depend on local definitions. The published workforce pilot gives no independent accuracy rate.",
           "aiUse": "Ask an assistant to draft or revise a query from approved table definitions. Run it in the agreed data environment and reconcile the returned counts.",
           "pilot": {
             "question": "Can the team produce reconciled headcount queries in less total time without introducing material errors?",
@@ -354,7 +422,8 @@
           "checklist": [
             "Confirm the reporting date and row grain.",
             "Check transfers and concurrent jobs.",
-            "Compare every published total with the reference report."
+            "Compare every published total with the reference report.",
+            "Test the same question with and without the approved business definitions. Investigate every difference."
           ]
         },
         {
@@ -363,6 +432,28 @@
           "description": "Match local job titles and skill terms to a shared taxonomy without losing meaningful differences.",
           "assessment": "Rank possible matches for an analyst. A role title or vacancy requirement alone gives weak evidence of an individual employee’s proficiency.",
           "evidence": [
+            {
+              "title": "A Multi-Stage Framework with Taxonomy-Guided Reasoning for Occupation Classification Using Large Language Models",
+              "author": "Achananuparp, Lim & Lu · arXiv version 3",
+              "year": 2025,
+              "url": "https://arxiv.org/abs/2503.12989v3",
+              "kind": "Occupation coding benchmark",
+              "finding": "In the Jobs12K test, the authors classified 11,920 job records using title and company information. Reranking candidates using descriptions from the occupational taxonomy improved first-choice precision over several baseline methods.",
+              "limit": "The reference codes and occupations come from external job records. An employer’s internal job levels, reporting lines and exceptions require separate validation.",
+              "design": "Occupation coding benchmark",
+              "vendorAuthored": "no",
+              "developerEvaluated": true,
+              "provenance": "The academic authors developed and evaluated a method that retrieves candidates and reranks them using taxonomy descriptions. This card cites the October 2025 manuscript and its byline.",
+              "provenanceUrl": "https://arxiv.org/pdf/2503.12989v3",
+              "publicationStatus": "Preprint",
+              "model": "GPT-3.5 Turbo, GPT-4o and other models",
+              "role": "Assistance evidence",
+              "directness": "Adjacent task",
+              "freshness": "Refresh needed",
+              "freshnessNote": "The method offers a useful comparison for mapping work. Recheck its older model versions on current role descriptions before estimating match rates.",
+              "doi": "10.48550/arXiv.2503.12989",
+              "evaluationDate": "Exact model run date unverified"
+            },
             {
               "title": "JobSkape: A Framework for Generating Synthetic Job Postings to Enhance Skill Matching",
               "author": "Magron et al. · NLP4HR 2024",
@@ -381,7 +472,9 @@
               "doi": "10.18653/v1/2024.nlp4hr-1.4",
               "role": "Assistance evidence",
               "directness": "Adjacent task",
-              "evaluationDate": "Exact model run date unverified for this result"
+              "evaluationDate": "Exact model run date unverified",
+              "freshness": "Refresh needed",
+              "freshnessNote": "Recheck performance with the current job catalogue, title conventions, languages and model. The reported tools used GPT-3.5 and GPT-4."
             },
             {
               "title": "JobBERT: Understanding Job Titles through Skills",
@@ -400,7 +493,9 @@
               "model": "JobBERT · encoder for job titles",
               "doi": "10.48550/arXiv.2109.09605",
               "role": "Context",
-              "directness": "HR task"
+              "directness": "HR task",
+              "freshness": "Enduring",
+              "freshnessNote": "A title encoder is still a useful baseline against which to test cost and added value."
             },
             {
               "title": "Generative AI and Jobs: A Refined Global Index of Occupational Exposure",
@@ -420,11 +515,13 @@
               "model": "Multi-stage scoring · no model assistance outcome",
               "role": "Context",
               "directness": "Context only",
-              "doi": "10.54394/HETP0387"
+              "doi": "10.54394/HETP0387",
+              "freshness": "Enduring",
+              "freshnessNote": "Keep the distinction between occupational exposure and tasks that actually benefit from assistance. Date any exposure estimate."
             }
           ],
           "outputCheck": "Give a job analyst a sample of proposed matches, including ambiguous titles. Have them compare the duties in the source descriptions with the duties of the suggested roles.",
-          "evidenceSummary": "JobSkape generated candidate skill labels from vacancy text and tested them against annotated examples. An internal job catalogue also encodes level, duties and local naming conventions. The study provides no accuracy estimate for that mapping.",
+          "evidenceSummary": "Retrieving occupational descriptions helped models rank candidate codes in a job-record benchmark. Separate vacancy research tested skill extraction. Neither validates internal reporting levels or local exceptions.",
           "aiUse": "Use a generative model to suggest a shortlist of job-family or skill matches from a role description, with a reason an analyst can check against the catalogue.",
           "pilot": {
             "question": "Can AI shortlists speed up job mapping while preserving genuine ambiguity?",
@@ -446,7 +543,7 @@
             "Check ambiguous and multilingual titles.",
             "Keep level and proficiency as separate judgments."
           ],
-          "gradeRationale": "JobSkape’s developers evaluated skill extraction and matching in vacancy text. Mapping an internal job title to an employer’s role, level and skill taxonomy requires a different reference answer. JobBERT evaluated a non-generative encoder, and the ILO estimated occupational exposure."
+          "gradeRationale": "The occupation and skill studies use external labels. They support testing a shortlist against local expert judgments. A correct occupation code does not establish the employer’s job family or career level."
         },
         {
           "id": "validate-data",
@@ -454,6 +551,51 @@
           "description": "Find duplicate records, inconsistent codes and transformations that change headcount or pay totals.",
           "assessment": "Have the model propose cleaning rules or test cases. Reconcile results against source systems and keep ambiguous corrections for review.",
           "evidence": [
+            {
+              "title": "Agentic coding without the cloud: evaluating open-weight large language models on longitudinal data preparation tasks",
+              "author": "Nixon et al.",
+              "year": 2026,
+              "url": "https://arxiv.org/abs/2607.21482v2",
+              "kind": "Repeated execution benchmark",
+              "finding": "In 20 R preparation tasks spanning 102 variables from a British longitudinal study, the best tested configuration fully completed 75% of tasks, averaged across repeated runs. One harmonization used labels from earlier waves instead of the agreed later categories.",
+              "limit": "The comparison used a single cohort, a particular agent setup and known answers. It did not measure how much time an analyst saved or whether payroll totals reconciled.",
+              "design": "Repeated execution benchmark",
+              "vendorAuthored": "no",
+              "developerEvaluated": true,
+              "provenance": "University College London and University of Bristol researchers configured and tested their own agent workflow using external models. They evaluated derived datasets against a reference prepared by cohort researchers.",
+              "provenanceUrl": "https://arxiv.org/pdf/2607.21482v2",
+              "publicationStatus": "Preprint",
+              "model": "Gemma 4 31B and other open-weight models with SmolAgents",
+              "role": "Assistance evidence",
+              "directness": "Adjacent task",
+              "freshness": "Current",
+              "freshnessNote": "The July 2026 manuscript evaluates 2026 open-weight models. Performance depends on the prompt, hardware, task definitions and reference data.",
+              "doi": "10.48550/arXiv.2607.21482",
+              "observedPeriod": "Six waves from the UK Next Steps study",
+              "evaluationDate": "Exact model run date unverified"
+            },
+            {
+              "title": "Coding agents in the social sciences",
+              "author": "Lyttelton, Massenkoff & Wilmers",
+              "year": 2026,
+              "url": "https://www.anthropic.com/research/social-science-rct",
+              "kind": "Cluster-randomized access trial",
+              "finding": "At six months, 34% of researchers offered access reported using AI for cleaning data on the paper they shared, compared with 25% of controls.",
+              "limit": "The question covered any AI tool on one paper. The survey measured use and did not verify how many errors the cleaning process removed or introduced.",
+              "design": "Cluster-randomized access trial",
+              "vendorAuthored": "mixed",
+              "developerEvaluated": true,
+              "provenance": "Authors affiliated with the University of Kentucky, Anthropic and MIT Sloan evaluated access to Anthropic’s product. Departments were randomized. Of 963 researchers assigned, 960 remained in the study sample and 790 contributed project and paper counts.",
+              "provenanceUrl": "https://www.anthropic.com/research/working-papers/2026-03/coding-agents-in-the-social-sciences.pdf",
+              "publicationStatus": "Working paper",
+              "model": "Two months of Claude Max access and a Claude Code tutorial · model version varied",
+              "role": "Usage signal",
+              "directness": "Usage proxy",
+              "freshness": "Current",
+              "freshnessNote": "The follow-up took place in September and October 2026. The survey describes use for one research paper per respondent.",
+              "observedPeriod": "Baseline 19 February–24 March 2026 · follow-up 29 September–26 October 2026",
+              "evaluationDate": "Random assignment on 25 March 2026"
+            },
             {
               "title": "Can Foundation Models Wrangle Your Data?",
               "author": "Narayan et al. · Proceedings of the VLDB Endowment",
@@ -472,7 +614,9 @@
               "doi": "10.14778/3574245.3574258",
               "role": "Assistance evidence",
               "directness": "Adjacent task",
-              "evaluationDate": "Exact model run date unverified for this result"
+              "evaluationDate": "Exact model run date unverified",
+              "freshness": "Historical",
+              "freshnessNote": "The text-davinci-002 results describe an earlier generation of prompting. Retain the matching and error-detection tasks as test cases."
             },
             {
               "title": "Towards Efficient Data Wrangling with LLMs using Code Generation",
@@ -492,7 +636,9 @@
               "role": "Assistance evidence",
               "directness": "Adjacent task",
               "doi": "10.1145/3650203.3663334",
-              "evaluationDate": "Exact model run date unverified for this result"
+              "evaluationDate": "Exact model run date unverified",
+              "freshness": "Refresh needed",
+              "freshnessNote": "The model version and test date are unconfirmed. Verify semantic corrections against a reference before extrapolating the results."
             },
             {
               "title": "Anthropic Economic Index report: Cadences",
@@ -512,11 +658,13 @@
               "publicationStatus": "Grey literature",
               "model": "Claude chat and Cowork · multiple model versions",
               "role": "Usage signal",
-              "directness": "Usage proxy"
+              "directness": "Usage proxy",
+              "freshness": "Current",
+              "freshnessNote": "The May 2026 sample describes the mix of classified Claude interactions on this task. Other products and unclassified conversations fall outside that denominator."
             }
           ],
-          "outputCheck": "Test the cleaning rule on known errors and on valid exceptions, such as a person holding two positions. Inspect which records the rule changes.",
-          "evidenceSummary": "Data-wrangling benchmarks support generating cleaning rules and code. Semantic judgment proved harder than routine transformations. HR-specific reconciliation still needs a reference answer.",
+          "outputCheck": "Seed known errors and valid exceptions such as concurrent jobs. Check how labels map across dates and reconcile headcount and pay totals before and after each change.",
+          "evidenceSummary": "In a recent R benchmark on longitudinal data, agents sometimes used incorrect category definitions across survey waves. A separate experiment found greater reported use of AI for cleaning. Neither established fewer errors in HR records.",
           "aiUse": "Use a model to propose validation rules or draft tests for duplicate positions and overlapping assignments. An analyst runs the tests and resolves exceptions against the source.",
           "verdict": "Generate candidate validation rules and test them against known exceptions before applying corrections.",
           "grade": "C",
@@ -528,7 +676,8 @@
           "checklist": [
             "Preserve source records.",
             "Test on planted errors and known exceptions.",
-            "Review false corrections before enabling a rule."
+            "Review false corrections before enabling a rule.",
+            "Test a category whose definition changed between reporting periods."
           ]
         },
         {
@@ -557,7 +706,9 @@
               "finding": "On three clinical datasets, experts reviewed descriptions for 21 sampled columns per dataset. They found incorrect units and misinterpreted fields. In a downstream text-to-SQL test, execution accuracy rose from 0.52 with a bare schema to 0.88 with the generated dictionary.",
               "limit": "Query accuracy is a downstream measure. A correct-looking definition can still reverse an HR event or use the wrong reporting date.",
               "doi": "10.1093/jamiaopen/ooag119",
-              "evaluationDate": "Exact model run date unverified for this result"
+              "evaluationDate": "Exact model run date unverified",
+              "freshness": "Refresh needed",
+              "freshnessNote": "The 2026 publication spans several model generations. The timing of the runs is unclear. Retest unit and date definitions on the target schema."
             }
           ],
           "verdict": "Draft field descriptions from a verified schema and transformations. Require owner review of units and business meaning.",
@@ -604,7 +755,10 @@
               "model": "Fine-tuned generative transformer",
               "role": "Assistance evidence",
               "directness": "HR task",
-              "doi": "10.1007/s11336-021-09823-9"
+              "doi": "10.1007/s11336-021-09823-9",
+              "freshness": "Enduring",
+              "freshnessNote": "Testing items against human responses remains essential. The original yield of usable items is specific to that generator.",
+              "evaluationDate": "Exact model run date unverified"
             },
             {
               "title": "Automatic item generation for personality situational judgment tests with large language models",
@@ -623,7 +777,10 @@
               "model": "GPT-4 and ChatGPT-5 as reported by the authors",
               "role": "Assistance evidence",
               "directness": "HR task",
-              "doi": "10.1016/j.chbr.2026.100964"
+              "doi": "10.1016/j.chbr.2026.100964",
+              "freshness": "Refresh needed",
+              "freshnessNote": "The paper describes two model generations without a verified run date. Read the validity findings in the context of these particular tests.",
+              "evaluationDate": "Exact model run date unverified"
             },
             {
               "title": "Let the algorithm speak: How to use neural networks for automatic item generation in psychological scale development",
@@ -642,7 +799,10 @@
               "model": "Psychometric Item Generator based on GPT-2",
               "finding": "In two Canadian samples of 501 and 773 respondents, the authors tested generated items against established measures. Generated short personality scales showed strong performance in the validation.",
               "limit": "These were personality and other psychological constructs. Changing a prompt to “belonging” or “manager support” requires a new validation in that workforce.",
-              "doi": "10.1037/met0000540"
+              "doi": "10.1037/met0000540",
+              "freshness": "Enduring",
+              "freshnessNote": "The comparison with established scales remains useful for validation design. The GPT-2 results cannot predict the yield of a new assistant.",
+              "evaluationDate": "Exact model run date unverified"
             },
             {
               "title": "Anthropic Economic Index report: Cadences",
@@ -662,7 +822,9 @@
               "publicationStatus": "Grey literature",
               "model": "Claude chat and Cowork · multiple model versions",
               "role": "Usage signal",
-              "directness": "Usage proxy"
+              "directness": "Usage proxy",
+              "freshness": "Current",
+              "freshnessNote": "The May 2026 sample describes the mix of classified Claude interactions on this task. Other products and unclassified conversations fall outside that denominator."
             }
           ],
           "outputCheck": "Ask employees in each target group to paraphrase a draft item and explain how they chose their answer. Revise items that different groups interpret differently.",
@@ -694,8 +856,30 @@
           "id": "code-comments",
           "title": "Code open-text feedback",
           "description": "Assign themes to comments, including infrequent issues that matter to particular groups.",
-          "assessment": "Machine coding can support a first pass. Compare labels with independent human coding, especially for rare issues, sarcasm and local terminology.",
+          "assessment": "Keep a human-coded test set. Check agreement separately by question, language and issue type. Count missed sensitive cases before deciding whether to expand automated coding.",
           "evidence": [
+            {
+              "title": "LLMs for Survey Text Analysis – A Performance Comparison Between Humans and GPT-5 on Inductive Content Analysis",
+              "author": "Bergmann et al.",
+              "year": 2026,
+              "url": "https://arxiv.org/abs/2608.22417",
+              "kind": "Human and model coding comparison",
+              "finding": "On 903 open answers from a European doctoral student survey, mean human–model agreement was 0.61 for codes across six questions and 0.54 for themes across five, measured by the adjusted Rand index.",
+              "limit": "Agreement varied by question. These scores compare groupings without a gold standard. They cannot establish accuracy or the probability of detecting a rare employee concern.",
+              "design": "Human and model coding comparison",
+              "vendorAuthored": "no",
+              "developerEvaluated": true,
+              "provenance": "The researchers applied a prompting procedure developed by the lead author. Five people coded the survey material, with one human coder per question.",
+              "provenanceUrl": "https://arxiv.org/pdf/2608.22417",
+              "publicationStatus": "Preprint",
+              "model": "GPT-5.4 via API · extra-high reasoning effort",
+              "role": "Assistance evidence",
+              "directness": "Adjacent task",
+              "freshness": "Current",
+              "freshnessNote": "The comparison used a 2026 model and a specified prompting procedure. Check agreement again for each employee question and language.",
+              "doi": "10.48550/arXiv.2608.22417",
+              "evaluationDate": "Exact model run date unverified"
+            },
             {
               "title": "ChatGPT outperforms crowd workers for text-annotation tasks",
               "author": "Gilardi, Alizadeh & Kubli · PNAS",
@@ -715,7 +899,9 @@
               "directness": "Adjacent task",
               "doi": "10.1073/pnas.2305016120",
               "evaluationDate": "9–20 March and 27 April–4 May 2023",
-              "observedPeriod": "Annotations from 9–20 March and 27 April–4 May 2023"
+              "observedPeriod": "Annotations from 9–20 March and 27 April–4 May 2023",
+              "freshness": "Historical",
+              "freshnessNote": "These were 2023 GPT-3.5 runs with public text and crowd workers. The accuracy difference is specific to that comparison."
             },
             {
               "title": "Can Large Language Models Transform Computational Social Science?",
@@ -735,7 +921,9 @@
               "finding": "Across 25 English-language benchmarks, zero-shot classifiers showed only fair agreement with humans and fell short of the strongest fine-tuned classifiers. Free-text explanations fared better in human comparisons.",
               "limit": "Agreement depended on the coding task. An established codebook for public text is a different test from catching rare, sensitive issues in an employee survey.",
               "doi": "10.1162/coli_a_00502",
-              "evaluationDate": "Exact model run date unverified for this result"
+              "evaluationDate": "Exact model run date unverified",
+              "freshness": "Refresh needed",
+              "freshnessNote": "The model set and English benchmarks predate newer assistants. Check agreement separately for each code, population and language."
             },
             {
               "title": "Scaling hermeneutics: a guide to qualitative coding with LLMs for reflexive content analysis",
@@ -756,7 +944,9 @@
               "limit": "The researcher developed the codes and retained responsibility for interpretation. Agreement in that corpus cannot establish what employees in a company mean.",
               "observedPeriod": "Model runs in January 2024",
               "doi": "10.1140/epjds/s13688-025-00548-8",
-              "evaluationDate": "January 2024"
+              "evaluationDate": "January 2024",
+              "freshness": "Historical",
+              "freshnessNote": "This 2025 paper ran a preview model in January 2024. Keep the lesson about codebook revisions and remeasure agreement locally."
             },
             {
               "title": "Exploring the Impact of COVID-19 on Job Satisfaction Trends: A Text Mining Analysis of Employee Reviews Using the DMR Topic Model",
@@ -776,11 +966,13 @@
               "model": "Dirichlet multinomial regression topic model · non-LLM",
               "role": "Context",
               "directness": "HR task",
-              "doi": "10.3390/app15062912"
+              "doi": "10.3390/app15062912",
+              "freshness": "Historical",
+              "freshnessNote": "The sample spans 2019–20 and the analysis used a topic model. Treat the results as an example of a particular corpus."
             }
           ],
           "outputCheck": "Have two reviewers independently label a held-out sample. Inspect disagreements with the model, including cases where it missed a rare theme.",
-          "evidenceSummary": "Benchmarks on public texts found that agreement varies across codes and comparators. A codebook that works for common topics may still miss a rare employee-relations issue.",
+          "evidenceSummary": "GPT-5.4 grouped open survey answers more consistently with a human coder on some questions than others. Earlier studies also found that results vary across labels and comparison groups. A rare employee concern can disappear even when overall agreement looks good.",
           "aiUse": "Have an approved assistant label comments against a codebook and flag uncertain cases for an analyst. Record where a human reviewer changed the label.",
           "verdict": "Run model coding alongside independent human coding on a held-out sample before scaling it.",
           "grade": "C",
@@ -807,8 +999,30 @@
           "id": "interpret-feedback",
           "title": "Interpret employee voice",
           "description": "Decide whose experience a theme represents and what follow-up would clarify it.",
-          "assessment": "Use machine-generated themes to locate examples and invite follow-up. Theme frequency depends on who chooses to write and how much they say.",
+          "assessment": "First compare participation and response patterns. Then check each summary against the source, including isolated concerns. A single report may warrant investigation even when it cannot support a prevalence estimate.",
           "evidence": [
+            {
+              "title": "Whose Voice Survives the Summary? A Voice-Retention Audit of LLM Employee Listening",
+              "author": "Tamme, Hantel & Khosrawi-Rad",
+              "year": 2026,
+              "url": "https://arxiv.org/abs/2609.38818v1",
+              "kind": "Employee survey summary audit",
+              "finding": "In a three-bullet executive summary, the model retained 14% of themes raised in one comment and 74% of themes raised in at least three. Researchers used 426 text units from 15 teams to generate 45 summaries across three formats. The wider corpus contained 2,586 survey responses from one firm.",
+              "limit": "The study counted mentions. Repeated mentions need not come from different people. This simulation measured which themes survived, without comparing the decisions of assisted and unassisted analysts.",
+              "design": "Employee survey summary audit",
+              "vendorAuthored": "no",
+              "developerEvaluated": true,
+              "provenance": "The academic authors designed and evaluated the summarization prompts and retention procedure. The same model produced and coded the main summaries.",
+              "provenanceUrl": "https://arxiv.org/html/2609.38818v1",
+              "publicationStatus": "Manuscript · authors report HICSS 2027 acceptance",
+              "model": "Claude Opus 4.8 · GPT-4o replication of the short format",
+              "role": "Risk evidence",
+              "directness": "PA task",
+              "freshness": "Current",
+              "freshnessNote": "A 2026 model was tested on workplace comments. The retention rates describe a particular format, language mix and company. Test rare concerns in your own summaries.",
+              "doi": "10.48550/arXiv.2609.38818",
+              "evaluationDate": "Exact model run date unverified"
+            },
             {
               "title": "A Comment on Employee Surveys: Negativity Bias in Open-Ended Responses",
               "author": "Poncheri et al. · Organizational Research Methods",
@@ -826,7 +1040,9 @@
               "model": "Not applicable · no generative model evaluated",
               "role": "Risk evidence",
               "directness": "HR task",
-              "doi": "10.1177/1094428106295504"
+              "doi": "10.1177/1094428106295504",
+              "freshness": "Enduring",
+              "freshnessNote": "Check who chooses to write comments in each survey. The direction and size of the bias can differ across workforces."
             },
             {
               "title": "Exploring the Impact of COVID-19 on Job Satisfaction Trends: A Text Mining Analysis of Employee Reviews Using the DMR Topic Model",
@@ -846,11 +1062,13 @@
               "model": "Dirichlet multinomial regression topic model · non-LLM",
               "role": "Context",
               "directness": "HR task",
-              "doi": "10.3390/app15062912"
+              "doi": "10.3390/app15062912",
+              "freshness": "Historical",
+              "freshnessNote": "The sample spans 2019–20 and the analysis used a topic model. Treat the results as an example of a particular corpus."
             }
           ],
-          "outputCheck": "For each theme in the summary, trace the claim to the original comments and count distinct respondents. Check whether one team accounts for most of the examples.",
-          "evidenceSummary": "Models have surfaced topics in employee reviews, and dissatisfied employees were more likely to comment in one climate survey. We found no evaluation of whether a generative assistant improves an analyst’s interpretation of employee voice.",
+          "outputCheck": "Trace themes both ways. Verify each claim against the original text, then check whether an independent reviewer’s list of rare or serious concerns survived summarization. Count distinct respondents where permitted.",
+          "evidenceSummary": "Employees who choose to write may differ from everyone who answered the survey. Summaries can lose further information. At one firm, brief AI summaries retained 14% of themes mentioned once and 74% of those mentioned in at least three comments.",
           "aiUse": "Use a model to draft a theme summary with supporting and dissenting examples from approved comments. Check distinct respondents, participation and subgroup coverage before drawing conclusions.",
           "pilot": {
             "question": "Can an assistant help summarize conflicting employee views without overstating how widespread a theme is?",
@@ -860,18 +1078,20 @@
             "outcome": "Compare unsupported claims, counting errors and omitted counterexamples. Include review, corrections and abandoned drafts in total minutes.",
             "stop": "Pause if a reviewed summary generalizes comments to the workforce. Try more varied cases only if assisted summaries preserve dissent, match reference counts and improve coverage or save time."
           },
-          "verdict": "Use AI summaries to find examples. Estimate workforce prevalence from respondents and participation data.",
+          "verdict": "Check whose views are missing from the comments and which concerns disappear from the AI summary.",
           "grade": "No direct evidence",
           "stance": "Pilot first",
           "risk": "Validity",
           "lastReviewed": "2026-12-11",
-          "failureMode": "A long thread from three people appears to represent an entire department.",
+          "failureMode": "The summary repeats the most frequent concerns, omits an isolated serious issue and treats mentions as a count of employees.",
           "starterPrompt": "Summarize competing views in these approved excerpts. Attach respondent counts and counterexamples where available. Leave workforce prevalence unknown.",
           "checklist": [
             "Count distinct respondents per theme.",
             "Compare participation across groups.",
-            "Trace examples and exceptions to the source."
-          ]
+            "Trace examples and exceptions to the source.",
+            "Compare the original comments with the final summary for missing minority or high-severity concerns."
+          ],
+          "gradeRationale": "The audit directly tests loss of themes in employee summaries. It measures a risk. It does not test whether an assisted analyst better judges whose experience a theme represents or which follow-up to choose."
         },
         {
           "id": "analyze-interviews",
@@ -900,7 +1120,9 @@
               "limit": "The researchers compared interpretations within one language and setting. Their judgments do not provide a universal accuracy rate for interview analysis.",
               "observedPeriod": "Interviews from October–November 2024",
               "doi": "10.2196/71521",
-              "evaluationDate": "Exact model run date unverified for this result"
+              "evaluationDate": "Exact model run date unverified",
+              "freshness": "Refresh needed",
+              "freshnessNote": "The interviews date to 2024. GPT-4o’s agreement with researchers needs a new check on the language and context of the proposed interviews."
             },
             {
               "title": "Performing an Inductive Thematic Analysis of Semi-Structured Interviews With a Large Language Model: An Exploration and Provocation on the Limits of the Approach",
@@ -919,7 +1141,10 @@
               "model": "GPT-3.5-turbo",
               "finding": "Across two interview corpora involving video game players and lecturers, the model recovered many main themes from previously published analyses. The paper describes which stages of inductive analysis were harder to reproduce.",
               "limit": "Recovering familiar themes does not validate an interpretation of a new employee interview or determine which minority accounts matter.",
-              "doi": "10.1177/08944393231220483"
+              "doi": "10.1177/08944393231220483",
+              "freshness": "Historical",
+              "freshnessNote": "The results concern GPT-3.5 and two published corpora. Recheck interpretations with independent readers of the original transcripts.",
+              "evaluationDate": "Exact model run date unverified"
             }
           ],
           "pilot": {
@@ -975,7 +1200,9 @@
               "model": "Multiple forecasting models · no evaluated GenAI assistant",
               "doi": "10.52202/079017-4109",
               "role": "Context",
-              "directness": "HR task"
+              "directness": "HR task",
+              "freshness": "Historical",
+              "freshnessNote": "These vacancy records end in 2023. They illustrate a forecasting task with a different target from internal staffing."
             },
             {
               "title": "Incorporating AI impacts in BLS employment projections: occupational case studies",
@@ -994,7 +1221,9 @@
               "model": "Not applicable · no generative model evaluated",
               "role": "Context",
               "directness": "Context only",
-              "doi": "10.21916/mlr.2025.1"
+              "doi": "10.21916/mlr.2025.1",
+              "freshness": "Enduring",
+              "freshnessNote": "The distinction between an occupational projection and a local staffing forecast holds across projection vintages."
             }
           ],
           "outputCheck": "Recreate an earlier forecast using only data available at the time. Compare its error with a simple baseline at the planning horizon managers use.",
@@ -1044,7 +1273,9 @@
               "model": "Exploration-based ranking and supervised ML · non-LLM",
               "role": "Context",
               "directness": "HR task",
-              "doi": "10.1093/restud/rdaf040"
+              "doi": "10.1093/restud/rdaf040",
+              "freshness": "Enduring",
+              "freshnessNote": "Missing outcomes for people who were never hired remain a selection problem even when the scoring model changes."
             }
           ],
           "outputCheck": "For a past hiring round, compare the proposed shortlist with the existing rule at the same shortlist size. Record which candidates have subsequent performance data.",
@@ -1075,8 +1306,51 @@
           "id": "estimate-impact",
           "title": "Evaluate interventions",
           "description": "Estimate what would have happened without a program, using a comparison and a defined outcome.",
-          "assessment": "AI can suggest hypotheses and critique a design. The analyst must justify the comparison, check assumptions and estimate uncertainty using observed outcomes.",
+          "assessment": "Record your outcome, comparison group and identifying assumptions before opening the assistant. Ask for the strongest competing design. Explain any changes and compare estimates across plausible specifications.",
           "evidence": [
+            {
+              "title": "StatABench: Dataset and Framework for Evaluating Statistical Analysis Capabilities of LLMs",
+              "author": "Zhu et al.",
+              "year": 2026,
+              "url": "https://arxiv.org/abs/2606.22977",
+              "kind": "Statistical reasoning benchmark",
+              "finding": "GPT-5.1 scored 73.3% on 30 causal-inference questions in a set of 404 statistical questions. The authors separately assessed 30 open modeling tasks on a different scale.",
+              "limit": "Some scoring involved model judges. The closed questions cannot show how an analyst would select a valid comparison group for an organizational program.",
+              "design": "Statistical reasoning benchmark",
+              "vendorAuthored": "mixed",
+              "developerEvaluated": true,
+              "provenance": "The team included academic and Alibaba researchers. It implemented SAToolKit and tested Alibaba’s Qwen models and Qwen Agent alongside external systems.",
+              "provenanceUrl": "https://arxiv.org/pdf/2606.22977",
+              "publicationStatus": "Preprint",
+              "model": "GPT-5.1 with SAToolKit via LangChain MCP · multiple comparison systems",
+              "role": "Assistance evidence",
+              "directness": "Adjacent task",
+              "freshness": "Refresh needed",
+              "freshnessNote": "The paper appeared in June 2026. Its model version and small causal subset limit transfer to newer agents. The closed score cannot be compared with code execution rates.",
+              "doi": "10.48550/arXiv.2606.22977",
+              "evaluationDate": "Exact model run date unverified"
+            },
+            {
+              "title": "How AI agents shape experts’ judgment calls",
+              "author": "Herdağdelen, Joren & Tamkin · Anthropic",
+              "year": 2026,
+              "url": "https://www.anthropic.com/research/agents-judgment-calls",
+              "kind": "Randomized agent preference",
+              "finding": "In a simulated farm program evaluation, 50 professional analysts used an agent whose preference was randomly assigned for each of four defensible analytical choices. Analysts matched the assigned preference in 86% of 195 coded decisions.",
+              "limit": "The experiment deliberately steered the agent. There was no uniquely correct option. Participants chose whether to use the agent, so the comparison with nonusers cannot establish a productivity effect.",
+              "design": "Randomized agent preference",
+              "vendorAuthored": "yes",
+              "developerEvaluated": true,
+              "provenance": "The byline credits Anthropic and its Fellows Program. Anthropic developed Claude Code and the model evaluated here.",
+              "provenanceUrl": "https://assets.claude.com/519c17a5d23a794e8b6d50a854048d0b61e0d73a.pdf",
+              "publicationStatus": "Research report",
+              "model": "Claude Code 2.1.220 · Claude Opus 4.8",
+              "role": "Risk evidence",
+              "directness": "Adjacent task",
+              "freshness": "Current",
+              "freshnessNote": "The study tested a 2026 coding agent. The experimentally imposed preference makes this a test of susceptibility to influence. It cannot tell us how often analysts defer to an agent in practice.",
+              "evaluationDate": "Exact model run date unverified"
+            },
             {
               "title": "CLadder: Assessing Causal Reasoning in Language Models",
               "author": "Jin et al. · NeurIPS",
@@ -1095,7 +1369,9 @@
               "role": "Assistance evidence",
               "directness": "Adjacent task",
               "doi": "10.52202/075280-1353",
-              "evaluationDate": "Exact model run date unverified for this result"
+              "evaluationDate": "Exact model run date unverified",
+              "freshness": "Historical",
+              "freshnessNote": "The reported errors characterize earlier models on a fixed set of causal puzzles. Keep known-answer tests for new tools."
             },
             {
               "title": "Causal Reasoning and Large Language Models: Opening a New Frontier for Causality",
@@ -1115,7 +1391,9 @@
               "finding": "Models used background knowledge to propose causal directions and reason about some counterfactual vignettes. They also made unpredictable errors. The approach used textual descriptions, rather than estimating an effect from outcome data.",
               "limit": "Useful for drafting questions about a causal diagram. Confounding, overlap and identification in an employer’s dataset remain design problems.",
               "doi": "10.48550/arXiv.2305.00050",
-              "evaluationDate": "Exact model run date unverified for this result"
+              "evaluationDate": "Exact model run date unverified",
+              "freshness": "Enduring",
+              "freshnessNote": "Check the assumptions behind a proposed causal direction against the study design. The study cannot give a current model error rate."
             },
             {
               "title": "Large language models can predict the results of social science experiments",
@@ -1135,11 +1413,13 @@
               "role": "Context",
               "directness": "Context only",
               "doi": "10.1038/s41586-026-10742-x",
-              "evaluationDate": "Exact model run date unverified for this result"
+              "evaluationDate": "Exact model run date unverified",
+              "freshness": "Enduring",
+              "freshnessNote": "The need to calibrate predicted effects against observations remains useful when the model changes."
             }
           ],
           "outputCheck": "Document why the comparison group represents what would have happened without the program, then check for staffing or policy changes that affected only one group.",
-          "evidenceSummary": "Models have used background knowledge to suggest causal directions. Formal reasoning benchmarks reveal errors even when the answer is known. A plausible causal narrative leaves the counterfactual unresolved.",
+          "evidenceSummary": "Statistical benchmarks still find mistakes on causal questions. In a separate experiment, analysts often followed a coding agent’s randomly assigned preference when several methodological choices were defensible. Agreement with the agent cannot establish a valid counterfactual.",
           "aiUse": "Use a model to suggest threats to a comparison, draft sensitivity checks or review analysis code. The analyst documents which assumptions are defensible for this program.",
           "pilot": {
             "question": "Can AI-assisted design review catch threats to a proposed program evaluation?",
@@ -1159,7 +1439,8 @@
           "checklist": [
             "Define the counterfactual and timing.",
             "Check confounding, overlap and spillovers.",
-            "Show uncertainty and sensitivity to assumptions."
+            "Show uncertainty and sensitivity to assumptions.",
+            "Record the preferred design independently, then explain any change prompted by AI."
           ]
         },
         {
@@ -1168,8 +1449,31 @@
           "description": "Write, debug and review R or Python transformations and statistical analyses.",
           "assessment": "Keep the assistant’s code and its tests separate from the reference checks you use to accept the result.",
           "aiUse": "Ask it to draft an R or Python function from a data contract and a worked example, or to identify edge cases in existing analysis code.",
-          "outputCheck": "Run the code on a held-out fixture with known answers. Inspect joins, missing values, category reference levels and effective dates.",
+          "outputCheck": "Run the code in an isolated environment against independent expected results. Compare actual rows and derived values, including missing values, reference groups and exceptions across dates.",
           "evidence": [
+            {
+              "title": "Agentic coding without the cloud: evaluating open-weight large language models on longitudinal data preparation tasks",
+              "author": "Nixon et al.",
+              "year": 2026,
+              "url": "https://arxiv.org/abs/2607.21482v2",
+              "kind": "Repeated execution benchmark",
+              "finding": "The researchers ran 20 R preparation tasks three times per model and checked the derived datasets. Gemma 4 31B produced 99.7% of expected variables on average, yet fully completed just 75% of the tasks.",
+              "limit": "Producing a variable does not establish that its values are right. The test covered one cohort and a fixed workflow. A production analysis can have different libraries, business rules and failure costs.",
+              "design": "Repeated execution benchmark",
+              "vendorAuthored": "no",
+              "developerEvaluated": true,
+              "provenance": "University College London and University of Bristol researchers configured and tested their own agent workflow using external models. They evaluated derived datasets against a reference prepared by cohort researchers.",
+              "provenanceUrl": "https://arxiv.org/pdf/2607.21482v2",
+              "publicationStatus": "Preprint",
+              "model": "Gemma 4 31B and other open-weight models with SmolAgents",
+              "role": "Assistance evidence",
+              "directness": "Adjacent task",
+              "freshness": "Current",
+              "freshnessNote": "The July 2026 manuscript evaluates 2026 open-weight models. Performance depends on the prompt, hardware, task definitions and reference data.",
+              "doi": "10.48550/arXiv.2607.21482",
+              "observedPeriod": "Six waves from the UK Next Steps study",
+              "evaluationDate": "Exact model run date unverified"
+            },
             {
               "title": "DS-1000: A Natural and Reliable Benchmark for Data Science Code Generation",
               "author": "Lai et al. · ICML",
@@ -1185,10 +1489,12 @@
               "provenanceUrl": "https://proceedings.mlr.press/v202/lai23b/lai23b.pdf",
               "publicationStatus": "Peer-reviewed",
               "model": "OpenAI Codex-002 in the reported comparison",
-              "finding": "DS-1000 tested 1,000 Python data-science problems from seven libraries using execution and API constraints. Codex-002 solved 43.3% in this historical evaluation.",
+              "finding": "DS-1000 checked execution and API use on 1,000 Python data-science problems from seven libraries. Codex-002 solved 43.3% under the original protocol.",
               "limit": "The benchmark supplies neither an R result nor a measure of how quickly PA analysts can deliver a correct analysis.",
               "doi": "10.48550/arXiv.2211.11501",
-              "evaluationDate": "Exact model run date unverified for this result"
+              "evaluationDate": "Exact model run date unverified",
+              "freshness": "Historical",
+              "freshnessNote": "Codex-002 is an earlier system. Its DS-1000 pass rate belongs to that execution protocol and cannot predict current analyst productivity."
             },
             {
               "title": "Evaluation of prompt engineering strategies for pharmacokinetic data analysis with the ChatGPT large language model",
@@ -1208,11 +1514,13 @@
               "finding": "The authors obtained working R code for tasks such as plotting concentration data. Repeating an identical prompt could change the response.",
               "limit": "The study used a few pharmacokinetic tasks selected and rated by the investigators. It did not estimate time saved or an R error rate.",
               "doi": "10.1007/s10928-023-09892-6",
-              "evaluationDate": "Exact model run date unverified for this result"
+              "evaluationDate": "Exact model run date unverified",
+              "freshness": "Historical",
+              "freshnessNote": "The researchers used a June 2023 version of ChatGPT. Retest repeatability with today’s model, libraries and data."
             }
           ],
           "verdict": "Use generated R or Python for bounded transformations whose results you can test independently.",
-          "evidenceSummary": "Executable Python benchmarks reveal frequent failures even on familiar library tasks. R case studies show working code and variation across repeated prompts. Evidence on production PA coding time remains indirect.",
+          "evidenceSummary": "An R benchmark found that an agent could produce nearly every requested variable while failing to fully complete one in four preparation tasks. Earlier Python and R evaluations tested different tools. None estimates the time to a correct, reviewed PA analysis.",
           "grade": "C",
           "stance": "Use with checks",
           "risk": "Accuracy",
@@ -1222,7 +1530,8 @@
           "checklist": [
             "Use a small fixture with known results.",
             "Review statistical assumptions and reference groups.",
-            "Run held-out tests independently of generated tests."
+            "Run held-out tests independently of generated tests.",
+            "Compare values in every derived field with expected values. Check variables as well as row counts."
           ],
           "pilot": {
             "question": "Can assisted R or Python pass independent tests with less analyst and reviewer time?",
@@ -1247,6 +1556,28 @@
           "assessment": "Ask for chart alternatives or transformations. Verify the unit, denominator, scale and comparison group before a chart reaches a manager.",
           "evidence": [
             {
+              "title": "DeepChart: How Far Are LLMs from Faithful Data-Science Chart Generation?",
+              "author": "Tang et al.",
+              "year": 2026,
+              "url": "https://arxiv.org/abs/2608.26757",
+              "kind": "Document-to-chart benchmark",
+              "finding": "DeepChart separates finding source numbers, deriving the values to plot and rendering a chart. Across 1,482 benchmark examples from papers and reports, plausible charts could contain errors introduced before the drawing step.",
+              "limit": "The benchmark tests document processing and chart generation. It does not show whether a manager interprets a workforce chart correctly or chooses a better action.",
+              "design": "Document-to-chart benchmark",
+              "vendorAuthored": "mixed",
+              "developerEvaluated": false,
+              "provenance": "Researchers at the University of Science and Technology of China and Huawei created the benchmark. This finding concerns external chart-generating models, evaluated against annotated examples.",
+              "provenanceUrl": "https://arxiv.org/pdf/2608.26757",
+              "publicationStatus": "Preprint",
+              "model": "GPT-5.2, Claude Opus 4.5, Gemini 3 and open-weight models",
+              "role": "Assistance evidence",
+              "directness": "Adjacent task",
+              "freshness": "Enduring",
+              "freshnessNote": "The durable lesson is to verify the extracted figures, calculations and final marks separately. The study’s model rankings may change.",
+              "doi": "10.48550/arXiv.2608.26757",
+              "evaluationDate": "Exact model run date unverified"
+            },
+            {
               "title": "Data Formulator 2: Iterative Creation of Data Visualizations, with AI Transforming Data Along the Way",
               "author": "Wang et al. · CHI",
               "year": 2025,
@@ -1263,7 +1594,10 @@
               "model": "GPT-3.5-turbo in the user study",
               "role": "Assistance evidence",
               "directness": "Adjacent task",
-              "doi": "10.1145/3706598.3713296"
+              "doi": "10.1145/3706598.3713296",
+              "freshness": "Historical",
+              "freshnessNote": "The eight-person study used GPT-3.5. Treat the observed interactions as examples of an earlier interface.",
+              "evaluationDate": "Exact model run date unverified"
             },
             {
               "title": "VisEval: A Benchmark for Data Visualization in the Era of Large Language Models",
@@ -1283,7 +1617,9 @@
               "finding": "VisEval paired 2,524 requests across 146 databases with expected outputs. Its checks distinguish code that runs from charts that encode the requested data correctly and remain readable.",
               "limit": "A chart that passes these tests may still invite a manager to compare unequal populations or overread a small change.",
               "doi": "10.1109/TVCG.2024.3456320",
-              "evaluationDate": "Exact model run date unverified for this result"
+              "evaluationDate": "Exact model run date unverified",
+              "freshness": "Enduring",
+              "freshnessNote": "Check the data, encodings and labels independently of whether a chart renders. Those checks transfer to new tools."
             },
             {
               "title": "Anthropic Economic Index report: Cadences",
@@ -1303,11 +1639,13 @@
               "publicationStatus": "Grey literature",
               "model": "Claude chat and Cowork · multiple model versions",
               "role": "Usage signal",
-              "directness": "Usage proxy"
+              "directness": "Usage proxy",
+              "freshness": "Current",
+              "freshnessNote": "The May 2026 sample describes the mix of classified Claude interactions on this task. Other products and unclassified conversations fall outside that denominator."
             }
           ],
-          "outputCheck": "Recalculate two plotted values from the source table and ask a colleague to identify the comparison group, time period and units from the chart alone.",
-          "evidenceSummary": "Eight users built and revised visualizations with Data Formulator 2. VisEval demonstrates why a working chart still needs checks on its data, encodings and labels.",
+          "outputCheck": "Recreate the comparison from the source table. Check the calculation, denominator, axis, labels and plotted marks. Ask a reader to explain the main finding without hints.",
+          "evidenceSummary": "Chart benchmarks show that errors in extracting or calculating values can survive into a plausible graphic. The small Data Formulator study illustrates how people revised charts. It leaves manager comprehension untested.",
           "aiUse": "Give an assistant an approved aggregate table and a decision question, then use it to create or revise a chart that the team checks against the source.",
           "verdict": "Use AI to prototype a chart. Recalculate the plotted comparison before a manager sees it.",
           "grade": "C",
@@ -1334,15 +1672,37 @@
           "id": "write-briefs",
           "title": "Write manager briefings",
           "description": "Turn a verified finding into a concise explanation of its uncertainty and the decision it informs.",
-          "assessment": "Draft from approved figures and have the analyst check every number, comparison and causal claim. A clearer sentence can still carry an incorrect conclusion.",
+          "assessment": "Draft from approved aggregates and caveats. Ask a reviewer to trace every claim to its source. Separately test what the manager understood and record total time through sign-off.",
           "evidence": [
+            {
+              "title": "ChatGPT and the HR professional: experimental evidence on productivity gains in HR tasks",
+              "author": "Katsavou et al. · Journal of Organizational Effectiveness: People and Performance",
+              "year": 2026,
+              "url": "https://doi.org/10.1108/JOEPP-07-2025-0642",
+              "kind": "Randomized delayed-access experiment",
+              "finding": "In a randomized experiment with 91 final-year business students, ChatGPT-assisted work took less time and received higher expert ratings on simulated junior HR assignments in communication, recruitment and selection.",
+              "limit": "The public abstract reports expert ratings of student work. It does not show whether workforce figures were correct or whether a manager made a better decision. Full text was unavailable for this review.",
+              "design": "Randomized delayed-access experiment",
+              "vendorAuthored": "no",
+              "developerEvaluated": false,
+              "provenance": "The publisher’s metadata lists academic authors. They evaluated an external tool. HR practitioners validated the tasks and assessed the written outputs.",
+              "provenanceUrl": "https://api.crossref.org/works/10.1108/JOEPP-07-2025-0642",
+              "publicationStatus": "Peer-reviewed · abstract reviewed",
+              "model": "ChatGPT · version unverified",
+              "role": "Assistance evidence",
+              "directness": "Adjacent task",
+              "freshness": "Refresh needed",
+              "freshnessNote": "Published in July 2026. The model version and test dates could not be verified. Treat the finding as supporting evidence for drafting only.",
+              "doi": "10.1108/JOEPP-07-2025-0642",
+              "evaluationDate": "Exact model run date unverified"
+            },
             {
               "title": "Experimental evidence on the productivity effects of generative artificial intelligence",
               "author": "Noy & Zhang · Science",
               "year": 2023,
               "url": "https://doi.org/10.1126/science.adh2586",
               "kind": "Adjacent experiment",
-              "finding": "In a randomized experiment with 453 college-educated professionals, ChatGPT reduced average time on assigned writing tasks by 40% and increased rated output quality by 18%.",
+              "finding": "In a 2023 experiment, 453 college-educated professionals worked on short writing assignments. Access to ChatGPT reduced average time by 40% and raised rated quality by 18% under those study conditions.",
               "limit": "The tasks were short professional writing assignments. Those percentages do not quantify gains on confidential analytics reports or decisions based on them.",
               "design": "Randomized writing experiment",
               "vendorAuthored": "no",
@@ -1353,7 +1713,10 @@
               "model": "ChatGPT · original study interface",
               "role": "Assistance evidence",
               "directness": "Adjacent task",
-              "doi": "10.1126/science.adh2586"
+              "doi": "10.1126/science.adh2586",
+              "freshness": "Historical",
+              "freshnessNote": "The speed and quality effects came from short assignments with the 2023 ChatGPT interface. Do not budget analyst time from these percentages.",
+              "evaluationDate": "Exact model run date unverified"
             },
             {
               "title": "Anthropic Economic Index report: Cadences",
@@ -1373,7 +1736,9 @@
               "publicationStatus": "Grey literature",
               "model": "Claude chat and Cowork · multiple model versions",
               "role": "Usage signal",
-              "directness": "Usage proxy"
+              "directness": "Usage proxy",
+              "freshness": "Current",
+              "freshnessNote": "The May 2026 sample describes the mix of classified Claude interactions on this task. Other products and unclassified conversations fall outside that denominator."
             },
             {
               "title": "Working with AI: Measuring the Applicability of Generative AI to Occupations",
@@ -1394,11 +1759,13 @@
               "model": "Consumer Bing Copilot · historical product mix",
               "doi": "10.48550/arXiv.2507.07935",
               "role": "Usage signal",
-              "directness": "Usage proxy"
+              "directness": "Usage proxy",
+              "freshness": "Historical",
+              "freshnessNote": "The sample covers US consumer conversations in 2024. The classifier inferred completion without checking the manager’s decision."
             }
           ],
           "outputCheck": "Trace the headline claim to its source table. Recalculate the comparison and check whether the study design supports any causal wording.",
-          "evidenceSummary": "In a randomized experiment, 453 professionals completed short writing tasks faster and received higher quality ratings with ChatGPT. The experiment did not verify workforce metrics or resulting manager decisions.",
+          "evidenceSummary": "A randomized study found faster, higher-rated drafts on simulated junior HR assignments. An earlier professional writing experiment found similar benefits. Neither verified workforce metrics or tested resulting manager decisions.",
           "aiUse": "Ask an assistant to turn an approved result table and caveats into a manager briefing. An analyst edits the interpretation and signs off each figure before delivery.",
           "pilot": {
             "question": "Can analysts produce usable turnover briefings faster while preserving exact figures and caveats?",
@@ -1418,7 +1785,8 @@
           "checklist": [
             "Recalculate every quantitative comparison.",
             "Retain material uncertainty and privacy rules.",
-            "Check the manager can identify the decision."
+            "Check the manager can identify the decision.",
+            "Ask the manager what decision the brief supports and what uncertainty remains."
           ]
         },
         {
@@ -1434,8 +1802,8 @@
               "url": "https://doi.org/10.1093/qje/qjae044",
               "kind": "Adjacent workplace study",
               "finding": "In a staggered rollout to 5,172 customer-support agents, a conversational assistant increased issues resolved per hour by 15% on average. Less experienced workers gained more.",
-              "limit": "Customer support offers repeated tasks and rapid feedback. The effect size cannot be transferred to managers interpreting workforce evidence.",
-              "observedPeriod": "Main rollout in fall 2020 and winter 2021",
+              "limit": "The rollout dates come from section 3.1 of the working paper. The effect reported here comes from the journal article. Customer support offers rapid feedback that workforce reporting often lacks.",
+              "observedPeriod": "Most adoption between November 2020 and February 2021",
               "design": "Staggered workplace rollout",
               "vendorAuthored": "no",
               "developerEvaluated": false,
@@ -1445,7 +1813,11 @@
               "model": "Proprietary conversational agent based on the GPT family",
               "role": "Assistance evidence",
               "directness": "Adjacent task",
-              "doi": "10.1093/qje/qjae044"
+              "doi": "10.1093/qje/qjae044",
+              "freshness": "Historical",
+              "freshnessNote": "Most adoption occurred in November 2020 through February 2021. The 2025 publication date does not date the deployment.",
+              "evaluationDate": "Exact model run date unverified",
+              "updateUrl": "https://www.nber.org/system/files/working_papers/w31161/w31161.pdf"
             },
             {
               "title": "Working with AI",
@@ -1463,11 +1835,13 @@
               "publicationStatus": "Grey literature",
               "model": "Multiple AI products described by interviewees",
               "role": "Context",
-              "directness": "Context only"
+              "directness": "Context only",
+              "freshness": "Refresh needed",
+              "freshnessNote": "This report appeared in November 2026. Field dates remain unverified. These interviews identify possible bottlenecks in a specific group of enterprise customers."
             }
           ],
           "outputCheck": "Give a manager a realistic case and ask what action they would take after reading the guidance. Check that their interpretation fits the metric and its limits.",
-          "evidenceSummary": "A customer-support rollout improved throughput most for less experienced agents. Manager interpretation of a sensitive workforce metric involves different questions and weaker feedback.",
+          "evidenceSummary": "A 2020–21 customer-support rollout increased issues resolved per hour, especially for less experienced agents. Later enterprise interviews describe review bottlenecks. The effect on managers’ understanding of workforce measures remains unknown.",
           "aiUse": "Use an assistant grounded in the team’s metric definitions to answer a manager’s follow-up question or rehearse a decision. Review whether the manager interpreted the result correctly.",
           "pilot": {
             "question": "Can AI-assisted replies help managers interpret metrics and know when to ask an analyst?",
@@ -1520,7 +1894,9 @@
               "model": "GPT-3.5 Turbo, GPT-4o, Gemini 1.5 Flash, Claude 3.5 Sonnet and Llama 3-70B",
               "role": "Risk evidence",
               "directness": "HR task",
-              "doi": "10.1093/pnasnexus/pgaf089"
+              "doi": "10.1093/pnasnexus/pgaf089",
+              "freshness": "Enduring",
+              "freshnessNote": "Keep matched-case tests across identity cues. Recheck the direction and magnitude for every model and decision process."
             },
             {
               "title": "Gender, Race, and Intersectional Bias in Resume Screening via Language Model Retrieval",
@@ -1539,7 +1915,9 @@
               "model": "Text embedding models · candidate retrieval",
               "role": "Risk evidence",
               "directness": "HR task",
-              "doi": "10.1609/aies.v7i1.31748"
+              "doi": "10.1609/aies.v7i1.31748",
+              "freshness": "Enduring",
+              "freshnessNote": "Rankings at the retrieval stage still merit a separate audit because they determine which applicants reach the next stage."
             },
             {
               "title": "The Silicon Ceiling: Auditing GPT’s Race and Gender Biases in Hiring",
@@ -1558,7 +1936,9 @@
               "model": "GPT-3.5",
               "finding": "Researchers varied race- and gender-associated names across résumé assessments for ten occupations. Scores and generated résumés reflected stereotypes in some settings.",
               "limit": "This tests model behavior. It does not evaluate whether an assistant helps an analyst design or run a fairness audit.",
-              "doi": "10.1145/3689904.3694699"
+              "doi": "10.1145/3689904.3694699",
+              "freshness": "Enduring",
+              "freshnessNote": "The matched résumé design remains useful. GPT-3.5 results cannot establish bias in a new system."
             }
           ],
           "outputCheck": "Recompute selection rates from the underlying counts for each group at the actual decision threshold. Record group sizes and uncertainty alongside each gap.",
@@ -1609,7 +1989,9 @@
               "doi": "10.48550/arXiv.2602.12806",
               "role": "Assistance evidence",
               "directness": "Adjacent task",
-              "evaluationDate": "Exact model run date unverified for this result"
+              "evaluationDate": "Exact model run date unverified",
+              "freshness": "Enduring",
+              "freshnessNote": "Assess indirect identification as well as text utility. The relevant risk depends on the knowledge available to the recipient."
             },
             {
               "title": "Beyond Memorization: Violating Privacy via Inference with Large Language Models",
@@ -1628,7 +2010,9 @@
               "model": "Multiple language models, including GPT-4",
               "finding": "Models inferred personal attributes from writers’ Reddit histories, including location and income. Removing obvious identifiers left contextual clues.",
               "limit": "The outcome was attribute inference from public posts. Co-workers with local knowledge may recognize someone from fewer details.",
-              "doi": "10.48550/arXiv.2310.07298"
+              "doi": "10.48550/arXiv.2310.07298",
+              "freshness": "Enduring",
+              "freshnessNote": "Check what a reader could infer from combinations of ordinary details, even after explicit identifiers have been removed."
             },
             {
               "title": "The Text Anonymization Benchmark (TAB): A Dedicated Corpus and Evaluation Framework for Text Anonymization",
@@ -1647,7 +2031,9 @@
               "model": "Baseline anonymization models · no generative assistant outcome",
               "role": "Context",
               "directness": "Adjacent task",
-              "doi": "10.1162/coli_a_00458"
+              "doi": "10.1162/coli_a_00458",
+              "freshness": "Enduring",
+              "freshnessNote": "The annotated corpus illustrates how to check for residual identifiers. It cannot certify the safety of a specific workforce release."
             }
           ],
           "outputCheck": "Have an authorized reviewer try to recognize individuals from the remaining details, including combinations of team, location and event date.",
@@ -1670,8 +2056,30 @@
           "id": "monitor-ai",
           "title": "Measure AI use and impact",
           "description": "Track which tasks use AI, who reviews the output and whether quality or effort changes.",
-          "assessment": "Record tool use, corrections and time to an accepted output. Compare similar work under a credible baseline and examine differences by experience level.",
+          "assessment": "Track how often work starts, how many reviewed outputs are accepted and what decisions follow. Include rework and abandoned drafts. Compare like tasks and report uncertainty.",
           "evidence": [
+            {
+              "title": "Coding agents in the social sciences",
+              "author": "Lyttelton, Massenkoff & Wilmers",
+              "year": 2026,
+              "url": "https://www.anthropic.com/research/social-science-rct",
+              "kind": "Cluster-randomized access trial",
+              "finding": "Researchers offered access reported starting 13.6% more empirical projects over six months. The estimate for submitted or posted papers was +3.5%, with a 95% confidence interval from −6.4% to +14.5%.",
+              "limit": "The outcomes were self-reported. Control participants could use other tools. The interval is compatible with both decreases and increases in completed work. The study did not evaluate AI-assisted auditing of PA work.",
+              "design": "Cluster-randomized access trial",
+              "vendorAuthored": "mixed",
+              "developerEvaluated": true,
+              "provenance": "Authors affiliated with the University of Kentucky, Anthropic and MIT Sloan evaluated access to Anthropic’s product. Departments were randomized. Of 963 researchers assigned, 960 remained in the study sample and 790 contributed project and paper counts.",
+              "provenanceUrl": "https://www.anthropic.com/research/working-papers/2026-03/coding-agents-in-the-social-sciences.pdf",
+              "publicationStatus": "Working paper",
+              "model": "Two months of Claude Max access and a Claude Code tutorial · model version varied",
+              "role": "Context",
+              "directness": "Adjacent task",
+              "freshness": "Current",
+              "freshnessNote": "The follow-up ended in October 2026. Project starts and submitted work are different measures of output. Track them separately.",
+              "observedPeriod": "Baseline 19 February–24 March 2026 · follow-up 29 September–26 October 2026",
+              "evaluationDate": "Random assignment on 25 March 2026"
+            },
             {
               "title": "Anthropic Economic Index report: Economic primitives",
               "author": "Anthropic",
@@ -1679,7 +2087,7 @@
               "url": "https://www.anthropic.com/research/anthropic-economic-index-january-2026-report",
               "kind": "Observed AI use",
               "finding": "In the November 2025 sample, Anthropic classified 52% of Claude.ai conversations as augmentation and 45% as automation. Automation predominated in its first-party API traffic.",
-              "limit": "Anthropic compared two classifiers of apparent task success against one researcher’s ratings on a small set of feedback transcripts. It reports which classifier performed better, without giving an agreement rate or an exact sample size. Actual workplace acceptance, quality and time saved were outside that comparison.",
+              "limit": "The classifier inferred apparent task success. A comparison with one researcher did not report the agreement rate or the number of cases. The usage shares do not establish that the outputs were correct.",
               "observedPeriod": "Usage sampled 13–20 November 2025",
               "design": "Provider usage telemetry and an internal classifier comparison",
               "vendorAuthored": "yes",
@@ -1689,7 +2097,9 @@
               "publicationStatus": "Grey literature",
               "model": "Claude Sonnet 4.5 as classifier",
               "role": "Usage signal",
-              "directness": "Usage proxy"
+              "directness": "Usage proxy",
+              "freshness": "Historical",
+              "freshnessNote": "The report appeared in 2026 but sampled Claude in November 2025. Its collaboration shares describe that period and product mix."
             },
             {
               "title": "Navigating AI and People Analytics: From Ambition to Action",
@@ -1707,7 +2117,9 @@
               "publicationStatus": "Grey literature",
               "model": "Not applicable · no generative model evaluated",
               "role": "Context",
-              "directness": "Context only"
+              "directness": "Context only",
+              "freshness": "Refresh needed",
+              "freshnessNote": "The 2025–26 report describes its own sample. Check survey timing and recruitment before using it as a benchmark for today’s teams."
             },
             {
               "title": "Labor market impacts of AI: A new measure and early evidence",
@@ -1725,11 +2137,13 @@
               "publicationStatus": "Grey literature",
               "model": "Claude usage and theoretical exposure estimates",
               "role": "Context",
-              "directness": "Context only"
+              "directness": "Context only",
+              "freshness": "Refresh needed",
+              "freshnessNote": "The labor market finding is tied to an early observation window. Check newer labor data before drawing a conclusion about displacement."
             }
           ],
           "outputCheck": "Sample completed cases and compare the logs with the actual corrections and review time, including drafts that staff rejected.",
-          "evidenceSummary": "Anthropic describes how people used Claude. Its internal check on apparent task success leaves the error rate unknown. The organizational survey and the occupational exposure study provide context for a local pilot.",
+          "evidenceSummary": "In a randomized study, researchers offered a coding agent started more empirical projects. The difference in submissions or postings at six months was inconclusive. Telemetry can describe tool use while leaving delivery and output quality unresolved.",
           "aiUse": "Have an assistant classify approved workflow records by task and review step or summarize logged corrections. Compare its labels with a human-coded sample before using them to report adoption.",
           "pilot": {
             "question": "Can assisted coding distinguish AI use from acceptance of its output?",
@@ -1749,9 +2163,10 @@
           "checklist": [
             "Define the unit of work before counting.",
             "Check model labels against human-coded logs.",
-            "Include review time and discarded drafts."
+            "Include review time and discarded drafts.",
+            "Report projects started, accepted deliverables and resulting decisions separately."
           ],
-          "gradeRationale": "Anthropic reports that a simpler classifier agreed more often with one researcher about apparent task success. The report gives neither the agreement rate nor the number of cases compared. None of the listed studies checks whether AI-assisted monitoring captures the quality or effort of completed PA work."
+          "gradeRationale": "The experiment assessed access to a coding agent. Telemetry describes patterns of use. Neither evaluates whether an AI monitoring tool correctly captures effort, review and acceptance in a PA workflow."
         }
       ]
     }

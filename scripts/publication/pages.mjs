@@ -1,4 +1,5 @@
-import {evidenceCoverage, provenanceFlags, sourceDisplayValue} from '../../source-metadata.js';
+import {routeHash} from '../../routes.js';
+import {evidenceCoverage, freshnessSummary, matrixFreshness, provenanceFlags, sourceDisplayValue} from '../../source-metadata.js';
 
 export const SITE = 'https://lstehlik2809.github.io/people-analytics-ai-atlas/';
 const ATLAS = 'People Analytics AI Atlas';
@@ -80,6 +81,7 @@ function sourceCard(source) {
 <h4>${external(source.url, source.title)}</h4>
 <div class="source-byline source-note"><span>${[source.author, source.year, source.kind].filter(Boolean).map(escape).join(' · ')}</span>
 <dl class="source-flags">${flags}</dl></div>
+<p class="source-freshness"><strong>${escape(source.freshness)}</strong> · ${escape(source.freshnessNote)}${source.updateUrl ? ' ' + external(source.updateUrl, 'Check the timeline') : ''}</p>
 <p><strong>Finding.</strong> ${escape(source.finding)}</p><p><strong>Limitation.</strong> ${escape(source.limit)}</p>
 ${facts([...studyFields, ...documentationFields].map(([key, label]) => [label, source[key]]))}
 <p>${external(source.provenanceUrl, 'Verify authorship and evaluation')}</p>
@@ -124,6 +126,7 @@ export function skillPage(area, skill, css, reviewPath, nextStep = {kind: 'end'}
   const self = 'skills/' + skill.id + '/';
   const checklist = (skill.checklist ?? []).map(item => `<li>${escape(item)}</li>`).join('');
   const surveyUrl = root + '#survey/' + skill.id;
+  const freshnessUrl = root + routeHash('methods', 'freshness', {page: 'map', skillId: skill.id});
   const coverage = evidenceCoverage(skill);
   const primaryAction = skill.pilot ? link('#pilot', 'Pilot plan') : link('#starter-tools', 'Starter prompt and checklist');
   const editorial = [['assessment', 'Practical application'], ['aiUse', 'Example of use'],
@@ -133,6 +136,7 @@ export function skillPage(area, skill, css, reviewPath, nextStep = {kind: 'end'}
 <h1>${escape(skill.title)}</h1><p class="lead">${escape(skill.description)}</p>
 <section id="verdict" class="decision" aria-label="Editorial verdict"><h2>Verdict</h2><p>${escape(skill.verdict)}</p>
 ${facts([['Evidence grade', skill.grade], ['Recommended stance', skill.stance], ['Main risk', skill.risk], ['Last reviewed', skill.lastReviewed]])}
+<p class="skill-freshness">${link(freshnessUrl, 'Source freshness')} · ${freshnessSummary(skill).map(escape).join(' / ')}</p>
 <nav class="publication-actions skill-publication-actions" aria-label="Skill actions">${primaryAction}${link('#evidence', 'Review ' + coverage.label)}${link(root + '#results/' + skill.id, 'See poll results for this skill')}${link(surveyUrl, 'Answer the quick poll for this skill')}</nav>
 ${skill.gradeRationale ? `<p id="grade-rationale"><strong>Grade rationale.</strong> ${escape(skill.gradeRationale)}</p>` : ''}
 ${reviewPath ? `<p class="no-print">${link(root + reviewPath + '#rating-' + skill.id, 'View this skill’s Edition 3.1 grade record')}</p>` : ''}</section>
@@ -160,7 +164,7 @@ export function directoryPage(areas, css) {
 <table class="directory-table" aria-label="${escape(area.title)} skills">
 <thead><tr><th scope="col">Skill</th><th scope="col">Evidence grade</th><th scope="col">Stance</th><th scope="col">Main risk</th><th scope="col">Pilot</th></tr></thead>
 <tbody>${area.skills.map(skill => `<tr><th scope="row">${link(skill.id + '/', skill.title)}</th>
-<td data-label="Evidence grade">${escape(skill.grade)}</td><td data-label="Stance">${escape(skill.stance)}</td>
+<td data-label="Evidence grade">${escape(skill.grade)}<small>${escape(matrixFreshness(skill))}</small></td><td data-label="Stance">${escape(skill.stance)}</td>
 <td data-label="Main risk">${escape(skill.risk)}</td><td data-label="Pilot">${skill.pilot ? link(skill.id + '/#pilot', 'Pilot plan') : '—'}</td></tr>`).join('\n')}</tbody></table></section>`).join('\n');
   const body = `<main id="content" class="public-main"><p class="eyebrow">${ATLAS}</p>
 <h1>Skill directory</h1>

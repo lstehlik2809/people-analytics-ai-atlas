@@ -1,3 +1,5 @@
+import {freshnessLabels} from '../../source-metadata.js';
+
 const text = {type: 'string', minLength: 1};
 const url = {type: 'string', format: 'uri'};
 const id = {type: 'string', pattern: '^[a-z0-9]+(?:-[a-z0-9]+)*$'};
@@ -23,7 +25,11 @@ export const schema = {
     source: {
       description: 'Vendor authorship and developer evaluation are coded separately. Neither field certifies independence.',
       ...record({...fields('title author kind role directness design publicationStatus finding limit'),
-        year, url, dataUrl: url, model: text, observedPeriod: text, evaluationDate: text, doi: text,
+        year, url, dataUrl: url, updateUrl: url,
+        freshness: {type: 'string', enum: freshnessLabels,
+          description: 'Applicability of the cited finding at the skill review date. Current refers to a recent system or window, Historical to an earlier setting, Enduring to a method or risk, and Refresh needed to a claim requiring a new check. This label is separate from task fit or effectiveness.'},
+        freshnessNote: {...text, description: 'Editorial reason for this label, including limits on transfer to current work.'},
+        model: text, observedPeriod: text, evaluationDate: text, doi: text,
         vendorAuthored: {
           type: 'string', enum: ['yes', 'no', 'mixed'],
           description: 'Classify credited byline affiliations. Use yes when all are for-profit providers of relevant AI, analytics, workforce or assessment products or services. Use mixed when both a relevant vendor and another affiliation are credited. Use no when none qualify. Sponsorship, mentorship, a field site, provision of data or use of a tool alone do not count as vendor authorship.'
@@ -34,7 +40,7 @@ export const schema = {
         },
         provenance: {...text, description: 'Factual note explaining the byline affiliations and the relationship between the developers and the cited evaluation.'},
         provenanceUrl: {...url, pattern: '^https?://', description: 'Primary source documenting the byline affiliations and the evaluation or descriptive finding.'}
-      }, ['dataUrl', 'observedPeriod', 'evaluationDate', 'doi']),
+      }, ['dataUrl', 'updateUrl', 'observedPeriod', 'evaluationDate', 'doi']),
       additionalProperties: false
     },
     pilot: record(fields('question input baseline check outcome stop')),

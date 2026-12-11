@@ -68,7 +68,9 @@ select { display: block; width: 100%; min-height: 40px; margin-top: 4px; padding
 .matrix-tools > label:not(.pilots-toggle) { min-width: 200px; }
 .matrix-tools .pilots-toggle { display: flex; align-items: center; gap: 5px; min-height: 40px; font-weight: 500; }
 .pilots-toggle input { width: 17px; height: 17px; accent-color: var(--blue); }
-.matrix-tools > a { margin-left: auto; align-self: center; font-size: 14px; }
+.matrix-guides { display: grid; gap: 5px; margin-left: auto; font-size: 14px; }
+#matrix-filter-note { margin: 8px 0 0; max-width: 90ch; }
+.matrix-grade small { display: block; color: var(--muted); font: 400 12px/1.35 var(--sans); margin-top: 2px; }
 .matrix-meta { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
 .matrix-field, .matrix-sort { display: none; }
 .matrix-scope { margin: 11px 1px 5px; font: 500 12px var(--mono); color: var(--muted); }
@@ -329,7 +331,9 @@ footer .wrap { padding-block: 15px; display: flex; flex-wrap: wrap; justify-cont
   .section-head > p { margin-top: 6px; font-size: 14px; }
   .matrix-tools { display: grid; grid-template-columns: 1fr 1fr; gap: 3px 8px; padding-top: 8px; }
   .matrix-tools > label:not(.pilots-toggle) { min-width: 0; }
-  .matrix-tools > a { font-size: 13px; }
+  .matrix-guides { display: flex; flex-wrap: wrap; grid-column: 1 / -1; margin: 4px 0 2px; justify-content: space-between; gap: 4px 10px; font-size: 13px; }
+  .matrix-tools .pilots-toggle { padding-top: 12px; }
+  #matrix-filter-note { font-size: 13px; }
   .matrix-tools label { font-size: 13px; }
   .matrix-tools select { min-height: 37px; }
   .skill-matrix tr[data-id] { padding-inline: 11px; }
@@ -382,6 +386,10 @@ footer .wrap { padding-block: 15px; display: flex; flex-wrap: wrap; justify-cont
   .map-title .map-views { margin: 0; grid-row: 2; justify-self: start; }
   .map-title .finder { margin: 0; }
 }
+@media (max-width: 389px) {
+  .matrix-tools { grid-template-columns: minmax(0, 1fr); gap: 5px; }
+  .matrix-tools .pilots-toggle { padding-top: 0; min-height: 32px; }
+}
 @media (max-width: 365px) {
   .matrix-meta { flex-wrap: wrap; }
   .matrix-sort { width: 100%; }
@@ -396,3 +404,20 @@ footer .wrap { padding-block: 15px; display: flex; flex-wrap: wrap; justify-cont
 #skill-sources { margin-top: 24px; }
 #skill-sources + .source-group { margin-top: 14px; }
 .pilot-steps > div:last-child dt { color: var(--caution); }
+
+.skill-freshness { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 14px; margin-top: 6px; font-size: 13px; color: var(--muted); }
+.skill-freshness a { font-weight: 500; }
+.source .source-freshness {
+  padding: 8px 12px; margin: 10px 0; border-left: 2px solid var(--line); background: var(--bg);
+  font-size: 14px; line-height: 1.45; color: var(--muted); break-inside: avoid;
+}
+.source-freshness strong { font-weight: 600; color: var(--ink); }
+.source-freshness[data-freshness="Current"] { border-color: var(--blue); }
+.source-freshness[data-freshness="Current"] strong { color: var(--blue); }
+.source-freshness[data-freshness="Refresh needed"] { border-color: var(--caution); }
+.source-freshness[data-freshness="Refresh needed"] strong { color: var(--caution); }
+@media (min-width: 651px) and (max-width: 1080px) {
+  .matrix-tools { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px 12px; }
+  .matrix-tools > label:not(.pilots-toggle) { min-width: 0; }
+  .matrix-guides { display: flex; align-self: center; grid-column: 2 / -1; gap: 16px; }
+}

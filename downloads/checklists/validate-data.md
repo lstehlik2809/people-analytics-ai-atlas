@@ -14,6 +14,7 @@ Generate candidate validation rules and test them against known exceptions befor
 - [ ] Preserve source records.
 - [ ] Test on planted errors and known exceptions.
 - [ ] Review false corrections before enabling a rule.
+- [ ] Test a category whose definition changed between reporting periods.
 
 ## Sign-off
 
