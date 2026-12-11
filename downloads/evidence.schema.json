@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "People Analytics AI Atlas evidence dataset",
-  "description": "Work areas contain skills, editorial guidance, study records and optional worked pilots. Each source record describes its relevance to the specific skill where it appears.",
+  "description": "Work areas contain skills, editorial guidance, AIHR dimension links, study records and optional worked pilots. Each source record describes its relevance to the specific skill where it appears.",
   "type": "object",
   "properties": {
     "areas": {
@@ -17,13 +17,65 @@
         "$ref": "#/$defs/framework"
       },
       "minItems": 0
+    },
+    "competencies": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/competency"
+      },
+      "minItems": 1
     }
   },
   "required": [
     "areas",
-    "frameworks"
+    "frameworks",
+    "competencies"
   ],
   "$defs": {
+    "competency": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1
+        },
+        "domain": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "id",
+        "title",
+        "description",
+        "domain"
+      ]
+    },
+    "competencyLink": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "id",
+        "reason"
+      ]
+    },
     "area": {
       "type": "object",
       "properties": {
@@ -126,6 +178,14 @@
           },
           "minItems": 1
         },
+        "competencyLinks": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/competencyLink"
+          },
+          "minItems": 1,
+          "description": "First entry is the primary AIHR dimension. Additional entries describe related dimensions. All mappings are Atlas judgments."
+        },
         "evidence": {
           "type": "array",
           "items": {
@@ -153,6 +213,7 @@
         "evidenceSummary",
         "lastReviewed",
         "checklist",
+        "competencyLinks",
         "evidence"
       ]
     },

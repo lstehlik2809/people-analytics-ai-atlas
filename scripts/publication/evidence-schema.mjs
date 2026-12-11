@@ -14,13 +14,17 @@ const ref = name => ({$ref: '#/$defs/' + name});
 export const schema = {
   $schema: 'https://json-schema.org/draft/2020-12/schema',
   title: 'People Analytics AI Atlas evidence dataset',
-  description: 'Work areas contain skills, editorial guidance, study records and optional worked pilots. Each source record describes its relevance to the specific skill where it appears.',
-  ...record({areas: list(ref('area'), 1), frameworks: list(ref('framework'))}),
+  description: 'Work areas contain skills, editorial guidance, AIHR dimension links, study records and optional worked pilots. Each source record describes its relevance to the specific skill where it appears.',
+  ...record({areas: list(ref('area'), 1), frameworks: list(ref('framework')), competencies: list(ref('competency'), 1)}),
   $defs: {
+    competency: record({id, title: text, description: text, domain: text}),
+    competencyLink: record({id, reason: text}),
     area: record({id, title: text, summary: text, skills: list(ref('skill'), 1)}),
     skill: record({id, ...fields('title description grade stance risk verdict assessment aiUse failureMode outputCheck starterPrompt evidenceSummary'),
       gradeRationale: {...text, description: 'Editorial explanation of how the evidence supports the assigned grade for this skill.'},
       lastReviewed: {type: 'string', format: 'date'}, checklist: list(text, 1),
+      competencyLinks: {...list(ref('competencyLink'), 1),
+        description: 'First entry is the primary AIHR dimension. Additional entries describe related dimensions. All mappings are Atlas judgments.'},
       evidence: list(ref('source')), pilot: ref('pilot')}, ['pilot', 'gradeRationale']),
     source: {
       description: 'Vendor authorship and developer evaluation are coded separately. Neither field certifies independence.',

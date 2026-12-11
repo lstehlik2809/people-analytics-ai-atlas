@@ -1,3 +1,4 @@
+import {competencyRoute} from '../../competencies.js';
 import {routeHash} from '../../routes.js';
 import {evidenceCoverage, freshnessSummary, matrixFreshness, provenanceFlags, sourceDisplayValue} from '../../source-metadata.js';
 
@@ -121,11 +122,16 @@ function workflowContinuation(area, nextStep) {
   return `<nav class="workflow-next no-print" aria-label="Continue through the workflow"><h2>${escape(heading)}</h2><div class="publication-actions">${links}</div></nav>`;
 }
 
-export function skillPage(area, skill, css, reviewPath, nextStep = {kind: 'end'}) {
+export function skillPage(area, skill, css, reviewPath, nextStep = {kind: 'end'}, groups) {
   const root = '../../';
   const self = 'skills/' + skill.id + '/';
   const checklist = (skill.checklist ?? []).map(item => `<li>${escape(item)}</li>`).join('');
   const surveyUrl = root + '#survey/' + skill.id;
+  const mapping = groups ? '<section id="competencies"><h2>AIHR dimensions</h2>' +
+    skill.competencyLinks.map(({id, reason}, i) => '<p><strong>' + (i ? 'Related' : 'Primary') + ' · ' +
+      link(root + competencyRoute({}, id), groups.get(id).title) + '</strong> — ' + escape(reason) + '</p>').join('') +
+    '<p class="source-note">The atlas maps this task to AIHR’s specialist model. ' +
+    link(root + routeHash('methods', 'competencies', {page: 'map', skillId: skill.id}), 'How the mapping works') + '</p></section>' : '';
   const freshnessUrl = root + routeHash('methods', 'freshness', {page: 'map', skillId: skill.id});
   const coverage = evidenceCoverage(skill);
   const primaryAction = skill.pilot ? link('#pilot', 'Pilot plan') : link('#starter-tools', 'Starter prompt and checklist');
@@ -146,6 +152,7 @@ ${editorial.filter(([key]) => skill[key]).map(([key, label]) => `<h3>${label}</h
 <h4>Output checklist</h4><ul>${checklist}</ul>
 ${link(root + 'downloads/checklists/' + skill.id + '.md', 'Download checklist (Markdown)', true)}</section>
 ${pilotBlock(skill, root)}
+${mapping}
 <section id="evidence"><h2>What the evidence covers</h2><p class="source-note">${escape(coverage.scope)}</p><p>${escape(skill.evidenceSummary)}</p>
 ${sourceGroups(skill.evidence)}</section>
 <nav class="publication-actions" aria-label="Practitioner poll">${link(surveyUrl, 'Answer the two-tap poll for this skill')}${link(root + '#results/' + skill.id, 'See poll results for this skill')}</nav>
@@ -170,7 +177,7 @@ export function directoryPage(areas, css) {
 <h1>Skill directory</h1>
 <p class="lead">Compare the evidence, recommended stance and main risk for ${areas.reduce((n, area) => n + area.skills.length, 0)} skills across ${areas.length} People Analytics work areas.</p>
 <nav class="publication-actions" aria-label="Jump to a work area">${areas.map(area => link('#' + area.id, area.title)).join('')}</nav>
-<nav class="publication-actions" aria-label="Data downloads">${link(root + 'downloads/evidence.csv', 'Evidence table (CSV)', true)}${link(root + 'evidence.json', 'Evidence dataset (JSON)', true)}${link(root + 'downloads/evidence.schema.json', 'Dataset schema', true)}</nav>${sections}</main>`;
+<nav class="publication-actions" aria-label="Data downloads">${link(root + 'downloads/evidence.csv', 'Evidence table (CSV)', true)}${link(root + 'downloads/competencies.csv', 'AIHR mapping (CSV)', true)}${link(root + 'evidence.json', 'Evidence dataset (JSON)', true)}${link(root + 'downloads/evidence.schema.json', 'Dataset schema', true)}</nav>${sections}</main>`;
   return documentPage({title: 'Skill directory', description: 'Browse evidence grades, recommendations, local checks and pilot plans for People Analytics work.', path: 'skills/', root, body, css});
 }
 

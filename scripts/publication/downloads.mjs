@@ -1,3 +1,4 @@
+import {competencyRoute} from '../../competencies.js';
 import {pilotFields, sourceFields, SITE} from './pages.mjs';
 
 export function evidenceTable(areas) {
@@ -12,6 +13,26 @@ export function evidenceTable(areas) {
       }
     }
   }
+  return csv(rows);
+}
+
+// Keep related dimensions separate from publications so aggregations cannot multiply the evidence.
+export function competencyTable(groups) {
+  const rows = [['dimensionId', 'aihrDomain', 'aihrDimension', 'mapping', 'skillId', 'skillTitle',
+    'workArea', 'reason', 'dimensionUrl', 'skillUrl']];
+  for (const group of groups.values()) {
+    const url = SITE + competencyRoute({}, group.id);
+    const prefix = [group.id, group.domain, group.title];
+    if (!group.tasks.length) rows.push([...prefix, 'Outside scope', '', '', '', group.description, url, '']);
+    for (const {area, skill, primary, reason} of group.tasks) {
+      rows.push([...prefix, primary ? 'Primary' : 'Related', skill.id, skill.title, area.title,
+        reason, url, SITE + 'skills/' + skill.id + '/']);
+    }
+  }
+  return csv(rows);
+}
+
+function csv(rows) {
   // Quote every field, including embedded commas and line breaks (RFC 4180).
   return rows.map(row => row.map(value => '"' + String(value ?? '').replaceAll('"', '""') + '"').join(',')).join('\r\n') + '\r\n';
 }

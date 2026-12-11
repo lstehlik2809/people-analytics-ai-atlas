@@ -51,6 +51,30 @@ async function check(browser, width) {
   });
 
   await page.clock.install();
+  await page.goto(site + '#map?view=competencies');
+  await page.locator('#dimension-title').waitFor();
+  const picker = page.locator('.dimension-toggle');
+  if (await picker.isVisible()) await picker.click();
+  await page.locator('[data-dimension="insights"]').click();
+  const dashboard = page.locator('.dimension-task[data-skill="validate-dashboards"]');
+  await dashboard.waitFor();
+  const selection = page.url();
+  await dashboard.click();
+  await page.locator('#skill-title').waitFor();
+  assert.match(await page.locator('#return-label').innerText(), /Back to Data Insights & Decision Support/);
+  await page.locator('.skill-main-actions [href^="#pilot"]').click();
+  await page.locator('.pilot-plan').waitFor();
+  await page.locator('#context-return').click();
+  await page.locator('.evidence-summary').waitFor();
+  await page.locator('#context-return').click();
+  await page.locator('.dimension-task[data-skill="validate-dashboards"]:focus').waitFor();
+  assert.equal(page.url(), selection);
+  await page.locator('.dimension-intro a').click();
+  await page.locator('#method-competencies').waitFor();
+  await page.locator('#context-return').click();
+  await dashboard.waitFor();
+  assert.equal(page.url(), selection);
+  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
   await page.goto(site + '#map?view=matrix&area=data&sort=-skill');
   const matrix = page.url();
   const search = page.locator('#task-search');
@@ -92,7 +116,7 @@ async function check(browser, width) {
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
   assert.deepEqual(errors, []);
   await page.close();
-  console.log('Passed search, return navigation, delayed save, refresh and disclosure at ' + width + ' px.');
+  console.log('Passed competency mapping, search, return navigation, delayed save, refresh and disclosure at ' + width + ' px.');
 }
 
 async function run() {

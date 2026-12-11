@@ -421,3 +421,73 @@ footer .wrap { padding-block: 15px; display: flex; flex-wrap: wrap; justify-cont
   .matrix-tools > label:not(.pilots-toggle) { min-width: 0; }
   .matrix-guides { display: flex; align-self: center; grid-column: 2 / -1; gap: 16px; }
 }
+
+/* Browse the same tasks through AIHR's specialist dimensions. */
+.short-table-label { display: none; }
+.map-views a { white-space: nowrap; }
+#competencies-view {
+  scroll-margin-block-start: var(--header-offset);
+  display: grid; grid-template-columns: minmax(305px, 30%) minmax(0, 1fr);
+  border: 1px solid var(--line); border-top: 2px solid var(--blue); background: var(--surface);
+}
+.dimension-picker { border-inline-end: 1px solid var(--line); padding-bottom: 12px; }
+.dimension-toggle { display: none; }
+.dimension-domain { margin: 0; padding: 21px 20px 8px; font: 500 12px/1.3 var(--mono); color: var(--muted); }
+.dimension-domain:not(:first-child) { border-top: 1px solid var(--line); margin-top: 12px; padding-top: 15px; }
+#dimension-menu a { display: flex; align-items: baseline; justify-content: space-between; gap: 9px; color: var(--ink);
+  padding: 9px 20px; font-size: 15px; line-height: 1.3; font-weight: 500; text-decoration: none; }
+.dimension-count { font: 500 13px/1.4 var(--mono); color: var(--muted); }
+#dimension-menu a[aria-current] { color: var(--blue); background: var(--tint); box-shadow: inset 3px 0 var(--blue); font-weight: 600; }
+#dimension-menu a[aria-current] .dimension-count { color: inherit; }
+#dimension-menu a:not([aria-current]):hover, .dimension-task:hover { background: var(--bg); }
+.dimension-panel { padding: 22px clamp(22px, 3vw, 43px) 25px; }
+.dimension-intro { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 12px; align-items: center; font-size: 13px; }
+.dimension-intro .eyebrow { margin: 0; }
+#dimension-title { margin: 17px 0 7px; font-size: clamp(29px, 3vw, 37px); }
+.dimension-panel .dimension-description { margin: 0; color: var(--muted); line-height: 1.45; }
+.dimension-panel h4 { margin: 20px 0 0; padding: 0 0 6px; border-bottom: 1px solid var(--line); font: 600 14px/1.4 var(--sans); }
+.dimension-tasks { list-style: none; margin: 0; padding: 0; }
+.dimension-tasks li + li { border-top: 1px solid var(--line); }
+.dimension-task { display: grid; grid-template-columns: minmax(0,1fr) max-content; align-items: baseline;
+  padding: 14px 0; gap: 3px 15px; text-decoration: none; color: var(--ink); }
+.dimension-task strong { font-weight: 600; color: var(--blue); }
+.dimension-task:hover strong, #dimension-menu a:hover span:first-child { text-decoration: underline; text-underline-offset: .17em; }
+.dimension-decision { color: var(--muted); font-size: 13px; }
+.dimension-reason { grid-column: 1 / -1; font-size: 15px; line-height: 1.4; }
+.dimension-task-area { grid-column: 1 / -1; color: var(--muted); font-size: 13px; }
+.dimension-task-area b { font-weight: 500; }
+.dimension-task-area b.caution { color: var(--caution); }
+.dimension-footer { margin-top: 12px; padding-top: 14px; border-top: 1px solid var(--line); color: var(--muted); font-size: 13px; }
+.dimension-footer p { margin: 0 0 5px; }
+.skill-dimensions { margin-top: 4px; }
+.skill-dimensions span { font-weight: 400; }
+@media (min-width: 901px) and (max-width: 1080px) {
+  .map-title { gap: 18px; }
+  .map-title .finder { grid-template-columns: minmax(0,1fr); margin-top: 0; }
+  .map-views a { padding-inline: 9px; }
+}
+@media (max-width: 940px) {
+  .dimension-task { grid-template-columns: 1fr; }
+  .dimension-decision { grid-row: 4; }
+}
+@media (max-width: 760px) {
+  #competencies-view { grid-template-columns: minmax(0, 1fr); }
+  .dimension-picker { padding: 0; border: 0; border-bottom: 1px solid var(--line); }
+  .dimension-toggle { display: flex; align-items: center; justify-content: space-between; width: 100%; padding: 11px 15px; background: var(--tint);
+    color: var(--blue); border: 0; font-size: 15px; font-weight: 600; }
+  .dimension-toggle[aria-expanded=true] span { transform: rotate(180deg); }
+  #dimension-menu a { padding: 11px 15px; }
+  .dimension-domain { padding-left: 15px; }
+  .dimension-panel { padding: 15px; }
+  #dimension-title { margin-top: 14px; }
+  .dimension-panel .dimension-description, .dimension-reason { font-size: 14px; }
+}
+@media (max-width: 430px) {
+  .full-table-label { display: none; }
+  .short-table-label { display: inline; }
+  .map-views a { padding: 7px clamp(6px, 2.45vw, 11px); font-size: 14px; }
+}
+@media (max-width: 350px) {
+  .map-views a { padding-inline: 6px; font-size: 13px; }
+  .stop-grades { gap: 3px; flex-wrap: wrap; }
+}

@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Build and validate predictive models | People Analytics AI Atlas</title>
+<meta name="description" content="Pilot AI for model building and validation on aggregate data. Exclude individual scoring and personnel decisions.">
+<link rel="canonical" href="https://lstehlik2809.github.io/people-analytics-ai-atlas/skills/predict-outcomes/">
+<link rel="sitemap" type="application/xml" href="../../sitemap.xml">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="People Analytics AI Atlas">
+<meta property="og:title" content="Build and validate predictive models | People Analytics AI Atlas">
+<meta property="og:description" content="Pilot AI for model building and validation on aggregate data. Exclude individual scoring and personnel decisions.">
+<meta property="og:url" content="https://lstehlik2809.github.io/people-analytics-ai-atlas/skills/predict-outcomes/">
+<meta property="og:image" content="https://lstehlik2809.github.io/people-analytics-ai-atlas/skills/predict-outcomes/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Build and validate predictive models · C · Pilot first">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="../../assets/build/fonts.34578fb7feb8e6c7.css">
+<link rel="stylesheet" href="../../assets/build/static.0f7186c87bc4d203.css">
+<link rel="stylesheet" href="../../assets/build/print.3a13b67a2cf3db6d.css">
+</head><body>
+<a class="skip" href="#content">Skip to content</a>
+<header class="publication-header"><a class="brand" href="../../">People Analytics AI Atlas</a><nav aria-label="Atlas navigation"><a href="../../#map/predict-outcomes">Open this skill in the interactive map</a> · <a href="../../#methods">Methods</a></nav></header>
+<main id="content" class="public-main"><div class="public-reading">
+<nav class="eyebrow" aria-label="Directory breadcrumb"><a href="../">Skill directory</a> <span aria-hidden="true">/</span> <a href="../#analysis">Workforce analysis</a></nav>
+<h1>Build and validate predictive models</h1><p class="lead">Estimate the probability of a defined workforce outcome for a group and test those probabilities on later periods.</p>
+<section id="verdict" class="decision" aria-label="Editorial verdict"><h2>Verdict</h2><p>Pilot AI for model building and validation on aggregate data. Exclude individual scoring and personnel decisions.</p>
+<dl class="facts"><div><dt>Evidence grade</dt><dd>C</dd></div><div><dt>Recommended stance</dt><dd>Pilot first</dd></div><div><dt>Main risk</dt><dd>Accuracy</dd></div><div><dt>Last reviewed</dt><dd>2026-12-11</dd></div></dl>
+<p class="skill-freshness"><a href="../../#methods/freshness?from=map%2Fpredict-outcomes">Source freshness</a> · Assistance studies · 2 current / Context · 1 enduring</p>
+<nav class="publication-actions skill-publication-actions" aria-label="Skill actions"><a href="#pilot">Pilot plan</a><a href="#evidence">Review 3 sources</a><a href="../../#results/predict-outcomes">See poll results for this skill</a><a href="../../#survey/predict-outcomes">Answer the quick poll for this skill</a></nav>
+<p id="grade-rationale"><strong>Grade rationale.</strong> The agent studies check predictive performance and errors on other datasets. The turnover study compares conventional models. None measures whether assisted analysts produce better calibrated workforce probabilities on later periods.</p>
+</section>
+<section id="checks"><p class="eyebrow">Editorial guidance</p><h2>Using AI for this task</h2>
+<h3>Practical application</h3><p>Suppose a model gives sites a 20% chance of exceeding a turnover threshold next quarter. Across enough similar predictions, about one in five should cross it. A model can rank sites correctly and still overstate that risk.</p>
+<h3>Example of use</h3><p>Ask an assistant to draft model code and tests from an approved site-level schema. Have an analyst set the event, horizon and information cutoff, then check when each input first became available.</p>
+<h3>Typical failure</h3><p>A departure field was backfilled after quarter-end. Using it in the historical model makes the test look excellent, but the field is empty when a new prediction is due.</p>
+<h3>How to check the output</h3><p>Freeze the model before revealing later outcomes. Compare its mean squared probability error (Brier score) with a simple baseline. In each risk band, report the number of predictions, mean probability and observed event rate. Check uncertainty and differences across site types.</p>
+<h3 id="starter-tools" tabindex="-1">Starter prompt and checklist</h3><blockquote>Using this site-level schema and prediction date, draft a logistic model for next quarter’s turnover threshold. Reject fields unavailable on that date. Fit preprocessing on training data only. Compare against the training event rate and return code for a calibration table and Brier scores on a later period.</blockquote>
+<h4>Output checklist</h4><ul><li>Specify the group, event, horizon and prediction date.</li><li>Verify when inputs and training outcomes became available.</li><li>Reserve later periods for testing and freeze all modeling choices first.</li><li>Compare error and calibration with a simple baseline across groups.</li><li>Keep individual scores and personnel decisions outside the workflow.</li></ul>
+<a href="../../downloads/checklists/predict-outcomes.md" download>Download checklist (Markdown)</a></section>
+<section id="pilot"><p class="eyebrow">Editorial pilot plan</p><h2>Feasibility and safety pilot</h2>
+<p class="lead">Can an assistant reduce the work needed to build a site-level risk model that passes an independent time-based test?</p>
+<dl><div class="public-pilot-step"><dt>Prepare the inputs</dt><dd>Prepare six synthetic panels with 100 sites over 12 quarters. Predict whether voluntary exits exceed 5% of opening headcount next quarter. Include delayed data and a backfilled exit field. Reserve the last four outcome quarters and independent reference results for scoring.</dd></div><div class="public-pilot-step"><dt>Set up the comparison</dt><dd>Two analysts implement the same logistic model, fixed predictors and training event-rate baseline. Randomize AI assistance to three panels per analyst with opposite methods on each. Set probability bands and numerical tolerances in advance.</dd></div><div class="public-pilot-step"><dt>Review the work</dt><dd>A reviewer blind to method audits timestamps, training labels and preprocessing. The reviewer runs each frozen script on the reserved quarters and checks its predictions, both Brier scores and observed rates by probability band against the reference.</dd></div><div class="public-pilot-step"><dt>Record outcomes and effort</dt><dd>Compare valid runs, missed leakage, score discrepancies and total minutes including review, fixes and discarded runs. Record whether the model beat the event-rate baseline separately from time saved.</dd></div><div class="public-pilot-step"><dt>Apply the decision rule</dt><dd>Stop on leakage or individual scoring. Try new panels only if all six assisted scripts reproduce the reference within tolerance and take less total time. Keep the model out of personnel decisions.</dd></div></dl>
+<nav class="publication-actions" aria-label="Pilot actions"><a href="../../#pilot/predict-outcomes">Open the interactive pilot</a><a href="../../downloads/pilots/predict-outcomes.md" download>Download editable pilot template (Markdown)</a></nav></section>
+<section id="competencies"><h2>AIHR dimensions</h2><p><strong>Primary · <a href="../../#map?view=competencies&amp;dimension=analytics">People Analytics &amp; Data Science</a></strong> — Test predictions on later data and check whether predicted risks match observed rates.</p><p><strong>Related · <a href="../../#map?view=competencies&amp;dimension=ethics">Data Ethics, Privacy &amp; Governance</a></strong> — Check which groups bear the cost of prediction errors before acting on a model.</p><p class="source-note">The atlas maps this task to AIHR’s specialist model. <a href="../../#methods/competencies?from=map%2Fpredict-outcomes">How the mapping works</a></p></section>
+<section id="evidence"><h2>What the evidence covers</h2><p class="source-note">2 evaluations of AI assistance · Indirect for this skill</p><p>In one benchmark, validation feedback helped an agent rank cases more accurately. In another, a workflow with feedback and revisions had fewer critical errors. A separate study on fictional employee records found no clear advantage for a complex turnover model over logistic regression.</p>
+<h3>Assistance evidence</h3>
+<article class="public-source">
+<h4><a href="https://arxiv.org/abs/2605.07840v2">RelAgent: LLM Agents as Data Scientists for Relational Learning</a></h4>
+<div class="source-byline source-note"><span>Huang et al. · NeurIPS · 2026 · Predictive modeling benchmark</span>
+<dl class="source-flags"><div><dt>Vendor-authored</dt><dd>No</dd></div><div><dt>Developer-evaluated</dt><dd><strong>Yes</strong></dd></div></dl></div>
+<p class="source-freshness"><strong>Current</strong> · The October 2026 revision includes a 2026 DeepSeek V4 Pro run. The comparison without validation feedback applies to the GPT-5.2 setup.</p>
+<p><strong>Finding.</strong> An agent wrote SQL features and selected models on 12 RelBenchV1 classification tasks with chronological splits. Average test AUROC was 0.7838 with GPT-5.2 and 0.7600 with DeepSeek V4 Pro. Without validation feedback, the GPT-5.2 workflow scored 0.6686.</p><p><strong>Limitation.</strong> AUROC measures how well the model ranks cases. It cannot establish that predicted probabilities match observed rates or that a workforce analyst benefits from the agent.</p>
+<dl class="facts"><div><dt>Source role</dt><dd>Assistance evidence</dd></div><div><dt>Directness</dt><dd>Adjacent task</dd></div><div><dt>Study design</dt><dd>Held-out classification tests with and without iterative validation</dd></div><div><dt>Publication status</dt><dd>Peer-reviewed</dd></div><div><dt>Model evaluated</dt><dd>RelAgent with GPT-5.2 · DeepSeek V4 Pro and Qwen3-32B comparisons</dd></div><div><dt>Evaluation date</dt><dd>Exact model run date unverified</dd></div><div><dt>Source provenance</dt><dd>Researchers at Oxford, TU Wien, AITHYRA and KAIST developed RelAgent and tested its SQL feature generation and model selection against alternative workflows.</dd></div><div><dt>DOI</dt><dd>10.48550/arXiv.2605.07840</dd></div></dl>
+<p><a href="https://arxiv.org/pdf/2605.07840v2">Verify authorship and evaluation</a></p>
+
+</article>
+<article class="public-source">
+<h4><a href="https://aclanthology.org/2026.emnlp-industry.244/">GRACE-DS: a Guarded Reward-guided Agent Correction Environment in Data Science</a></h4>
+<div class="source-byline source-note"><span>Tsymbalov et al. · EMNLP Industry Track · 2026 · Model development benchmark</span>
+<dl class="source-flags"><div><dt>Vendor-authored</dt><dd>No</dd></div><div><dt>Developer-evaluated</dt><dd><strong>Yes</strong></dd></div></dl></div>
+<p class="source-freshness"><strong>Current</strong> · The study tested 2026 models with specific feedback and enforcement rules. Repeat leakage checks against the actual data history and validation code.</p>
+<p><strong>Finding.</strong> Across eight models and ten tabular tasks, hidden checks flagged critical errors in 34 of 480 runs that restarted with a matched call budget. All 34 involved leakage. A workflow with structured feedback and iterative corrections had one critical error in 480 runs.</p><p><strong>Limitation.</strong> The checks targeted specified errors in a controlled environment. They cannot detect every field that entered a local HR system too late to support a prediction.</p>
+<dl class="facts"><div><dt>Source role</dt><dd>Assistance evidence</dd></div><div><dt>Directness</dt><dd>Adjacent task</dd></div><div><dt>Study design</dt><dd>Repeated comparison of agent workflows with hidden validation checks</dd></div><div><dt>Publication status</dt><dd>Peer-reviewed</dd></div><div><dt>Model evaluated</dt><dd>Eight models including GPT-5.4, Gemini 3.1 Pro and DeepSeek V4 Pro</dd></div><div><dt>Evaluation date</dt><dd>Exact model run date unverified</dd></div><div><dt>Source provenance</dt><dd>ITMO University and HSE University researchers developed GRACE-DS and evaluated their own structured correction workflow against alternative ways to run external models.</dd></div><div><dt>DOI</dt><dd>10.18653/2026.emnlp-industry.244</dd></div></dl>
+<p><a href="https://aclanthology.org/2026.emnlp-industry.244.pdf">Verify authorship and evaluation</a></p>
+
+</article>
+
+
+<h3>Context</h3>
+<article class="public-source">
+<h4><a href="https://doi.org/10.1038/s41598-026-60901-3">Explainable AI for employee turnover prediction: a SHAP-based intelligent analytics approach</a></h4>
+<div class="source-byline source-note"><span>Jia · Scientific Reports · 2026 · Turnover prediction study</span>
+<dl class="source-flags"><div><dt>Vendor-authored</dt><dd>No</dd></div><div><dt>Developer-evaluated</dt><dd><strong>Yes</strong></dd></div></dl></div>
+<p class="source-freshness"><strong>Enduring</strong> · Comparing a complex model with a simple one and reporting uncertainty remain useful checks. The scores are specific to fictional records.</p>
+<p><strong>Finding.</strong> On IBM’s fictional dataset of 1,470 employee records, XGBoost achieved a test AUROC of 0.773. The estimated difference from logistic regression was −0.030 with a 95% confidence interval from −0.082 to 0.022.</p><p><strong>Limitation.</strong> This comparison used synthetic individual records. It cannot establish performance on future site-level outcomes, and the study did not evaluate a generative assistant.</p>
+<dl class="facts"><div><dt>Source role</dt><dd>Context</dd></div><div><dt>Directness</dt><dd>HR task</dd></div><div><dt>Study design</dt><dd>Held-out classification comparison with paired bootstrap intervals</dd></div><div><dt>Publication status</dt><dd>Peer-reviewed</dd></div><div><dt>Model evaluated</dt><dd>XGBoost, logistic regression, random forest and LightGBM · no generative assistant</dd></div><div><dt>Source provenance</dt><dd>The sole author lists the Capital University of Economics and Business and developed and evaluated the SHAP analysis protocol around the turnover models.</dd></div><div><dt>DOI</dt><dd>10.1038/s41598-026-60901-3</dd></div></dl>
+<p><a href="https://www.nature.com/articles/s41598-026-60901-3">Verify authorship and evaluation</a></p>
+
+</article></section>
+<nav class="publication-actions" aria-label="Practitioner poll"><a href="../../#survey/predict-outcomes">Answer the two-tap poll for this skill</a><a href="../../#results/predict-outcomes">See poll results for this skill</a></nav>
+<nav class="workflow-next no-print" aria-label="Continue through the workflow"><h2>Next skill in Workforce analysis</h2><div class="publication-actions"><a href="../evaluate-selection/">Evaluate hiring models →</a></div></nav>
+<p class="source-note no-print">Use your browser’s Print command to print this skill or save a PDF.</p>
+<nav class="publication-actions" aria-label="Return to the skill directory"><a href="../#analysis">← Back to Workforce analysis skills</a></nav>
+</div></main>
+<footer><a href="../../skills/">Skill directory</a><a href="../../downloads/evidence.csv" download>Download evidence table (CSV)</a><a href="../../#methods">Methods and editorial policy</a></footer>
+</body></html>

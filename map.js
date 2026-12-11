@@ -1,5 +1,6 @@
 import {element, paragraph, externalLink} from './ui.js';
 import {mapView, routeHash} from './routes.js';
+import {createCompetencies, competencyRoute} from './competencies.js';
 import {createWorkflow} from './workflow.js';
 import {gradeLabel, gradeOrder, nextWorkflowStep} from './workflow-model.js';
 import {fetchAtlasResults, isOlderSnapshot, pollAccepting, pollRefreshInterval, unfilteredThreshold, useShare} from './survey-data.js';
@@ -74,7 +75,7 @@ function shareFooter(url, printable, label) {
   return box;
 }
 
-export function createMap({areas, index, navigate, api, onReport}) {
+export function createMap({areas, index, groups, navigate, api, onReport}) {
   setPollApi(api);
   const byId = id => document.getElementById(id);
   const menu = byId('areas');
@@ -91,6 +92,8 @@ export function createMap({areas, index, navigate, api, onReport}) {
     ...freshnessLabels.map(label => element('option', {value: label}, label)));
   const detail = byId('detail');
   const workflow = createWorkflow(byId('workflow-view'), areas);
+  const competencyView = byId('competencies-view');
+  const competencies = createCompetencies(competencyView, groups);
   const entries = [...index.values()];
   let context = {};
   let lastPick;
@@ -340,18 +343,20 @@ export function createMap({areas, index, navigate, api, onReport}) {
     context = route;
     overview.hidden = false;
     explorer.hidden = true;
-    const matrix = mapView(route) === 'matrix';
-    matrixView.hidden = !matrix;
-    byId('workflow-view').hidden = matrix;
-    for (const view of ['workflow', 'matrix']) {
+    const current = mapView(route);
+    matrixView.hidden = current !== 'matrix';
+    byId('workflow-view').hidden = current !== 'workflow';
+    competencyView.hidden = current !== 'competencies';
+    for (const view of ['workflow', 'competencies', 'matrix']) {
       const link = byId('view-' + view);
       link.href = routeHash('map', '', {...route, view});
       if (view === mapView(route)) link.setAttribute('aria-current', 'page');
       else link.removeAttribute('aria-current');
     }
-    if (!matrix) {
+    if (current !== 'matrix') {
       hideMatrix();
-      workflow.show(route);
+      if (current === 'competencies') competencies.show(route);
+      else workflow.show(route);
       return;
     }
     const entering = !matrixOpen;
@@ -381,7 +386,7 @@ export function createMap({areas, index, navigate, api, onReport}) {
     const view = mapView(context);
     const pick = lastPick?.view === view && lastPick.id === id ? lastPick : null;
     const group = fromSearch(id, context) ? lastPick.link.parentElement : view === 'matrix' ? rows.querySelector('tr[data-id="' + id + '"]') :
-      byId(pick?.kind === 'finding' ? 'workflow-view' : 'workflow-skills');
+      view === 'competencies' ? competencyView : byId(pick?.kind === 'finding' ? 'workflow-view' : 'workflow-skills');
     if (group?.hidden) return false;
     const skillItem = group?.querySelector('[data-skill="' + id + '"]' + (pick?.kind === 'finding' ? '[data-finding]' : ''));
     const item = pick?.kind === 'signal' ? group?.querySelector('[data-signal]') || skillItem :
@@ -396,6 +401,15 @@ export function createMap({areas, index, navigate, api, onReport}) {
   }
 
   function continueWorkflow(area, skill, route) {
+    if (mapView(route) === 'competencies') {
+      const group = competencies.selected(route);
+      const position = group.tasks.findIndex(task => task.skill.id === skill.id);
+      const next = position < 0 ? null : group.tasks[position + 1]?.skill;
+      return element('nav', {class: 'workflow-next no-print', 'aria-label': 'Continue through the competency'},
+        element('h3', {}, group.title), next
+          ? element('a', {href: routeHash('map', next.id, route)}, 'Next skill · ' + next.title + ' →')
+          : element('a', {href: competencyRoute(route, group.id)}, 'See skills in this dimension →'));
+    }
     const step = nextWorkflowStep(areas, area, skill);
     const links = element('div', {class: 'workflow-next-links'});
     let heading;
@@ -439,9 +453,12 @@ export function createMap({areas, index, navigate, api, onReport}) {
     const recency = element('div', {class: 'skill-freshness'},
       element('a', {href: routeHash('methods', 'freshness', route)}, 'Source freshness'),
       ...freshnessSummary(skill).map(group => element('span', {}, group)));
+    const mapping = element('div', {class: 'skill-freshness skill-dimensions'},
+      ...skill.competencyLinks.map(({id}, i) => element('span', {},
+        i ? 'Related · ' : 'AIHR · ', element('a', {href: competencyRoute(route, id)}, groups.get(id).title))));
     if (pilotPage) {
       detail.replaceChildren(paragraph(area.title + ' · Feasibility pilot', 'eyebrow skill-area'),
-        element('h2', {id: 'skill-title', tabindex: '-1'}, skill.title), metadata, recency,
+        element('h2', {id: 'skill-title', tabindex: '-1'}, skill.title), metadata, recency, mapping,
         paragraph(skill.verdict, 'skill-verdict'), pilotPlan(skill), actions, sharing);
       return;
     }
@@ -488,7 +505,7 @@ export function createMap({areas, index, navigate, api, onReport}) {
     detail.replaceChildren(
       paragraph(area.title, 'eyebrow skill-area'),
       element('h2', {id: 'skill-title', tabindex: '-1'}, skill.title),
-      paragraph(skill.verdict, 'skill-verdict'), metadata, recency, actions);
+      paragraph(skill.verdict, 'skill-verdict'), metadata, recency, mapping, actions);
     if (skill.gradeRationale) detail.append(element('p', {id: 'grade-rationale'},
       element('strong', {}, 'Grade rationale. '), skill.gradeRationale));
     // The poll appears only once the live API accepts this questionnaire.
@@ -516,5 +533,6 @@ export function createMap({areas, index, navigate, api, onReport}) {
     }
     detail.append(back, continueWorkflow(area, skill, route), sharing);
   }
-  return {showOverview, showSkill, hideMatrix, fromSearch, restoreOverviewItem, focusWorkArea: workflow.focusArea, focusWorkAreaControl: workflow.focusStop};
+  return {showOverview, showSkill, hideMatrix, fromSearch, restoreOverviewItem, focusWorkArea: workflow.focusArea, focusWorkAreaControl: workflow.focusStop,
+    focusCompetency: competencies.focusPanel, competencyTitle: route => competencies.selected(route).title};
 }

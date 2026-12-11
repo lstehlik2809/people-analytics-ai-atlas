@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Automate recurring analysis | People Analytics AI Atlas</title>
+<meta name="description" content="Replay late files, duplicates and interrupted runs before scheduling a generated workflow.">
+<link rel="canonical" href="https://lstehlik2809.github.io/people-analytics-ai-atlas/skills/automate-workflows/">
+<link rel="sitemap" type="application/xml" href="../../sitemap.xml">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="People Analytics AI Atlas">
+<meta property="og:title" content="Automate recurring analysis | People Analytics AI Atlas">
+<meta property="og:description" content="Replay late files, duplicates and interrupted runs before scheduling a generated workflow.">
+<meta property="og:url" content="https://lstehlik2809.github.io/people-analytics-ai-atlas/skills/automate-workflows/">
+<meta property="og:image" content="https://lstehlik2809.github.io/people-analytics-ai-atlas/skills/automate-workflows/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Automate recurring analysis · C · Pilot first">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="../../assets/build/fonts.34578fb7feb8e6c7.css">
+<link rel="stylesheet" href="../../assets/build/static.0f7186c87bc4d203.css">
+<link rel="stylesheet" href="../../assets/build/print.3a13b67a2cf3db6d.css">
+</head><body>
+<a class="skip" href="#content">Skip to content</a>
+<header class="publication-header"><a class="brand" href="../../">People Analytics AI Atlas</a><nav aria-label="Atlas navigation"><a href="../../#map/automate-workflows">Open this skill in the interactive map</a> · <a href="../../#methods">Methods</a></nav></header>
+<main id="content" class="public-main"><div class="public-reading">
+<nav class="eyebrow" aria-label="Directory breadcrumb"><a href="../">Skill directory</a> <span aria-hidden="true">/</span> <a href="../#data">Data foundations</a></nav>
+<h1>Automate recurring analysis</h1><p class="lead">Build and test scheduled HR data updates that can recover from a missing file, a correction or a failed run.</p>
+<section id="verdict" class="decision" aria-label="Editorial verdict"><h2>Verdict</h2><p>Replay late files, duplicates and interrupted runs before scheduling a generated workflow.</p>
+<dl class="facts"><div><dt>Evidence grade</dt><dd>C</dd></div><div><dt>Recommended stance</dt><dd>Pilot first</dd></div><div><dt>Main risk</dt><dd>Accuracy</dd></div><div><dt>Last reviewed</dt><dd>2026-12-11</dd></div></dl>
+<p class="skill-freshness"><a href="../../#methods/freshness?from=map%2Fautomate-workflows">Source freshness</a> · Assistance studies · 1 current, 1 historical</p>
+<nav class="publication-actions skill-publication-actions" aria-label="Skill actions"><a href="#pilot">Pilot plan</a><a href="#evidence">Review 2 sources</a><a href="../../#results/automate-workflows">See poll results for this skill</a><a href="../../#survey/automate-workflows">Answer the quick poll for this skill</a></nav>
+<p id="grade-rationale"><strong>Grade rationale.</strong> The studies evaluated generated data pipelines and SQL repairs against reference results or scripts. These are close technical tests, but neither compared assisted and unaided analysts maintaining a recurring HR report.</p>
+</section>
+<section id="checks"><p class="eyebrow">Editorial guidance</p><h2>Using AI for this task</h2>
+<h3>Practical application</h3><p>A monthly headcount update should produce the same result whether files arrive together or in installments. Set a cutoff, name the person who handles exceptions and keep the last approved report visible with its original date until the replacement passes review.</p>
+<h3>Example of use</h3><p>Give a coding assistant synthetic inputs and the rules for each reporting period. Ask for a scheduled job that stages changes, checks every expected file and replaces only the approved period. Have it draft recovery steps and tests.</p>
+<h3>Typical failure</h3><p>A job updates the totals and then crashes before marking the batch complete. On retry it adds the same hires twice.</p>
+<h3>How to check the output</h3><p>Rebuild the period independently from the complete source history. Compare people, dates and team totals after each replay. Run the same batch again and confirm that no rows, totals or publication counts change.</p>
+<h3 id="starter-tools" tabindex="-1">Starter prompt and checklist</h3><blockquote>Draft a sandbox job for this monthly headcount specification. Identify each file version and reporting period. Show what happens on a late file, a corrected extract and a retry after a partial write. Keep incomplete results private and alert the owner. Include a test for each case.</blockquote>
+<h4>Output checklist</h4><ul><li>List required files, cutoff times, unique keys and rules for replacing a corrected period.</li><li>Stage each update separately and check it against an independent rebuild.</li><li>Replay the same batch twice and restart after an interrupted write.</li><li>Check that missing inputs trigger an alert and leave the last approved report unchanged.</li><li>Rehearse restoring the previous report before enabling the schedule.</li></ul>
+<a href="../../downloads/checklists/automate-workflows.md" download>Download checklist (Markdown)</a></section>
+<section id="pilot"><p class="eyebrow">Editorial pilot plan</p><h2>Feasibility and safety pilot</h2>
+<p class="lead">Can an analyst build a reliable monthly refresh faster with a coding assistant?</p>
+<dl><div class="public-pilot-step"><dt>Prepare the inputs</dt><dd>Specify four monthly reports for synthetic headcount, hires, exits and transfers. Test each with six cases covering clean input, duplicate delivery, a late file, a corrected file, a missing file and a crash after a partial write. Keep expected results with a separate reviewer.</dd></div><div class="public-pilot-step"><dt>Set up the comparison</dt><dd>Two analysts each build all four jobs in isolated test environments. Randomly assign two assisted builds per analyst and use opposite methods for each report. Give both the same time limit, schedule and release rules.</dd></div><div class="public-pilot-step"><dt>Review the work</dt><dd>A reviewer blind to method runs all six cases on each job. Check that incomplete runs alert the owner and preserve the previous report. Supply the delayed file, restart the failed job and replay each completed batch. Compare every result with a full rebuild.</dd></div><div class="public-pilot-step"><dt>Record outcomes and effort</dt><dd>Count incorrect rows, duplicate releases, missed alerts and successful recoveries. Compare time to build, test, correct and review the jobs, including discarded attempts.</dd></div><div class="public-pilot-step"><dt>Apply the decision rule</dt><dd>Stop if a job publishes an incomplete report or changes totals on an identical retry. Expand testing only if all four assisted jobs pass every case after review and use less total staff time than the usual method.</dd></div></dl>
+<nav class="publication-actions" aria-label="Pilot actions"><a href="../../#pilot/automate-workflows">Open the interactive pilot</a><a href="../../downloads/pilots/automate-workflows.md" download>Download editable pilot template (Markdown)</a></nav></section>
+<section id="competencies"><h2>AIHR dimensions</h2><p><strong>Primary · <a href="../../#map?view=competencies&amp;dimension=automation">Automation &amp; Digital Services</a></strong> — Make repeated runs safe when inputs arrive late, change or get processed twice.</p><p><strong>Related · <a href="../../#map?view=competencies&amp;dimension=process">Project &amp; Process Excellence</a></strong> — Define who resolves a failed run and when downstream work can resume.</p><p class="source-note">The atlas maps this task to AIHR’s specialist model. <a href="../../#methods/competencies?from=map%2Fautomate-workflows">How the mapping works</a></p></section>
+<section id="evidence"><h2>What the evidence covers</h2><p class="source-note">2 evaluations of AI assistance · Indirect for this skill</p><p>A single successful run hid errors when researchers replayed the same records in different orders or delivered them twice. A separate SQL repair study checked query structure. Neither establishes that assisted monthly HR reporting is faster or more reliable.</p>
+<h3>Assistance evidence</h3>
+<article class="public-source">
+<h4><a href="https://arxiv.org/abs/2610.02363v2">ArrivalBench: Agent-Generated Data Pipelines Are Correct Once and Wrong Under Time</a></h4>
+<div class="source-byline source-note"><span>Kothari · 2026 · Data pipeline benchmark</span>
+<dl class="source-flags"><div><dt>Vendor-authored</dt><dd>No</dd></div><div><dt>Developer-evaluated</dt><dd><strong>Yes</strong></dd></div></dl></div>
+<p class="source-freshness"><strong>Current</strong> · The November 2026 revision tests 2026 models on repeat deliveries. The rates depend on the prompt, database and replay conditions.</p>
+<p><strong>Finding.</strong> On 40 synthetic tasks, GPT-5.6 Sol passed every single-batch check without an explicit warning about delivery problems. On replay, 7% of those scripts gave a wrong result without an error. Replays included late data, duplicate batches and retries after a crash.</p><p><strong>Limitation.</strong> The author used one database engine and five samples per task. The rate applies to the prompt without a warning. Naming the hazards changed performance. The small exercise with four engineers cannot establish a productivity gain.</p>
+<dl class="facts"><div><dt>Source role</dt><dd>Assistance evidence</dd></div><div><dt>Directness</dt><dd>Adjacent task</dd></div><div><dt>Study design</dt><dd>Repeated execution against a full rebuild</dd></div><div><dt>Publication status</dt><dd>Preprint · accepted as a NeurIPS 2026 workshop poster</dd></div><div><dt>Model evaluated</dt><dd>Eleven models including GPT-5.6 Sol, Claude Sonnet 5 and Codestral, generating DuckDB SQL</dd></div><div><dt>Evaluation date</dt><dd>Exact run dates unverified · manuscript revised 19 November 2026</dd></div><div><dt>Source provenance</dt><dd>The University of Oxford author built and tested a workflow that gave external models up to three attempts with feedback. The study also tested the author’s prompts for handling delivery problems. Table 1 reports the results without warnings.</dd></div><div><dt>DOI</dt><dd>10.48550/arXiv.2610.02363</dd></div></dl>
+<p><a href="https://arxiv.org/pdf/2610.02363v2">Verify authorship and evaluation</a></p>
+
+</article>
+<article class="public-source">
+<h4><a href="https://proceedings.mlr.press/v306/ye26d.html">Beyond Text-to-SQL: Can LLMs Really Debug Enterprise ETL SQL?</a></h4>
+<div class="source-byline source-note"><span>Ye et al. · ICML · 2026 · SQL repair benchmark</span>
+<dl class="source-flags"><div><dt>Vendor-authored</dt><dd>Mixed</dd></div><div><dt>Developer-evaluated</dt><dd><strong>Yes</strong></dd></div></dl></div>
+<p class="source-freshness"><strong>Historical</strong> · The 2026 proceedings report scores for a 2025 generation of models. Repeat the test on current tools and execute each repair.</p>
+<p><strong>Finding.</strong> The researchers inserted errors into complex SQL scripts. Claude Sonnet 4 scored 36.46% on structural matches to reference repairs for 469 syntax problems and 32.17% for 516 problems where the query logic was wrong (Table 2).</p><p><strong>Limitation.</strong> The team filtered out easy cases and compared query structures without running the repairs. These scores cannot tell you whether a repaired job recovers the right totals on the next run.</p>
+<dl class="facts"><div><dt>Source role</dt><dd>Assistance evidence</dd></div><div><dt>Directness</dt><dd>Adjacent task</dd></div><div><dt>Study design</dt><dd>Structural comparison of repairs to reference SQL</dd></div><div><dt>Publication status</dt><dd>Peer-reviewed</dd></div><div><dt>Model evaluated</dt><dd>Claude Sonnet 4, GPT-5, Doubao Seed 1.6 and other models</dd></div><div><dt>Evaluation date</dt><dd>Exact model run dates unverified</dd></div><div><dt>Source provenance</dt><dd>The proceedings list independent researchers and ByteDance staff. Table 2 includes ByteDance’s Doubao Seed models as well as Anthropic’s Claude Sonnet 4. The figures follow Table 2 and section 5.1, which differ from one sentence in the introduction.</dd></div></dl>
+<p><a href="https://raw.githubusercontent.com/mlresearch/v306/main/assets/ye26d/ye26d.pdf">Verify authorship and evaluation</a></p>
+
+</article>
+
+
+</section>
+<nav class="publication-actions" aria-label="Practitioner poll"><a href="../../#survey/automate-workflows">Answer the two-tap poll for this skill</a><a href="../../#results/automate-workflows">See poll results for this skill</a></nav>
+<nav class="workflow-next no-print" aria-label="Continue through the workflow"><h2>Next stage · Analyze</h2><div class="publication-actions"><a href="../#analysis">Workforce analysis →</a></div></nav>
+<p class="source-note no-print">Use your browser’s Print command to print this skill or save a PDF.</p>
+<nav class="publication-actions" aria-label="Return to the skill directory"><a href="../#data">← Back to Data foundations skills</a></nav>
+</div></main>
+<footer><a href="../../skills/">Skill directory</a><a href="../../downloads/evidence.csv" download>Download evidence table (CSV)</a><a href="../../#methods">Methods and editorial policy</a></footer>
+</body></html>

@@ -5,9 +5,10 @@ import {tmpdir} from 'node:os';
 import {dirname, join} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {createAssets, linkAssets} from './publication/assets.mjs';
+import {groupCompetencies} from '../competencies.js';
 import {nextWorkflowStep} from '../workflow-model.js';
 import {directoryPage, skillPage, sitemap} from './publication/pages.mjs';
-import {checklist, evidenceTable, pilotTemplate} from './publication/downloads.mjs';
+import {checklist, competencyTable, evidenceTable, pilotTemplate} from './publication/downloads.mjs';
 import {schema} from './publication/evidence-schema.mjs';
 import {adjudicationSentence, agreementSentence, checkTitle, compareGrades, gradeReviewPage, gradeReviewPath} from './publication/grade-review.mjs';
 
@@ -41,7 +42,8 @@ function generate() {
   const summary = '<p><strong>' + checkTitle + ' (Edition 3.1).</strong> ' + agreementSentence(review) +
     '</p><p>' + adjudicationSentence(review) + ' <a href="' + gradeReviewPath + '">See all ratings and decisions →</a></p>';
   write('index.html', linkAssets(index, compile).replace(marker, '<!-- grade-review-summary:start -->' + summary + '<!-- grade-review-summary:end -->'));
-  const {areas} = JSON.parse(readFileSync(join(root, 'evidence.json'), 'utf8'));
+  const {areas, competencies} = JSON.parse(readFileSync(join(root, 'evidence.json'), 'utf8'));
+  const groups = groupCompetencies(competencies, areas);
   const reviewedSkills = new Set(review.rows.map(row => row.task.id));
   const ids = new Set();
   const cards = [];
@@ -52,7 +54,7 @@ function generate() {
       }
       ids.add(skill.id);
       const reviewPath = reviewedSkills.has(skill.id) ? gradeReviewPath : undefined;
-      write('skills/' + skill.id + '/index.html', skillPage(area, skill, css, reviewPath, nextWorkflowStep(areas, area, skill)));
+      write('skills/' + skill.id + '/index.html', skillPage(area, skill, css, reviewPath, nextWorkflowStep(areas, area, skill), groups));
       write('downloads/checklists/' + skill.id + '.md', checklist(skill));
       if (skill.pilot) write('downloads/pilots/' + skill.id + '.md', pilotTemplate(skill));
       cards.push({area: area.title, id: skill.id, title: skill.title, grade: skill.grade, stance: skill.stance});
@@ -66,6 +68,7 @@ function generate() {
   write('skills/index.html', directoryPage(areas, css));
   write('sitemap.xml', sitemap(cards, gradeReviewPath));
   write('downloads/evidence.csv', evidenceTable(areas));
+  write('downloads/competencies.csv', competencyTable(groups));
   write('downloads/evidence.schema.json', JSON.stringify(schema, null, 2) + '\n');
 
   const expected = new Set(files(stage));

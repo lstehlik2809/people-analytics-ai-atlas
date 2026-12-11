@@ -19,7 +19,12 @@ const aliases = {
   'evaluate-selection': 'recruitment recruiting assessment validity screening resume hiring',
   'estimate-impact': 'causal inference impact evaluation program experiment a/b testing roi',
   'write-analysis-code': 'r python script notebook debugging',
-  'build-charts': 'hr dashboard visualization visualisation graph plot',
+  'diagnose-changes': 'why did turnover rise metric change drivers root cause analysis exploratory analysis diagnostic analysis trend composition mix shift decomposition',
+  'predict-outcomes': 'predictive modeling modelling attrition model turnover risk prediction calibration machine learning validation',
+  'validate-dashboards': 'hr dashboard dashboards power bi powerbi tableau refresh row level security filters stale report',
+  'automate-workflows': 'automation automate data pipeline etl recurring reports retry schedule scheduled jobs workflow',
+  'monitor-systems': 'ai monitoring model drift ai deployment release rollback regression testing evaluation assistant',
+  'build-charts': 'visualization visualisation graph plot',
   'write-briefs': 'report summary presentation storytelling executive briefing',
   'support-adoption': 'manager coaching adoption',
   'audit-fairness': 'adverse impact discrimination equity pay gap analysis fairness',
@@ -73,7 +78,7 @@ export function findSkills(areas, query, limit = 6) {
 
 export function createFinder({areas, href}) {
   const input = element('input', {type: 'search', id: 'task-search', autocomplete: 'off', spellcheck: 'false',
-    placeholder: 'e.g. SQL, survey items, attrition, bias', 'aria-describedby': 'task-search-count', 'aria-controls': 'task-search-results'});
+    placeholder: 'e.g. SQL, attrition, dashboards', 'aria-describedby': 'task-search-count', 'aria-controls': 'task-search-results'});
   const clear = element('button', {type: 'button', class: 'finder-clear', 'aria-label': 'Clear task search'}, 'Clear');
   const count = element('p', {id: 'task-search-count', class: 'finder-count', role: 'status'});
   const list = element('ul', {id: 'task-search-results', class: 'finder-results'});

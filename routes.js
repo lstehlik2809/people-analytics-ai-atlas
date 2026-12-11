@@ -3,18 +3,21 @@ import {currentEvaluations, freshnessLabels} from './source-metadata.js';
 const pages = new Set(['map', 'pilot', 'results', 'survey', 'methods']);
 const stances = ['Use with checks', 'Pilot first', 'Avoid for now'];
 const matrixColumns = ['skill', 'grade', 'stance', 'risk', 'use', 'pilot'];
-const methodSections = ['workflow', 'rubric', 'freshness', 'survey', 'editorial', 'history'];
+const mapViews = ['workflow', 'matrix', 'competencies'];
+const methodSections = ['workflow', 'competencies', 'rubric', 'freshness', 'survey', 'editorial', 'history'];
 const comparisons = [['teamSize', 'compareTeamSize'], ['companySize', 'compareCompanySize'], ['hq', 'compareHq']];
 
 export function mapView(context = {}) {
   if (context.view) return context.view;
+  if (context.dimension) return 'competencies';
   return !context.stage && (context.area || context.matrixSort || context.stance || context.freshness || context.pilots) ? 'matrix' : 'workflow';
 }
 
 export function routeHash(page, skillId, context = {}) {
   const {filters = {}, view, stage, area, matrixSort, stance, pilots} = context;
   const params = new URLSearchParams();
-  if (view === 'workflow' || view === 'matrix') params.set('view', view);
+  if (mapViews.includes(view)) params.set('view', view);
+  if (context.dimension) params.set('dimension', context.dimension);
   if (stage) params.set('stage', stage);
   if (area) params.set('area', area);
   if (matrixSort) params.set('sort', matrixSort);
@@ -44,7 +47,7 @@ export function routeHash(page, skillId, context = {}) {
   return '#' + page + (skillId ? '/' + encodeURIComponent(skillId) : '') + (query ? '?' + query : '');
 }
 
-export function readRoute(hash, skills, areas, profiles) {
+export function readRoute(hash, skills, areas, profiles, groups = new Map()) {
   const [path, query] = hash.slice(1).split('?');
   const [requested, id] = path.split('/');
   const params = new URLSearchParams(query);
@@ -60,7 +63,8 @@ export function readRoute(hash, skills, areas, profiles) {
   const area = areas.some(item => item.id === params.get('area')) ? params.get('area') : '';
   const route = {page, skillId, area, filters, compareTeamSize: ''};
   const view = params.get('view');
-  if (view === 'workflow' || view === 'matrix') route.view = view;
+  if (mapViews.includes(view)) route.view = view;
+  if (groups.has(params.get('dimension'))) route.dimension = params.get('dimension');
   if (areas.some(item => item.id === params.get('stage'))) route.stage = params.get('stage');
   for (const [dimension, key] of comparisons) {
     const comparison = params.get(key);

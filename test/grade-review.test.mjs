@@ -77,3 +77,26 @@ test('vendor and self-evaluation flags remain distinct in records and exports', 
   assert.doesNotMatch(csv.split('\n')[0], /source_independence/);
   assert.match(csv, /"yes","false"/);
 });
+
+test('the five new tasks have a separate blind packet and no inherited Edition 3.1 decisions', async () => {
+  const read = async file => JSON.parse(await readFile(new URL('../reviews/2026-12-11-new-skills/' + file + '.json', import.meta.url), 'utf8'));
+  const {tasks, rubric} = await read('blind-packet');
+  const {ratings} = await read('blind-ratings');
+  const {grades} = await read('editorial-grades');
+  assert.deepEqual(rubric, packet.rubric);
+  const added = [...skills.keys()].filter(id => !packet.tasks.some(task => task.id === id));
+  assert.equal(added.length, 5);
+  assert.deepEqual(tasks.map(t => t.id).sort(), added.sort());
+  assert.deepEqual(ratings.map(r => r.id).sort(), added.sort());
+  assert.equal(new Set(Object.values(grades)).size, 1);
+  for (const task of tasks) {
+    assert.deepEqual(Object.keys(task).sort(), ['id', 'sources', 'task', 'title']);
+    for (const source of task.sources) {
+      for (const field of Object.keys(source)) assert.ok(['title','author','year','url','doi','dataUrl'].includes(field));
+    }
+    const result = ratings.find(r => r.id === task.id);
+    assert.ok(result.rationale.trim());
+    assert.equal(result.grade, grades[task.id]);
+    assert.equal(result.grade, 'C');
+  }
+});

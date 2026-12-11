@@ -1,0 +1,11 @@
+{
+  "edition": "4.0",
+  "baseline": "First assessment for the five additional skills, recorded in the draft skill files before the second assessment.",
+  "grades": {
+    "automate-workflows": "C",
+    "diagnose-changes": "C",
+    "predict-outcomes": "C",
+    "validate-dashboards": "C",
+    "monitor-systems": "C"
+  }
+}

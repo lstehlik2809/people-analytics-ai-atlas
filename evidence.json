@@ -78,7 +78,13 @@
             "Confirm at least two feasible courses of action.",
             "Ask what evidence would change the choice."
           ],
-          "gradeRationale": "The P&G experiment started with an assigned product challenge. It measured ideas for solving it. The PA task is to agree with the sponsor on the decision, who can act and what evidence would change the choice. The sources do not evaluate that scoping work."
+          "gradeRationale": "The P&G experiment started with an assigned product challenge. It measured ideas for solving it. The PA task is to agree with the sponsor on the decision, who can act and what evidence would change the choice. The sources do not evaluate that scoping work.",
+          "competencyLinks": [
+            {
+              "id": "insights",
+              "reason": "Identify whose decision the analysis could change and which choices are available."
+            }
+          ]
         },
         {
           "id": "design-measures",
@@ -154,7 +160,13 @@
             "Obtain the metric owner’s sign-off.",
             "Write down your metric choice before seeing AI suggestions and justify any revision."
           ],
-          "gradeRationale": "The randomized preference experiment measures how advice changes a choice between defensible outcomes. It cannot say which workforce measure is right for a particular decision."
+          "gradeRationale": "The randomized preference experiment measures how advice changes a choice between defensible outcomes. It cannot say which workforce measure is right for a particular decision.",
+          "competencyLinks": [
+            {
+              "id": "measurement",
+              "reason": "Specify the outcome, population and time window before comparing results."
+            }
+          ]
         },
         {
           "id": "prioritize-work",
@@ -227,7 +239,13 @@
             "Estimate analyst effort independently.",
             "Record why the selected project came first."
           ],
-          "gradeRationale": "The consultant experiment measured answers to one assigned managerial problem. The Insight222 survey described how PA teams set priorities. Neither study tested how well an assistant ranks competing requests when their value, data readiness and cost differ."
+          "gradeRationale": "The consultant experiment measured answers to one assigned managerial problem. The Insight222 survey described how PA teams set priorities. Neither study tested how well an assistant ranks competing requests when their value, data readiness and cost differ.",
+          "competencyLinks": [
+            {
+              "id": "process",
+              "reason": "Weigh the value of the decision against the effort and data needed to deliver it."
+            }
+          ]
         },
         {
           "id": "synthesize-research",
@@ -295,6 +313,12 @@
             "Save search terms and inclusion decisions.",
             "Verify citations, effects and limitations in context.",
             "Explain contrary findings and gaps in coverage."
+          ],
+          "competencyLinks": [
+            {
+              "id": "insights",
+              "reason": "Check which research findings apply to the decision at hand."
+            }
           ]
         }
       ]
@@ -302,7 +326,7 @@
     {
       "id": "data",
       "title": "Data foundations",
-      "summary": "Make workforce records usable across systems, definitions and reporting dates.",
+      "summary": "Prepare reliable records, document definitions and run repeatable updates.",
       "skills": [
         {
           "id": "query-hr-data",
@@ -424,6 +448,16 @@
             "Check transfers and concurrent jobs.",
             "Compare every published total with the reference report.",
             "Test the same question with and without the approved business definitions. Investigate every difference."
+          ],
+          "competencyLinks": [
+            {
+              "id": "foundations",
+              "reason": "Join records at the right level and reconcile the result with an approved total."
+            },
+            {
+              "id": "tools",
+              "reason": "Include the schema, counting rules and reporting date when asking for a query."
+            }
           ]
         },
         {
@@ -543,7 +577,17 @@
             "Check ambiguous and multilingual titles.",
             "Keep level and proficiency as separate judgments."
           ],
-          "gradeRationale": "The occupation and skill studies use external labels. They support testing a shortlist against local expert judgments. A correct occupation code does not establish the employer’s job family or career level."
+          "gradeRationale": "The occupation and skill studies use external labels. They support testing a shortlist against local expert judgments. A correct occupation code does not establish the employer’s job family or career level.",
+          "competencyLinks": [
+            {
+              "id": "foundations",
+              "reason": "Standardize job labels while preserving local differences in role and level."
+            },
+            {
+              "id": "planning",
+              "reason": "A consistent view of job families makes future skill gaps easier to assess."
+            }
+          ]
         },
         {
           "id": "validate-data",
@@ -678,6 +722,12 @@
             "Test on planted errors and known exceptions.",
             "Review false corrections before enabling a rule.",
             "Test a category whose definition changed between reporting periods."
+          ],
+          "competencyLinks": [
+            {
+              "id": "foundations",
+              "reason": "Separate genuine data errors from valid exceptions before applying any fixes."
+            }
           ]
         },
         {
@@ -723,6 +773,99 @@
             "Trace field meaning to source logic.",
             "Confirm units, date conventions and nulls.",
             "Record the owner and approved version."
+          ],
+          "competencyLinks": [
+            {
+              "id": "foundations",
+              "reason": "Record definitions, lineage and exceptions so another analyst can reproduce each measure."
+            }
+          ]
+        },
+        {
+          "id": "automate-workflows",
+          "title": "Automate recurring analysis",
+          "description": "Build and test scheduled HR data updates that can recover from a missing file, a correction or a failed run.",
+          "grade": "C",
+          "stance": "Pilot first",
+          "risk": "Accuracy",
+          "verdict": "Replay late files, duplicates and interrupted runs before scheduling a generated workflow.",
+          "assessment": "A monthly headcount update should produce the same result whether files arrive together or in installments. Set a cutoff, name the person who handles exceptions and keep the last approved report visible with its original date until the replacement passes review.",
+          "aiUse": "Give a coding assistant synthetic inputs and the rules for each reporting period. Ask for a scheduled job that stages changes, checks every expected file and replaces only the approved period. Have it draft recovery steps and tests.",
+          "failureMode": "A job updates the totals and then crashes before marking the batch complete. On retry it adds the same hires twice.",
+          "outputCheck": "Rebuild the period independently from the complete source history. Compare people, dates and team totals after each replay. Run the same batch again and confirm that no rows, totals or publication counts change.",
+          "starterPrompt": "Draft a sandbox job for this monthly headcount specification. Identify each file version and reporting period. Show what happens on a late file, a corrected extract and a retry after a partial write. Keep incomplete results private and alert the owner. Include a test for each case.",
+          "checklist": [
+            "List required files, cutoff times, unique keys and rules for replacing a corrected period.",
+            "Stage each update separately and check it against an independent rebuild.",
+            "Replay the same batch twice and restart after an interrupted write.",
+            "Check that missing inputs trigger an alert and leave the last approved report unchanged.",
+            "Rehearse restoring the previous report before enabling the schedule."
+          ],
+          "pilot": {
+            "question": "Can an analyst build a reliable monthly refresh faster with a coding assistant?",
+            "input": "Specify four monthly reports for synthetic headcount, hires, exits and transfers. Test each with six cases covering clean input, duplicate delivery, a late file, a corrected file, a missing file and a crash after a partial write. Keep expected results with a separate reviewer.",
+            "baseline": "Two analysts each build all four jobs in isolated test environments. Randomly assign two assisted builds per analyst and use opposite methods for each report. Give both the same time limit, schedule and release rules.",
+            "check": "A reviewer blind to method runs all six cases on each job. Check that incomplete runs alert the owner and preserve the previous report. Supply the delayed file, restart the failed job and replay each completed batch. Compare every result with a full rebuild.",
+            "outcome": "Count incorrect rows, duplicate releases, missed alerts and successful recoveries. Compare time to build, test, correct and review the jobs, including discarded attempts.",
+            "stop": "Stop if a job publishes an incomplete report or changes totals on an identical retry. Expand testing only if all four assisted jobs pass every case after review and use less total staff time than the usual method."
+          },
+          "evidenceSummary": "A single successful run hid errors when researchers replayed the same records in different orders or delivered them twice. A separate SQL repair study checked query structure. Neither establishes that assisted monthly HR reporting is faster or more reliable.",
+          "gradeRationale": "The studies evaluated generated data pipelines and SQL repairs against reference results or scripts. These are close technical tests, but neither compared assisted and unaided analysts maintaining a recurring HR report.",
+          "lastReviewed": "2026-12-11",
+          "evidence": [
+            {
+              "title": "ArrivalBench: Agent-Generated Data Pipelines Are Correct Once and Wrong Under Time",
+              "author": "Kothari",
+              "year": 2026,
+              "url": "https://arxiv.org/abs/2610.02363v2",
+              "kind": "Data pipeline benchmark",
+              "role": "Assistance evidence",
+              "directness": "Adjacent task",
+              "design": "Repeated execution against a full rebuild",
+              "publicationStatus": "Preprint · accepted as a NeurIPS 2026 workshop poster",
+              "model": "Eleven models including GPT-5.6 Sol, Claude Sonnet 5 and Codestral, generating DuckDB SQL",
+              "evaluationDate": "Exact run dates unverified · manuscript revised 19 November 2026",
+              "doi": "10.48550/arXiv.2610.02363",
+              "finding": "On 40 synthetic tasks, GPT-5.6 Sol passed every single-batch check without an explicit warning about delivery problems. On replay, 7% of those scripts gave a wrong result without an error. Replays included late data, duplicate batches and retries after a crash.",
+              "limit": "The author used one database engine and five samples per task. The rate applies to the prompt without a warning. Naming the hazards changed performance. The small exercise with four engineers cannot establish a productivity gain.",
+              "vendorAuthored": "no",
+              "developerEvaluated": true,
+              "provenance": "The University of Oxford author built and tested a workflow that gave external models up to three attempts with feedback. The study also tested the author’s prompts for handling delivery problems. Table 1 reports the results without warnings.",
+              "provenanceUrl": "https://arxiv.org/pdf/2610.02363v2",
+              "freshness": "Current",
+              "freshnessNote": "The November 2026 revision tests 2026 models on repeat deliveries. The rates depend on the prompt, database and replay conditions."
+            },
+            {
+              "title": "Beyond Text-to-SQL: Can LLMs Really Debug Enterprise ETL SQL?",
+              "author": "Ye et al. · ICML",
+              "year": 2026,
+              "url": "https://proceedings.mlr.press/v306/ye26d.html",
+              "kind": "SQL repair benchmark",
+              "role": "Assistance evidence",
+              "directness": "Adjacent task",
+              "design": "Structural comparison of repairs to reference SQL",
+              "publicationStatus": "Peer-reviewed",
+              "model": "Claude Sonnet 4, GPT-5, Doubao Seed 1.6 and other models",
+              "evaluationDate": "Exact model run dates unverified",
+              "finding": "The researchers inserted errors into complex SQL scripts. Claude Sonnet 4 scored 36.46% on structural matches to reference repairs for 469 syntax problems and 32.17% for 516 problems where the query logic was wrong (Table 2).",
+              "limit": "The team filtered out easy cases and compared query structures without running the repairs. These scores cannot tell you whether a repaired job recovers the right totals on the next run.",
+              "vendorAuthored": "mixed",
+              "developerEvaluated": true,
+              "provenance": "The proceedings list independent researchers and ByteDance staff. Table 2 includes ByteDance’s Doubao Seed models as well as Anthropic’s Claude Sonnet 4. The figures follow Table 2 and section 5.1, which differ from one sentence in the introduction.",
+              "provenanceUrl": "https://raw.githubusercontent.com/mlresearch/v306/main/assets/ye26d/ye26d.pdf",
+              "freshness": "Historical",
+              "freshnessNote": "The 2026 proceedings report scores for a 2025 generation of models. Repeat the test on current tools and execute each repair."
+            }
+          ],
+          "competencyLinks": [
+            {
+              "id": "automation",
+              "reason": "Make repeated runs safe when inputs arrive late, change or get processed twice."
+            },
+            {
+              "id": "process",
+              "reason": "Define who resolves a failed run and when downstream work can resume."
+            }
           ]
         }
       ]
@@ -850,7 +993,17 @@
             "outcome": "Record accepted candidates per brief, disagreements and total writer-plus-reviewer minutes per accepted candidate. Tabulate comprehension failures separately. This pilot addresses drafting feasibility.",
             "stop": "Illustrative rule to take candidates into larger psychometric validation: at least one candidate passes in 9 of 10 assisted briefs, zero unresolved construct errors in the shortlist and at least 10% lower median time per accepted candidate. Withhold scores pending validation."
           },
-          "gradeRationale": "Three research teams tested the psychometric properties of questions generated by their own methods using responses from people. This supports a B for drafting candidate items for validation. A new workplace climate or belonging scale still needs evidence from its intended population."
+          "gradeRationale": "Three research teams tested the psychometric properties of questions generated by their own methods using responses from people. This supports a B for drafting candidate items for validation. A new workplace climate or belonging scale still needs evidence from its intended population.",
+          "competencyLinks": [
+            {
+              "id": "measurement",
+              "reason": "Test whether respondents understand each item in the way the team intended."
+            },
+            {
+              "id": "experience",
+              "reason": "Check whether the questions capture experiences that matter to employees."
+            }
+          ]
         },
         {
           "id": "code-comments",
@@ -993,7 +1146,17 @@
             "check": "Compare reviewed labels with an adjudicated reference. Report per-theme false negatives and disagreements. Inspect all comments where a sensitive flag was missed.",
             "outcome": "Record correct labels, rare-theme misses and median total minutes per accepted batch, including verification and correction. Separate performance on deliberately enriched cases from natural prevalence.",
             "stop": "Illustrative rule for a larger trial: zero missed critical flags after review, reviewed precision and recall at least as high as the usual workflow, and at least 10% lower median total time. Pause if a sensitive comment leaves the approved environment."
-          }
+          },
+          "competencyLinks": [
+            {
+              "id": "analytics",
+              "reason": "Classify open responses and measure agreement with human reviewers."
+            },
+            {
+              "id": "tools",
+              "reason": "Give the model a codebook and examples that distinguish similar themes."
+            }
+          ]
         },
         {
           "id": "interpret-feedback",
@@ -1091,7 +1254,17 @@
             "Trace examples and exceptions to the source.",
             "Compare the original comments with the final summary for missing minority or high-severity concerns."
           ],
-          "gradeRationale": "The audit directly tests loss of themes in employee summaries. It measures a risk. It does not test whether an assisted analyst better judges whose experience a theme represents or which follow-up to choose."
+          "gradeRationale": "The audit directly tests loss of themes in employee summaries. It measures a risk. It does not test whether an assisted analyst better judges whose experience a theme represents or which follow-up to choose.",
+          "competencyLinks": [
+            {
+              "id": "experience",
+              "reason": "Check whose views a summary represents and which voices it leaves out."
+            },
+            {
+              "id": "insights",
+              "reason": "Explain which conclusions leaders can reasonably draw from voluntary feedback."
+            }
+          ]
         },
         {
           "id": "analyze-interviews",
@@ -1167,6 +1340,16 @@
             "Verify consent, access and redaction.",
             "Trace candidate themes to individual passages.",
             "Compare with a researcher’s independent interpretation."
+          ],
+          "competencyLinks": [
+            {
+              "id": "analytics",
+              "reason": "Test themes against interview passages and actively look for counterexamples."
+            },
+            {
+              "id": "experience",
+              "reason": "Identify the experiences behind a reported pattern and decide what to ask next."
+            }
           ]
         }
       ]
@@ -1174,8 +1357,117 @@
     {
       "id": "analysis",
       "title": "Workforce analysis",
-      "summary": "Model workforce demand, evaluate selection systems and test whether a change helped.",
+      "summary": "Explain changes, forecast outcomes and test whether a decision or intervention made a difference.",
       "skills": [
+        {
+          "id": "diagnose-changes",
+          "title": "Explain a change in a workforce metric",
+          "description": "Break a change in an overall rate into shifts in the workforce mix and changes within comparable groups.",
+          "assessment": "Turnover can rise from 7% to 9% while it falls in both teams. Suppose one team’s rate drops from 5% to 4% and the other’s from 15% to 14%. As the second team’s share of the workforce grows from 20% to 50%, the mix adds three percentage points and the lower rates remove one.",
+          "aiUse": "Give the assistant approved group totals and definitions. Ask for a table showing each team’s contribution and a list of changes in coverage or coding that could distort the comparison.",
+          "outputCheck": "Rebuild both rates from counts. For each team, multiply the change in its share of the denominator by its average rate across periods, then multiply its rate change by its average share. Check that the two columns sum to the overall change.",
+          "evidence": [
+            {
+              "title": "AD-Bench: A Real-World, Trajectory-Aware Advertising Analytics Benchmark for LLM Agents",
+              "author": "Hu et al.",
+              "year": 2026,
+              "url": "https://arxiv.org/abs/2602.14257v2",
+              "kind": "Business analytics benchmark",
+              "finding": "Claude Opus 4.7 answered 82.9% of 111 advertising requests involving a filtered metric or comparison correctly on a single run. On 83 requests requiring a judgment across several conditions, it scored 61.4%.",
+              "limit": "Gemini 3.1 Pro judged answers against expert references on one advertising platform. Week-over-week comparisons cover only part of the work involved in explaining a turnover change.",
+              "design": "Tool-assisted benchmark on 225 advertising requests",
+              "vendorAuthored": "yes",
+              "developerEvaluated": true,
+              "provenance": "The authors list Tencent. They tested Tencent’s HY-3.0 alongside external models using the same advertising tools. The reported scores are for Anthropic’s Claude.",
+              "provenanceUrl": "https://arxiv.org/pdf/2602.14257v2",
+              "publicationStatus": "Preprint",
+              "model": "Claude Opus 4.7 with nine advertising tools · multiple comparison systems",
+              "role": "Assistance evidence",
+              "directness": "Adjacent task",
+              "freshness": "Current",
+              "freshnessNote": "The June 2026 revision tests 2026 models on a specific tool set. The mix of requests and the data available to each tool affect the scores.",
+              "doi": "10.48550/arXiv.2602.14257",
+              "evaluationDate": "Exact model run date unverified"
+            },
+            {
+              "title": "Ice Cream Doesn't Cause Drowning: Benchmarking LLMs Against Statistical Pitfalls in Causal Inference",
+              "author": "Du et al. · ICLR",
+              "year": 2026,
+              "url": "https://arxiv.org/abs/2505.13770v3",
+              "kind": "Statistical reasoning benchmark",
+              "finding": "On five simulated datasets where the aggregate association reversed within groups, GPT-4.1 earned 25.71% of the available rubric points with direct prompting and 62.29% when it wrote code and interpreted the results. Each dataset had five levels of prompting.",
+              "limit": "GPT-4o graded whether models recognized the confounder and the reversal. A partial-credit score on Simpson’s paradox cannot tell us how often a turnover explanation will be right.",
+              "design": "Direct and code-assisted prompting on simulated data",
+              "vendorAuthored": "no",
+              "developerEvaluated": true,
+              "provenance": "University of Minnesota and University of Chicago researchers designed and tested a code-assisted workflow that ran the models’ programs and returned results for interpretation.",
+              "provenanceUrl": "https://arxiv.org/pdf/2505.13770v3",
+              "publicationStatus": "Peer-reviewed",
+              "model": "GPT-4.1 and nine other models · GPT-4o grader",
+              "role": "Assistance evidence",
+              "directness": "Adjacent task",
+              "freshness": "Historical",
+              "freshnessNote": "The 2026 conference paper reports results for an earlier generation of models. Repeat the reversal test with the assistant and code environment in use.",
+              "doi": "10.48550/arXiv.2505.13770",
+              "evaluationDate": "Exact model run date unverified"
+            },
+            {
+              "title": "Labor Force Participation: Recent Developments and Future Prospects",
+              "author": "Aaronson et al. · Brookings Papers on Economic Activity",
+              "year": 2014,
+              "url": "https://www.brookings.edu/articles/labor-force-participation-recent-developments-and-future-prospects/",
+              "kind": "Labor force decomposition",
+              "finding": "The authors’ adjusted US participation rate fell 2.8 percentage points from the fourth quarter of 2007 to the second quarter of 2014. They attributed 1.3 points of that decline to population aging by weighting monthly changes in group shares by average participation rates.",
+              "limit": "The calculation describes the contribution of a changing population mix. It cannot explain why participation changed within groups or why an employee left.",
+              "observedPeriod": "US Current Population Survey · 2007 Q4 to 2014 Q2 for this comparison",
+              "design": "Monthly shift-share decomposition by age and sex",
+              "vendorAuthored": "no",
+              "developerEvaluated": false,
+              "provenance": "Federal Reserve Board and Federal Reserve Bank of Cleveland economists applied a shift-share calculation to survey data. The cited calculation describes a population change without evaluating an assistant.",
+              "provenanceUrl": "https://www.brookings.edu/wp-content/uploads/2016/07/Fall2014BPEA_Aaronson_et_al.pdf",
+              "publicationStatus": "Published journal article",
+              "model": "Not applicable · no generative model evaluated",
+              "role": "Context",
+              "directness": "Adjacent task",
+              "freshness": "Enduring",
+              "freshnessNote": "The weighting method still applies to comparable groups and periods. The numerical contributions belong to the historical US population.",
+              "doi": "10.1353/eca.2014.0015"
+            }
+          ],
+          "verdict": "Pilot AI for a breakdown of the change. Treat proposed causes as questions for follow-up.",
+          "evidenceSummary": "In an advertising benchmark, Claude Opus 4.7 answered more questions correctly on filtered metrics and comparisons than on judgments involving several conditions. In simulations, code execution helped GPT-4.1 spot reversals between overall and subgroup patterns. Neither study tested turnover analysis.",
+          "grade": "C",
+          "gradeRationale": "The benchmarks test comparisons and reasoning about aggregate reversals. Neither checks an assisted analyst’s breakdown of a workforce rate against known contributions from team size and turnover.",
+          "stance": "Pilot first",
+          "risk": "Validity",
+          "lastReviewed": "2026-12-11",
+          "failureMode": "A briefing blames a new manager for rising turnover even though rates fell in every team and more people now work in the team with historically higher turnover.",
+          "starterPrompt": "Check whether these periods use the same exit definition, team boundaries and denominator. For comparable teams, use two-period average rates and shares to separate mix and within-team changes. Show percentage points and flag any unexplained difference. List questions for follow-up.",
+          "checklist": [
+            "Match event definitions, population, dates and team boundaries.",
+            "Use each team’s share of the rate denominator as its weight.",
+            "Reconcile both contributions to the total before rounding.",
+            "Flag sparse groups and separate hypotheses from measured changes."
+          ],
+          "pilot": {
+            "question": "Can an assistant help explain a turnover change faster without missing a reversal or inventing a cause?",
+            "input": "Prepare six synthetic pairs of quarterly tables with voluntary exits and opening headcounts by team. Include a pure mix shift, a reversal and a reorganization with no way to match old teams to new ones. Keep reference calculations and reasons to withhold comparisons for review.",
+            "baseline": "Two analysts each review all six pairs once. Randomize AI assistance to three pairs per analyst, with opposite methods on each pair. Give both the same weighting rule and definitions.",
+            "check": "A reviewer blind to method checks the component signs and percentage points against the reference, verifies that incompatible groups were flagged and checks each claim against the supplied facts.",
+            "outcome": "Count correct breakdowns, justified refusals to compare, unsupported explanations and total minutes including review, corrections and discarded drafts.",
+            "stop": "Stop if a causal claim or a misleading comparison survives review. Try more cases only if all six assisted reports reach the correct conclusion, every comparable total reconciles and total effort falls."
+          },
+          "competencyLinks": [
+            {
+              "id": "analytics",
+              "reason": "Separate a shift in workforce composition from changes within comparable groups."
+            },
+            {
+              "id": "measurement",
+              "reason": "Check whether a change in the denominator or definition explains the apparent movement."
+            }
+          ]
+        },
         {
           "id": "forecast-demand",
           "title": "Forecast workforce demand",
@@ -1248,6 +1540,125 @@
             "Define demand, unit and horizon.",
             "Check for leakage across forecast dates.",
             "Report error against the baseline."
+          ],
+          "competencyLinks": [
+            {
+              "id": "planning",
+              "reason": "Estimate future staffing needs under alternative assumptions."
+            },
+            {
+              "id": "analytics",
+              "reason": "Backtest demand estimates against data held out from the forecast."
+            }
+          ]
+        },
+        {
+          "id": "predict-outcomes",
+          "title": "Build and validate predictive models",
+          "description": "Estimate the probability of a defined workforce outcome for a group and test those probabilities on later periods.",
+          "assessment": "Suppose a model gives sites a 20% chance of exceeding a turnover threshold next quarter. Across enough similar predictions, about one in five should cross it. A model can rank sites correctly and still overstate that risk.",
+          "aiUse": "Ask an assistant to draft model code and tests from an approved site-level schema. Have an analyst set the event, horizon and information cutoff, then check when each input first became available.",
+          "outputCheck": "Freeze the model before revealing later outcomes. Compare its mean squared probability error (Brier score) with a simple baseline. In each risk band, report the number of predictions, mean probability and observed event rate. Check uncertainty and differences across site types.",
+          "evidence": [
+            {
+              "title": "RelAgent: LLM Agents as Data Scientists for Relational Learning",
+              "author": "Huang et al. · NeurIPS",
+              "year": 2026,
+              "url": "https://arxiv.org/abs/2605.07840v2",
+              "kind": "Predictive modeling benchmark",
+              "finding": "An agent wrote SQL features and selected models on 12 RelBenchV1 classification tasks with chronological splits. Average test AUROC was 0.7838 with GPT-5.2 and 0.7600 with DeepSeek V4 Pro. Without validation feedback, the GPT-5.2 workflow scored 0.6686.",
+              "limit": "AUROC measures how well the model ranks cases. It cannot establish that predicted probabilities match observed rates or that a workforce analyst benefits from the agent.",
+              "design": "Held-out classification tests with and without iterative validation",
+              "vendorAuthored": "no",
+              "developerEvaluated": true,
+              "provenance": "Researchers at Oxford, TU Wien, AITHYRA and KAIST developed RelAgent and tested its SQL feature generation and model selection against alternative workflows.",
+              "provenanceUrl": "https://arxiv.org/pdf/2605.07840v2",
+              "publicationStatus": "Peer-reviewed",
+              "model": "RelAgent with GPT-5.2 · DeepSeek V4 Pro and Qwen3-32B comparisons",
+              "role": "Assistance evidence",
+              "directness": "Adjacent task",
+              "freshness": "Current",
+              "freshnessNote": "The October 2026 revision includes a 2026 DeepSeek V4 Pro run. The comparison without validation feedback applies to the GPT-5.2 setup.",
+              "doi": "10.48550/arXiv.2605.07840",
+              "evaluationDate": "Exact model run date unverified"
+            },
+            {
+              "title": "GRACE-DS: a Guarded Reward-guided Agent Correction Environment in Data Science",
+              "author": "Tsymbalov et al. · EMNLP Industry Track",
+              "year": 2026,
+              "url": "https://aclanthology.org/2026.emnlp-industry.244/",
+              "kind": "Model development benchmark",
+              "finding": "Across eight models and ten tabular tasks, hidden checks flagged critical errors in 34 of 480 runs that restarted with a matched call budget. All 34 involved leakage. A workflow with structured feedback and iterative corrections had one critical error in 480 runs.",
+              "limit": "The checks targeted specified errors in a controlled environment. They cannot detect every field that entered a local HR system too late to support a prediction.",
+              "design": "Repeated comparison of agent workflows with hidden validation checks",
+              "vendorAuthored": "no",
+              "developerEvaluated": true,
+              "provenance": "ITMO University and HSE University researchers developed GRACE-DS and evaluated their own structured correction workflow against alternative ways to run external models.",
+              "provenanceUrl": "https://aclanthology.org/2026.emnlp-industry.244.pdf",
+              "publicationStatus": "Peer-reviewed",
+              "model": "Eight models including GPT-5.4, Gemini 3.1 Pro and DeepSeek V4 Pro",
+              "role": "Assistance evidence",
+              "directness": "Adjacent task",
+              "freshness": "Current",
+              "freshnessNote": "The study tested 2026 models with specific feedback and enforcement rules. Repeat leakage checks against the actual data history and validation code.",
+              "doi": "10.18653/2026.emnlp-industry.244",
+              "evaluationDate": "Exact model run date unverified"
+            },
+            {
+              "title": "Explainable AI for employee turnover prediction: a SHAP-based intelligent analytics approach",
+              "author": "Jia · Scientific Reports",
+              "year": 2026,
+              "url": "https://doi.org/10.1038/s41598-026-60901-3",
+              "kind": "Turnover prediction study",
+              "finding": "On IBM’s fictional dataset of 1,470 employee records, XGBoost achieved a test AUROC of 0.773. The estimated difference from logistic regression was −0.030 with a 95% confidence interval from −0.082 to 0.022.",
+              "limit": "This comparison used synthetic individual records. It cannot establish performance on future site-level outcomes, and the study did not evaluate a generative assistant.",
+              "design": "Held-out classification comparison with paired bootstrap intervals",
+              "vendorAuthored": "no",
+              "developerEvaluated": true,
+              "provenance": "The sole author lists the Capital University of Economics and Business and developed and evaluated the SHAP analysis protocol around the turnover models.",
+              "provenanceUrl": "https://www.nature.com/articles/s41598-026-60901-3",
+              "publicationStatus": "Peer-reviewed",
+              "model": "XGBoost, logistic regression, random forest and LightGBM · no generative assistant",
+              "role": "Context",
+              "directness": "HR task",
+              "freshness": "Enduring",
+              "freshnessNote": "Comparing a complex model with a simple one and reporting uncertainty remain useful checks. The scores are specific to fictional records.",
+              "doi": "10.1038/s41598-026-60901-3"
+            }
+          ],
+          "verdict": "Pilot AI for model building and validation on aggregate data. Exclude individual scoring and personnel decisions.",
+          "evidenceSummary": "In one benchmark, validation feedback helped an agent rank cases more accurately. In another, a workflow with feedback and revisions had fewer critical errors. A separate study on fictional employee records found no clear advantage for a complex turnover model over logistic regression.",
+          "grade": "C",
+          "gradeRationale": "The agent studies check predictive performance and errors on other datasets. The turnover study compares conventional models. None measures whether assisted analysts produce better calibrated workforce probabilities on later periods.",
+          "stance": "Pilot first",
+          "risk": "Accuracy",
+          "lastReviewed": "2026-12-11",
+          "failureMode": "A departure field was backfilled after quarter-end. Using it in the historical model makes the test look excellent, but the field is empty when a new prediction is due.",
+          "starterPrompt": "Using this site-level schema and prediction date, draft a logistic model for next quarter’s turnover threshold. Reject fields unavailable on that date. Fit preprocessing on training data only. Compare against the training event rate and return code for a calibration table and Brier scores on a later period.",
+          "checklist": [
+            "Specify the group, event, horizon and prediction date.",
+            "Verify when inputs and training outcomes became available.",
+            "Reserve later periods for testing and freeze all modeling choices first.",
+            "Compare error and calibration with a simple baseline across groups.",
+            "Keep individual scores and personnel decisions outside the workflow."
+          ],
+          "pilot": {
+            "question": "Can an assistant reduce the work needed to build a site-level risk model that passes an independent time-based test?",
+            "input": "Prepare six synthetic panels with 100 sites over 12 quarters. Predict whether voluntary exits exceed 5% of opening headcount next quarter. Include delayed data and a backfilled exit field. Reserve the last four outcome quarters and independent reference results for scoring.",
+            "baseline": "Two analysts implement the same logistic model, fixed predictors and training event-rate baseline. Randomize AI assistance to three panels per analyst with opposite methods on each. Set probability bands and numerical tolerances in advance.",
+            "check": "A reviewer blind to method audits timestamps, training labels and preprocessing. The reviewer runs each frozen script on the reserved quarters and checks its predictions, both Brier scores and observed rates by probability band against the reference.",
+            "outcome": "Compare valid runs, missed leakage, score discrepancies and total minutes including review, fixes and discarded runs. Record whether the model beat the event-rate baseline separately from time saved.",
+            "stop": "Stop on leakage or individual scoring. Try new panels only if all six assisted scripts reproduce the reference within tolerance and take less total time. Keep the model out of personnel decisions."
+          },
+          "competencyLinks": [
+            {
+              "id": "analytics",
+              "reason": "Test predictions on later data and check whether predicted risks match observed rates."
+            },
+            {
+              "id": "ethics",
+              "reason": "Check which groups bear the cost of prediction errors before acting on a model."
+            }
           ]
         },
         {
@@ -1300,6 +1711,16 @@
             "Hold shortlist size constant.",
             "Report outcome availability and subgroup sizes.",
             "Have an analyst reproduce the comparison."
+          ],
+          "competencyLinks": [
+            {
+              "id": "analytics",
+              "reason": "Compare hiring rules against later outcomes while accounting for missing observations."
+            },
+            {
+              "id": "ethics",
+              "reason": "Identify who is excluded from the data used to assess a selection rule."
+            }
           ]
         },
         {
@@ -1441,6 +1862,12 @@
             "Check confounding, overlap and spillovers.",
             "Show uncertainty and sensitivity to assumptions.",
             "Record the preferred design independently, then explain any change prompted by AI."
+          ],
+          "competencyLinks": [
+            {
+              "id": "analytics",
+              "reason": "Choose a credible comparison for what would have happened without the program."
+            }
           ]
         },
         {
@@ -1540,14 +1967,24 @@
             "check": "Run held-out tests in the same environment for both methods. Inspect missing-data assumptions, joins and statistical defaults. Reviewers receive code without an explicit method label.",
             "outcome": "Report first-pass and final test outcomes, failed cases, material errors and median total minutes per accepted solution including prompts, debugging and review.",
             "stop": "Illustrative rule for a larger trial: all accepted solutions pass the independent tests, zero material errors survive review and median total time is at least 15% lower. Stop any run that reads or writes outside the approved inputs and outputs."
-          }
+          },
+          "competencyLinks": [
+            {
+              "id": "analytics",
+              "reason": "Turn analytical choices into reproducible calculations and test the results."
+            },
+            {
+              "id": "tools",
+              "reason": "Provide a small test case and check the returned code against an independent answer."
+            }
+          ]
         }
       ]
     },
     {
       "id": "delivery",
       "title": "Reporting & adoption",
-      "summary": "Make findings legible and help managers use them in a specific decision.",
+      "summary": "Build charts and dashboards, explain the findings and help managers use them.",
       "skills": [
         {
           "id": "build-charts",
@@ -1666,7 +2103,117 @@
             "check": "Reviewers see charts without method labels. Compare plotted values, units, sort order and axes with the reference. Ask a reader to state the intended comparison unaided.",
             "outcome": "Count accepted charts, substantive corrections and successful reader interpretations. Compare median total time per accepted chart, including fact-checking and revisions.",
             "stop": "Illustrative rule for expanding the pilot: zero material chart errors survive review, at least 9 of 10 assisted charts are read correctly, and median total time falls by at least 10%. Withhold any chart with a privacy or denominator error."
-          }
+          },
+          "competencyLinks": [
+            {
+              "id": "insights",
+              "reason": "Choose a comparison and visual design that make the decision clear."
+            }
+          ]
+        },
+        {
+          "id": "validate-dashboards",
+          "title": "Build and maintain dashboards",
+          "description": "Build a recurring workforce view and keep its figures, filters and access rules correct as data and reporting lines change.",
+          "assessment": "Pilot AI on a copy with synthetic records. Before publishing, have the dashboard owner check each manager’s view against independent totals and the approved access rules.",
+          "evidence": [
+            {
+              "title": "DashArena: Benchmarking LLMs on Interactive Analytic Dashboard Generation",
+              "author": "Wang & Deng",
+              "year": 2026,
+              "url": "https://arxiv.org/abs/2608.10567",
+              "kind": "Interactive dashboard benchmark",
+              "finding": "The authors selected 30 generated dashboards that loaded and replayed without errors. Manual inspection found defects in 21. One dashboard showed a comparison group as zero after a filter removed it.",
+              "limit": "The researchers chose these 30 examples as controls in a larger audit. The count cannot estimate a reporting team’s error rate or show whether assistance improves dashboard maintenance.",
+              "design": "Browser replay, manual defect audit and comparison with human judgments",
+              "vendorAuthored": "no",
+              "developerEvaluated": true,
+              "provenance": "Both authors list Zhejiang University. They tested seven external generators and also built and evaluated DashJudge-8B against human preferences. The defect count comes from their manual audit.",
+              "provenanceUrl": "https://arxiv.org/pdf/2608.10567",
+              "publicationStatus": "Preprint",
+              "model": "GPT-5.5, Claude Opus 4.6, GLM-5.2, Gemini 3.5 Flash, DeepSeek V4 Pro, Kimi K2.7 Code and Grok 4.3",
+              "role": "Assistance evidence",
+              "directness": "Adjacent task",
+              "freshness": "Current",
+              "freshnessNote": "The August 2026 preprint tests 2026 models on interactive web dashboards. It covers the generated pages and their controls, with no live HR data connection.",
+              "doi": "10.48550/arXiv.2608.10567",
+              "evaluationDate": "Exact model run date unverified"
+            },
+            {
+              "title": "Data refresh in Power BI",
+              "author": "Microsoft",
+              "year": 2026,
+              "url": "https://learn.microsoft.com/en-us/power-bi/connect-data/refresh-data",
+              "kind": "Product documentation",
+              "finding": "Power BI can mark a refresh as completed with warnings. With DirectQuery, dashboard tiles can update on a separate schedule from queries to the underlying data.",
+              "limit": "Refresh behavior depends on storage mode and configuration. This guidance gives no estimate of how often viewers see stale values.",
+              "design": "Technical guidance on refresh modes and history",
+              "vendorAuthored": "yes",
+              "developerEvaluated": false,
+              "provenance": "Microsoft documents refresh behavior in its own Power BI service. The page describes product operation without a performance evaluation.",
+              "provenanceUrl": "https://learn.microsoft.com/en-us/power-bi/connect-data/refresh-data#refresh-completed-with-warnings",
+              "publicationStatus": "Grey literature",
+              "model": "Not applicable · no generative model evaluated",
+              "role": "Context",
+              "directness": "Context only",
+              "freshness": "Enduring",
+              "freshnessNote": "Compare what a viewer sees with the dated source after a refresh. Recheck the schedule and cache settings for the deployed version."
+            },
+            {
+              "title": "Row-level security (RLS) with Power BI",
+              "author": "Microsoft",
+              "year": 2026,
+              "url": "https://learn.microsoft.com/en-us/fabric/security/service-admin-row-level-security",
+              "kind": "Product documentation",
+              "finding": "Within a Power BI workspace, row-level restrictions apply to Viewers. Admins, Members and Contributors retain wider access. The Test as role feature cannot display dashboards for testing.",
+              "limit": "These details apply to Power BI workspace roles. The documentation does not verify how a particular employer assigns access or what each manager can see.",
+              "design": "Technical guidance on role assignment and validation",
+              "vendorAuthored": "yes",
+              "developerEvaluated": false,
+              "provenance": "Microsoft describes access controls and test limitations for its own product. This is documentation with no comparison of assisted and unassisted work.",
+              "provenanceUrl": "https://learn.microsoft.com/en-us/fabric/security/service-admin-row-level-security#validate-the-role-within-the-power-bi-service",
+              "publicationStatus": "Grey literature",
+              "model": "Not applicable · no generative model evaluated",
+              "role": "Context",
+              "directness": "Context only",
+              "freshness": "Enduring",
+              "freshnessNote": "Check the published view with accounts that have the intended permissions. Confirm current role behavior in the service your team uses."
+            }
+          ],
+          "outputCheck": "After refresh, compare the displayed date, total and filtered headcounts with a separate count of distinct people from the same source snapshot. Use test accounts to verify what each manager can see, drill into and export.",
+          "evidenceSummary": "In a selected sample of 30 generated dashboards that ran without errors, reviewers found defects in 21. One displayed a missing comparison as zero. This targeted audit cannot tell us how common such defects are in workforce dashboards.",
+          "aiUse": "Give an assistant a synthetic workforce table, the headcount definition and a list of permitted views. Ask it to draft the measure, filter logic and tests for a team transfer.",
+          "verdict": "Pilot AI for dashboard changes. Check the refreshed figures and permissions as each viewer before release.",
+          "grade": "C",
+          "gradeRationale": "DashArena evaluated interactive dashboards generated from data and instructions. It did not test analysts maintaining workforce reports across refreshes and permission changes. The two product guides describe controls without measuring the effect of AI assistance.",
+          "stance": "Pilot first",
+          "risk": "Privacy",
+          "lastReviewed": "2026-12-11",
+          "failureMode": "After a transfer, the company total still balances, but the former manager can drill into the employee’s current record.",
+          "starterPrompt": "Use these synthetic snapshots and access rules to draft a month-end headcount measure and team filter. List tests before and after the transfer. Include a stale refresh, a cleared filter and a manager who must lose access. Flag missing rules.",
+          "checklist": [
+            "Check the visible data date and a changed value after refresh.",
+            "Apply and clear filters, then reconcile each view to the source.",
+            "Test allowed and denied access, including details and exports."
+          ],
+          "pilot": {
+            "question": "Can assisted dashboard changes save time without missing stale figures, incorrect counts or access errors?",
+            "input": "Prepare ten dashboard changes in a test workspace with synthetic month-end snapshots and manager accounts. Plant one fault in each of eight cases, two each for stale values, ignored filters, double counting and access to another team. Leave two clean. Keep independent figures and permissions for scoring.",
+            "baseline": "Two analysts implement each change on separate copies. Randomize order and assign opposite methods per case. Each analyst does five changes with AI and five with the usual tools alone. Log the tool, model version and date.",
+            "check": "Reviewers who cannot see the method refresh each copy, apply and reset filters, and check totals, details and exports as each manager. Record faults and release decisions before comparing with the hidden answers.",
+            "outcome": "Count seeded faults caught, clean cases blocked and incorrect releases. For each pair, subtract assisted minutes from usual minutes. Include drafting, tests, review, fixes and retesting, even for blocked cases.",
+            "stop": "Stop if a reviewer clears a view with unauthorized access, stale data or a wrong count. Expand only if assisted runs catch all eight faults, clear both clean cases and show a positive median time saving across the ten pairs."
+          },
+          "competencyLinks": [
+            {
+              "id": "insights",
+              "reason": "Make sure managers see the intended measure after filtering and refreshing a dashboard."
+            },
+            {
+              "id": "automation",
+              "reason": "Check whether a scheduled refresh published complete, up-to-date figures."
+            }
+          ]
         },
         {
           "id": "write-briefs",
@@ -1787,6 +2334,16 @@
             "Retain material uncertainty and privacy rules.",
             "Check the manager can identify the decision.",
             "Ask the manager what decision the brief supports and what uncertainty remains."
+          ],
+          "competencyLinks": [
+            {
+              "id": "insights",
+              "reason": "Explain the finding, its uncertainty and the action it can support."
+            },
+            {
+              "id": "tools",
+              "reason": "Constrain the draft to approved numbers and identify claims the source does not support."
+            }
           ]
         },
         {
@@ -1862,6 +2419,12 @@
             "Validate against the metric handbook.",
             "Check manager comprehension using a case.",
             "Track escalations and corrected advice."
+          ],
+          "competencyLinks": [
+            {
+              "id": "insights",
+              "reason": "Check how managers interpret the finding and whether it changes their next action."
+            }
           ]
         }
       ]
@@ -1869,7 +2432,7 @@
     {
       "id": "governance",
       "title": "Governance & assurance",
-      "summary": "Check fairness, protect employee information and monitor whether AI helps in practice.",
+      "summary": "Protect people, check for unfair outcomes and monitor AI systems and their impact.",
       "skills": [
         {
           "id": "audit-fairness",
@@ -1963,6 +2526,16 @@
             "Confirm pairs differ only as intended.",
             "Recalculate outcomes at the actual threshold.",
             "Examine small subgroups and uncertainty."
+          ],
+          "competencyLinks": [
+            {
+              "id": "ethics",
+              "reason": "Test for different treatment of otherwise comparable people."
+            },
+            {
+              "id": "ai-governance",
+              "reason": "Set a rule for escalating disparities before an automated process is released."
+            }
           ]
         },
         {
@@ -2050,6 +2623,128 @@
             "Use approved data handling and access.",
             "Review combinations of indirect identifiers.",
             "Obtain an authorized release decision."
+          ],
+          "competencyLinks": [
+            {
+              "id": "ethics",
+              "reason": "Assess whether a recipient could identify an employee from the released material."
+            },
+            {
+              "id": "ai-governance",
+              "reason": "Require human approval before releasing employee data processed with AI."
+            }
+          ]
+        },
+        {
+          "id": "monitor-systems",
+          "title": "Deploy and monitor AI workflows",
+          "description": "Roll out a People Analytics assistant in stages, check for drift in its answers and access controls, and reverse a faulty update.",
+          "grade": "C",
+          "stance": "Pilot first",
+          "risk": "Accuracy",
+          "verdict": "Test each update against approved cases and keep a person responsible for release and rollback.",
+          "assessment": "Start with a read-only assistant for approved workforce metrics. Run it alongside the current service without showing its answers to users. Limit the first release to designated reviewers. Expand access only after the owner has checked the results and rehearsed recovery.",
+          "aiUse": "Ask a separate assistant to draft regression tests from the release rules and flag changes between old and new answers. Have an analyst verify the flags and inspect a sample of answers the assistant cleared.",
+          "failureMode": "After a source update the assistant silently switches from people to positions. Its answers still look plausible, and a second model approves them.",
+          "outputCheck": "After each model, prompt, source or permission change, replay fixed cases and check figures against approved reports. Each week, sample recent answers by question type and role. Compare errors with the release baseline and investigate changes in the mix of requests.",
+          "starterPrompt": "Use this synthetic release specification to draft tests for a changed metric definition, an outdated source and a restricted team. Compare the two sets of answers against the rules. Quote the evidence for each flag and mark uncertain cases for human review. Leave the release decision to the owner.",
+          "checklist": [
+            "Name the release owner and record versions of the model, prompt, data and access rules.",
+            "Set error limits and specify which failures block a release.",
+            "Repeat regression tests after every change, including tests for requests the system must refuse.",
+            "Review both flagged and unflagged answers before widening access and on a fixed schedule afterward.",
+            "Restore the last approved version or switch to manual reporting if a critical check fails. Verify recovery."
+          ],
+          "pilot": {
+            "question": "Can an assistant help reviewers catch a faulty update before it reaches users?",
+            "input": "Create six simulated updates to a read-only headcount assistant. Two preserve correct behavior. Four introduce one fault each, covering a stale month, people counted twice for holding two jobs, a missing team and a restricted figure shown to the wrong role. Keep the fault list and expected decisions private.",
+            "baseline": "Two analysts each design checks and decide whether to release all six updates in random order. Assign three updates per analyst with AI help and three without it, using opposite methods per update. Give both the same approved definitions, access rules, test accounts and time budget.",
+            "check": "Run fixed questions and fresh synthetic requests three times per version. Have analysts restore the prior version after each blocked update. A reviewer blind to method checks the release decisions against the hidden cases and verifies recovery.",
+            "outcome": "Compare missed faults, clean releases blocked, time to detect each fault and successful rollbacks. Include test writing, false alarms, corrections, rejected suggestions and review in total staff time.",
+            "stop": "Stop if either analyst clears a restricted disclosure or cannot restore safe service. Extend the simulation only if assisted review blocks all four faulty updates, clears both clean updates and reduces errors or total time."
+          },
+          "evidenceSummary": "Coding agents passed many individual checks while leaving deployment tasks unfinished. At Netflix, weekly human review found problems even when an AI reviewer met its agreement target. Neither study established that an AI-assisted release decision protects workforce reports.",
+          "gradeRationale": "Researchers tested assistance with implementation and with reviewing generated answers in other settings. A separate model comparison illustrates regression risk. None tested whether assisted reviewers can safely release and monitor a PA assistant.",
+          "lastReviewed": "2026-12-11",
+          "evidence": [
+            {
+              "title": "MLOps-Bench: Benchmarking AI Agents on Production ML Engineering in Real Repositories",
+              "author": "Tran et al. · Findings of EMNLP",
+              "year": 2026,
+              "url": "https://aclanthology.org/2026.findings-emnlp.1402/",
+              "kind": "Machine learning engineering benchmark",
+              "role": "Assistance evidence",
+              "directness": "Adjacent task",
+              "design": "Repository changes scored with executable tests",
+              "publicationStatus": "Peer-reviewed",
+              "model": "Codex with GPT-5.5, Claude Code with Sonnet or Opus 4.6 and three baseline agents",
+              "evaluationDate": "Exact run dates unverified · published October 2026",
+              "doi": "10.18653/2026.findings-emnlp.1402",
+              "finding": "In the published paper, Codex passed 68.7% of individual tests but passed the full test suite on only 31.2% of tasks. The 187 evaluation tasks included monitoring and release controls. The figures cover all task types.",
+              "limit": "These were constructed changes to public code repositories. Test scores do not establish that a team detected drift or restored service in a live deployment.",
+              "vendorAuthored": "yes",
+              "developerEvaluated": true,
+              "provenance": "Oracle researchers tested external coding products alongside their baseline agents built with LangGraph. Table 6 of the proceedings PDF and the authors’ repository report six agents. The online abstract lists five and gives different aggregate scores.",
+              "provenanceUrl": "https://aclanthology.org/2026.findings-emnlp.1402.pdf",
+              "dataUrl": "https://github.com/oracle-samples/mlops-bench",
+              "freshness": "Current",
+              "freshnessNote": "The tested coding agents include 2026 models. The rates apply to these repository versions, tools and tests."
+            },
+            {
+              "title": "The Lifecycle of LLM-as-a-Judge for Large-Scale Recommendation Explanations",
+              "author": "Kong et al.",
+              "year": 2026,
+              "url": "https://arxiv.org/abs/2608.18300v3",
+              "kind": "Field evaluation of an AI reviewer",
+              "role": "Assistance evidence",
+              "directness": "Adjacent task",
+              "design": "Weekly comparisons with human majority judgments during a field experiment",
+              "publicationStatus": "Workshop paper",
+              "model": "Netflix’s language model judges and explanation generators · model names withheld",
+              "observedPeriod": "Five-week mobile experiment · calendar dates undisclosed",
+              "evaluationDate": "Exact dates unverified · manuscript revised 31 August 2026",
+              "doi": "10.48550/arXiv.2608.18300",
+              "finding": "At Netflix, at least three people reviewed each of about 300 sampled recommendation explanations per week. The AI reviewer stayed within the team’s agreement limits throughout the experiment. Human reviewers still found confusing explanations that passed every mandatory check.",
+              "limit": "The team sampled explanations across outcomes and favored new titles. No online drift alert triggered retraining, so this study cannot establish that the recovery process worked in service.",
+              "vendorAuthored": "no",
+              "developerEvaluated": true,
+              "provenance": "The byline lists Netflix, a streaming service. Its researchers built and evaluated the internal AI reviewers that screened explanations for viewers. Section 7 reports the comparison with human judgments.",
+              "provenanceUrl": "https://arxiv.org/pdf/2608.18300v3",
+              "freshness": "Enduring",
+              "freshnessNote": "Weekly comparisons with human ratings are a useful check on automated review. The undisclosed model versions and field dates limit transfer of the observed agreement."
+            },
+            {
+              "title": "Test Before You Deploy: Governing Updates in the LLM Supply Chain",
+              "author": "Chishti, Oyinloye & Li",
+              "year": 2026,
+              "url": "https://arxiv.org/abs/2604.27789v1",
+              "kind": "Model update risk study",
+              "role": "Risk evidence",
+              "directness": "Adjacent task",
+              "design": "Exploratory comparison of seven model versions on 25 prompts",
+              "publicationStatus": "Workshop paper",
+              "model": "Seven Claude models including Haiku 3.5, Sonnet 4.5 and Opus 4.6 in the web interface",
+              "evaluationDate": "Exact run dates unverified · manuscript posted 30 April 2026",
+              "doi": "10.1145/3803437.3805535",
+              "finding": "Researchers ran each prompt three to five times per model. Some versions changed the requested JSON format or added unwanted text. Identical prompts could pass all checks in one run and fail in another.",
+              "limit": "The authors could see model names but could not fix the exact version or generation settings. The comparison illustrates variability. It does not show that an assistant can detect it for a deployment team.",
+              "vendorAuthored": "no",
+              "developerEvaluated": true,
+              "provenance": "Norwegian University of Science and Technology researchers tried their own release checks on Anthropic models. The researchers designed the checks and inspected responses. Claude supplied the outputs under test.",
+              "provenanceUrl": "https://arxiv.org/pdf/2604.27789v1",
+              "freshness": "Current",
+              "freshnessNote": "The comparison includes Claude Opus 4.6 from 2026. Recheck each deployed version because the web interface offered limited control over model settings."
+            }
+          ],
+          "competencyLinks": [
+            {
+              "id": "ai-governance",
+              "reason": "Set release checks, monitor failures and decide when to roll back a model update."
+            },
+            {
+              "id": "integration",
+              "reason": "Define where the deployed assistant hands off to a human reviewer."
+            }
           ]
         },
         {
@@ -2166,7 +2861,17 @@
             "Include review time and discarded drafts.",
             "Report projects started, accepted deliverables and resulting decisions separately."
           ],
-          "gradeRationale": "The experiment assessed access to a coding agent. Telemetry describes patterns of use. Neither evaluates whether an AI monitoring tool correctly captures effort, review and acceptance in a PA workflow."
+          "gradeRationale": "The experiment assessed access to a coding agent. Telemetry describes patterns of use. Neither evaluates whether an AI monitoring tool correctly captures effort, review and acceptance in a PA workflow.",
+          "competencyLinks": [
+            {
+              "id": "integration",
+              "reason": "Measure whether introducing AI changes the quality or total effort of a workflow."
+            },
+            {
+              "id": "ai-governance",
+              "reason": "Track review, rework and rejected outputs alongside the volume of use."
+            }
+          ]
         }
       ]
     }
@@ -2179,10 +2884,10 @@
       "note": "The operating model draws on data from over 270 companies and interviews in 20 organizations. Consulting, data science and research, listening, analytics at scale and adoption inform this map. The six areas are an independent grouping of work."
     },
     {
-      "title": "AIHR · T-Shaped HR Competency Model",
+      "title": "AIHR · T-Shaped HR Competency Model, fourth iteration",
       "year": 2026,
-      "url": "https://www.aihr.com/hr-competency-framework/",
-      "note": "AIHR’s fourth iteration connects broad HR competencies with specialist expertise. Its data literacy, business acumen, people advocacy and AI fluency informed the skills selected here. The page was updated in 2026."
+      "url": "https://www.aihr.com/hr-competency-model/#specialist_skills",
+      "note": "Select HR Technology & Analytics under Specialist Competencies. AIHR lists People Analytics & Data Science alongside nine other dimensions. This atlas uses those names and three dimensions from other domains. The choice of tasks, links between tasks and dimensions, and evidence grades are independent editorial judgments."
     },
     {
       "title": "O*NET OnLine · Industrial-Organizational Psychologists",
@@ -2201,6 +2906,86 @@
       "year": 2025,
       "url": "https://www.bls.gov/opub/mlr/2025/article/incorporating-ai-impacts-in-bls-employment-projections.htm",
       "note": "The Bureau of Labor Statistics describes how AI assumptions enter US employment projections. The relevant unit is an occupation, while the voting unit in this atlas is a visitor’s assessment of a team skill."
+    }
+  ],
+  "competencies": [
+    {
+      "id": "analytics",
+      "title": "People Analytics & Data Science",
+      "description": "Use workforce data to explain a change, assess a prediction or estimate what an intervention achieved.",
+      "domain": "HR Technology & Analytics"
+    },
+    {
+      "id": "foundations",
+      "title": "Data Foundations & Quality",
+      "description": "Prepare consistent records and make it possible to trace a figure back to its source.",
+      "domain": "HR Technology & Analytics"
+    },
+    {
+      "id": "measurement",
+      "title": "Metrics & Measurement Design",
+      "description": "Choose what to measure, specify the denominator and check whether an indicator captures the intended outcome.",
+      "domain": "HR Technology & Analytics"
+    },
+    {
+      "id": "insights",
+      "title": "Data Insights & Decision Support",
+      "description": "Turn an analysis into a comparison, explanation or recommendation a decision maker can use.",
+      "domain": "HR Technology & Analytics"
+    },
+    {
+      "id": "ethics",
+      "title": "Data Ethics, Privacy & Governance",
+      "description": "Check whose interests are at risk when data is collected, analyzed or shared.",
+      "domain": "HR Technology & Analytics"
+    },
+    {
+      "id": "automation",
+      "title": "Automation & Digital Services",
+      "description": "Make recurring work repeatable and check how the service behaves when an input changes or a run fails.",
+      "domain": "HR Technology & Analytics"
+    },
+    {
+      "id": "integration",
+      "title": "AI Solution Design & Integration",
+      "description": "Decide where an AI tool belongs in the work, who reviews its outputs and how to measure its contribution.",
+      "domain": "HR Technology & Analytics"
+    },
+    {
+      "id": "tools",
+      "title": "AI Tools & Interaction",
+      "description": "Give an assistant the right context and constraints, then check whether its output holds up.",
+      "domain": "HR Technology & Analytics"
+    },
+    {
+      "id": "ai-governance",
+      "title": "Digital & AI Governance",
+      "description": "Set controls on automated work, define who can approve it and know when to stop or reverse a change.",
+      "domain": "HR Technology & Analytics"
+    },
+    {
+      "id": "platforms",
+      "title": "HR Tech Platforms & Strategy",
+      "description": "Choosing HR platforms, evaluating vendors and setting a technology roadmap often sit with an HR technology team.",
+      "domain": "HR Technology & Analytics"
+    },
+    {
+      "id": "planning",
+      "title": "Strategic Workforce & Scenario Planning",
+      "description": "Compare demand scenarios with the roles and skills available today.",
+      "domain": "Business Transformation"
+    },
+    {
+      "id": "process",
+      "title": "Project & Process Excellence",
+      "description": "Decide which work to take on, where a process can fail and what a reliable handover requires.",
+      "domain": "Business Transformation"
+    },
+    {
+      "id": "experience",
+      "title": "Employee Experience Management",
+      "description": "Understand who raised a concern and what the organization should investigate next.",
+      "domain": "People Experience & Culture"
     }
   ]
 }

@@ -9,11 +9,11 @@ const top = query => findSkills(areas, query)[0]?.skill.id;
 test('everyday task words find the matching skill first', () => {
   assert.equal(top('SQL'), 'query-hr-data');
   assert.equal(top('survey items'), 'design-surveys');
-  assert.equal(top('attrition'), 'forecast-demand');
+  assert.equal(top('attrition'), 'predict-outcomes');
   assert.equal(top('python'), 'write-analysis-code');
   assert.equal(top('R'), 'write-analysis-code');
   assert.equal(top('pay gap'), 'audit-fairness');
-  assert.equal(top('dashboard'), 'build-charts');
+  assert.equal(top('dashboard'), 'validate-dashboards');
 });
 
 test('every query word must match, and empty or unknown queries return nothing', () => {
@@ -33,7 +33,12 @@ test('practitioner phrases, plurals and punctuated names lead to their intended 
     ['survey analysis', 'interpret-feedback'],
     ['employee comments', 'code-comments'],
     ['workforce forecasting', 'forecast-demand'],
-    ['HR dashboards', 'build-charts'],
+    ['HR dashboards', 'validate-dashboards'],
+    ['Power BI', 'validate-dashboards'],
+    ['why did turnover rise', 'diagnose-changes'],
+    ['predictive modelling', 'predict-outcomes'],
+    ['AI deployment', 'monitor-systems'],
+    ['data pipeline', 'automate-workflows'],
     ['headcount reporting', 'query-hr-data'],
     ['A/B test', 'estimate-impact'],
     ['O*NET', 'harmonize-jobs'],

@@ -1,10 +1,18 @@
 # People Analytics AI Atlas
 
-The atlas helps a People Analytics practitioner decide where to use generative assistance, what to pilot, and which outputs need an independent check. Edition 3.4 covers 22 skills in six areas, with 67 skill–source placements from 57 distinct publications and 18 worked feasibility pilots. All 13 skills marked “Pilot first” have a plan and an editable worksheet. It was reviewed on 11 December 2026. [Open the atlas](https://lstehlik2809.github.io/people-analytics-ai-atlas/)
+The atlas helps a People Analytics practitioner decide where to use generative assistance, what to pilot, and which outputs need an independent check. Edition 4.0 covers 27 skills in six areas, with 81 skill–source placements from 71 distinct publications and 23 worked feasibility pilots. All 18 skills marked “Pilot first” have a plan and an editable worksheet. It was reviewed on 11 December 2026. [Open the atlas](https://lstehlik2809.github.io/people-analytics-ai-atlas/)
 
 ## Evidence and reuse
 
 Find a task by name or by a familiar phrase such as “exit interviews”. Search runs in the browser, and returning from a skill restores the selection without putting the query in the URL. The workflow lets practitioners start with a work area. From scoping, it branches into workforce data and employee listening, then moves through analysis to delivery. Governance spans the project. Choosing an area reveals its skills. Switch to the comparison table to sort by evidence grade, recommendation, risk, reported AI use or pilot availability. Open the recommendation to read the verdict. Grades account for task fit, study design, measured outcomes and who evaluated the work. On every source card, `vendorAuthored` records the credited vendor affiliations and `developerEvaluated` records whether a developer tested their own tool or method in the cited comparison. The schema defines both fields, and the Methods table shows their overlap. [Read the rubric](https://lstehlik2809.github.io/people-analytics-ai-atlas/#methods/rubric)
+
+### AIHR specialist competencies
+
+The [competency view](https://lstehlik2809.github.io/people-analytics-ai-atlas/#map?view=competencies) groups the same tasks using [AIHR’s fourth T-Shaped HR Competency Model](https://www.aihr.com/hr-competency-model/#specialist_skills). It covers all ten dimensions in HR Technology & Analytics plus three from other domains. HR Tech Platforms & Strategy is shown as outside scope. The mapping reflects our reading of the work. AIHR provides the labels. The studies on the individual tasks support the evidence grades.
+
+Each skill’s first `competencyLinks` entry gives its primary dimension and rationale. Further entries are related dimensions. The [mapping CSV](https://lstehlik2809.github.io/people-analytics-ai-atlas/downloads/competencies.csv) includes one row per link and one scope note. Join its `skillId` to `skill_id` in the evidence table. To count each skill once, keep primary links only.
+
+Edition 4.0 adds five tasks and 14 publications. The 22 previous grades, recommendations, IDs and quick-poll responses are unchanged. The five additional tasks use the same v4 poll and disclosure thresholds. Earlier survey versions retain their original skill lists.
 
 ### How current is the evidence?
 
@@ -19,9 +27,11 @@ When selecting a freshness filter, a skill qualifies if any cited source carries
 
 ### Grading history
 
+The five additional skills in Edition 4.0 were reviewed separately using the same rubric. The second Astra Max session received the tasks and citations without the editorial grades. Both passes assigned C to all five. Cohen’s κ is undefined for identical constant ratings. The [review inputs](reviews/2026-12-11-new-skills/blind-packet.json), [first grades](reviews/2026-12-11-new-skills/editorial-grades.json) and [second reading](reviews/2026-12-11-new-skills/blind-ratings.json) are separate from the historical 22-skill comparison.
+
 Edition 3.1 included a consistency check between two AI-assisted assessments. A fresh Astra Max session graded all 22 tasks from the rubric and source citations. The published record compares the frozen grades before the editor settled disagreements. It includes exact agreement, unweighted Cohen’s κ, the grade frequencies and each decision. Edition 3.2 returned *Measure AI use and impact* to *No direct evidence*. The original inputs and Edition 3.1 decisions remain available in `reviews/2026-12-11-grades/`. [Consistency check](https://lstehlik2809.github.io/people-analytics-ai-atlas/reviews/2026-12-11-grades/) · [Release history](https://lstehlik2809.github.io/people-analytics-ai-atlas/#methods/history)
 
-The printable directory and skill profiles work without JavaScript. Each profile has a permanent URL and its own social preview. The release includes an evidence CSV, JSON Schema, editable pilot worksheets and skill-specific checklists. Use the tagged source data to reproduce this edition. [Printable directory](https://lstehlik2809.github.io/people-analytics-ai-atlas/skills/) · [CSV](https://lstehlik2809.github.io/people-analytics-ai-atlas/downloads/evidence.csv) · [Tagged dataset](https://github.com/lstehlik2809/people-analytics-ai-atlas/blob/atlas-2026-12-11-v3.4/evidence.json)
+The printable directory and skill profiles work without JavaScript. Each profile has a permanent URL and its own social preview. The release includes an evidence CSV, JSON Schema, editable pilot worksheets and skill-specific checklists. Use the tagged source data to reproduce this edition. [Printable directory](https://lstehlik2809.github.io/people-analytics-ai-atlas/skills/) · [CSV](https://lstehlik2809.github.io/people-analytics-ai-atlas/downloads/evidence.csv) · [Tagged dataset](https://github.com/lstehlik2809/people-analytics-ai-atlas/blob/atlas-2026-12-11-v4.0/evidence.json)
 
 ## Quick poll
 
@@ -33,14 +43,14 @@ A share or follow-up distribution requires 10 answers to that specific question.
 
 Cloudflare D1 stores the answers, the optional workplace answer, the collection month and a hash of the random code in `poll_responses`. The atlas collects no names, organization identifiers, email addresses or IP addresses. A shared, per-edge burst limit guards the submission route. Repeat visits by the same person remain possible. Earlier questionnaires (versions 1–3) remain stored and aggregated separately. [Current results API](https://people-analytics-ai-atlas-survey.ludek-stehlik.workers.dev/api/results?version=4)
 
-The poll card appears only after the live API confirms it accepts version 4. Until the Worker is redeployed, skill pages show evidence and results without a form that cannot save.
+The poll card appears only after the live API confirms it accepts version 4. During an outage, skill pages still show evidence and link to results.
 
 ## Build and verification
 
 1. Edit the root JS, CSS, HTML or `evidence.json`. GitHub Pages serves the root of `main`. Keep published skill IDs stable and register new IDs in the Worker.
-2. With Node 24, Python 3 and Pillow installed, run `python3 -m pip install -r scripts/publication/requirements.txt` if needed. Run `node scripts/build-atlas.mjs` to regenerate the static pages, social images, exports and content-hashed browser assets. Commit the generated files with the sources. The build updates only its marked asset block in the root HTML.
+2. With Node 24, Python 3 and Pillow installed, run `python3 -m pip install -r scripts/publication/requirements.txt` if needed. Run `node scripts/build-atlas.mjs` to regenerate the static pages, social images, exports and content-hashed browser assets. Commit the generated files with the sources. The build updates the marked assets and historical agreement summary in the root HTML.
 3. Run `node scripts/build-atlas.mjs --check`, `node --test test/*.test.mjs` and `npm --prefix backend test`. Serve the root over HTTP for a browser check, for example with `python3 -m http.server 8000`.
-4. The manual **Deploy survey to Cloudflare** workflow applies migrations, deploys the Worker and tests a retry. Its optional published-form check submits through GitHub Pages and checks a second browser session. Cleanup targets only the generated test receipt and verifies its removal in D1.
+4. The manual **Deploy survey to Cloudflare** workflow applies migrations, deploys the Worker and checks the public skill IDs for all four questionnaires without submitting a vote. Its optional published-form check submits through GitHub Pages, tests a retry and checks a second browser session. Cleanup targets only the generated test receipt and verifies its removal in D1.
 
 The nightly **Refresh public survey snapshot** workflow retrieves the v4 aggregate, validates disclosure before writing, and republishes a dated JSON file on Pages. If the live API is unreachable, readers can see that snapshot with its timestamp. The quarterly source-link workflow flags missing records and restricted access for the maintainer. Substantive changes to a source, grade or recommendation require editorial review.
 

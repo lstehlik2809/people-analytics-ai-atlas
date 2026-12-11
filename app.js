@@ -1,4 +1,5 @@
 import {element, externalLink, paragraph} from './ui.js';
+import {groupCompetencies} from './competencies.js';
 import {createMap} from './map.js';
 import {mapView, readRoute, routeHash} from './routes.js';
 import {createSurvey, profiles} from './survey.js';
@@ -26,7 +27,8 @@ theme.addEventListener('click', () => {
 async function start() {
   const response = await fetch('evidence.json');
   if (!response.ok) throw new Error('Evidence unavailable');
-  const {areas, frameworks} = await response.json();
+  const {areas, frameworks, competencies} = await response.json();
+  const groups = groupCompetencies(competencies, areas);
   const index = new Map(areas.flatMap(area => area.skills.map(skill => [skill.id, {area, skill}])));
   let route;
 
@@ -58,9 +60,9 @@ async function start() {
   }
   onPollSaved(() => {
     heroChecked = 0;
-    if (route.page === 'map' && !route.skillId && mapView(route) === 'workflow') updateHero();
+    if (route.page === 'map' && !route.skillId && mapView(route) !== 'matrix') updateHero();
   });
-  const map = createMap({areas, index, navigate, api: surveyApi, onReport});
+  const map = createMap({areas, index, groups, navigate, api: surveyApi, onReport});
   const finder = createFinder({areas, href: id => routeHash('map', id, {...route, view: mapView(route)})});
   $('#overview .map-views').before(finder.node);
   const survey = createSurvey({container: $('#survey-content'), areas, api: surveyApi});
@@ -120,7 +122,8 @@ async function start() {
     let label;
     if (page === 'map') {
       const area = areas.find(item => item.id === context.stage);
-      label = title || (map.fromSearch(route.skillId, context) ? 'search results' : mapView(context) === 'matrix' ? 'comparison table' : area?.title || 'skill workflow');
+      label = title || (map.fromSearch(route.skillId, context) ? 'search results' : mapView(context) === 'matrix' ? 'comparison table' :
+        mapView(context) === 'competencies' ? map.competencyTitle(context) : area?.title || 'skill workflow');
     } else if (page === 'pilot') label = title + ' pilot';
     else if (page === 'results') label = title ? 'poll results for ' + title : 'poll results for all skills';
     else label = title ? 'quick poll for ' + title : 'the quick poll';
@@ -132,14 +135,14 @@ async function start() {
     extra.hidden = !shortcut;
     if (shortcut) {
       extra.textContent = shortcut.page === 'pilot' ? 'Return to pilot plan' :
-        mapView(route) === 'matrix' ? 'Return to comparison table' : 'Return to workflow';
+        mapView(route) === 'matrix' ? 'Return to comparison table' : mapView(route) === 'competencies' ? 'Return to competencies' : 'Return to workflow';
       extra.href = routeHash(shortcut.page, shortcut.skillId, route);
     }
   }
 
   function render() {
     const previous = route;
-    route = readRoute(location.hash, index, areas, profiles);
+    route = readRoute(location.hash, index, areas, profiles, groups);
     const section = activeSection();
     const inOverview = section === 'map' && !route.skillId;
     for (const tab of document.querySelectorAll('.page-section')) tab.hidden = tab.id !== section;
@@ -158,7 +161,7 @@ async function start() {
     $('footer a').href = routeHash('methods', 'editorial', route);
     if (section !== 'results') results.hide();
     if (!inOverview) map.hideMatrix();
-    if (inOverview && mapView(route) === 'workflow') updateHero();
+    if (inOverview && mapView(route) !== 'matrix') updateHero();
     else {
       heroRequest?.abort();
       heroRequest = undefined;
@@ -172,10 +175,13 @@ async function start() {
 
     const selected = index.get(route.skillId)?.skill.title;
     const sectionName = {map: 'Skill map', results: 'Poll results', survey: 'Quick poll', methods: 'Methods', pilot: 'Feasibility pilot'}[route.page];
-    document.title = [selected, sectionName, 'People Analytics AI Atlas'].filter(Boolean).join(' · ');
+    const dimension = inOverview && mapView(route) === 'competencies' ? map.competencyTitle(route) : '';
+    document.title = [selected || dimension, sectionName, 'People Analytics AI Atlas'].filter(Boolean).join(' · ');
 
     // Keep an active filter or comparison control in view when the results route updates.
-    if (inOverview && map.restoreOverviewItem(previous?.skillId || previous?.from?.skillId)) return;
+    const changedDimension = mapView(route) === 'competencies' &&
+      (mapView(previous) !== 'competencies' || map.competencyTitle(previous) !== map.competencyTitle(route));
+    if (inOverview && !changedDimension && map.restoreOverviewItem(previous?.skillId || previous?.from?.skillId)) return;
     if (route.page === 'results' && !route.skillId && previous?.page === 'results' && previous.skillId &&
         document.activeElement?.id !== 'result-skill' && results.focusOverviewRow(previous.skillId)) return;
     if (!location.hash) return;
@@ -188,6 +194,10 @@ async function start() {
     }
     if (inOverview && mapView(route) === 'workflow' && route.stage) {
       map.focusWorkArea();
+      return;
+    }
+    if (inOverview && mapView(route) === 'competencies' && route.dimension) {
+      map.focusCompetency();
       return;
     }
     if (section === 'survey' && previous?.page === 'survey' && document.activeElement?.id === 'survey-skill') return;

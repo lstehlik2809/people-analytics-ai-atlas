@@ -1,0 +1,33 @@
+{
+  "model": "gpt-6.3-astra",
+  "effort": "max",
+  "reviewed": "2026-12-11",
+  "scope": "A separate session received the task descriptions, rubric and citations, with access to the original publications. The proposed grades and evidence summaries were withheld.",
+  "ratings": [
+    {
+      "id": "automate-workflows",
+      "grade": "C",
+      "rationale": "ArrivalBench replayed agent-built pipelines with late, duplicate and retried records and found silent errors even after a successful first run. Squirrel tested fixes for injected SQL bugs without executing the queries. Neither study verified that a practitioner could recover a scheduled HR update and reconcile it to the corrected source."
+    },
+    {
+      "id": "diagnose-changes",
+      "grade": "C",
+      "rationale": "AD-Bench tested comparisons of advertising metrics, and CausalPitfalls tested whether models recognize reversals between aggregate and subgroup results. Aaronson and colleagues demonstrated a shift-share calculation without AI. The studies leave open whether an assistant can correctly allocate a workforce rate change between group composition and changes within groups."
+    },
+    {
+      "id": "predict-outcomes",
+      "grade": "C",
+      "rationale": "RelAgent tested models on later periods and scored how well they ranked cases, while GRACE-DS checked agent workflows for leakage and performance on hidden data. Jia studied turnover prediction with conventional models. No study showed that an assistant helped estimate group probabilities that matched workforce outcomes in later periods."
+    },
+    {
+      "id": "validate-dashboards",
+      "grade": "C",
+      "rationale": "DashArena replayed interactions with generated dashboards and compared quality ratings against human judgments. Microsoft documents refresh and row-level security. None of these sources tested whether an assistant kept workforce figures, filters and permissions correct after a data refresh or a reporting-line change."
+    },
+    {
+      "id": "monitor-systems",
+      "grade": "C",
+      "rationale": "MLOps-Bench tested agents making code changes for monitoring and release decisions. Netflix monitored a model that judges recommendation explanations, and Chishti and colleagues explored regressions across model versions. No study tested whether an assistant helped a People Analytics team stage a release, detect changes in answers or permissions and roll back a faulty update."
+    }
+  ]
+}

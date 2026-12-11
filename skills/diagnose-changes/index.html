@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Explain a change in a workforce metric | People Analytics AI Atlas</title>
+<meta name="description" content="Pilot AI for a breakdown of the change. Treat proposed causes as questions for follow-up.">
+<link rel="canonical" href="https://lstehlik2809.github.io/people-analytics-ai-atlas/skills/diagnose-changes/">
+<link rel="sitemap" type="application/xml" href="../../sitemap.xml">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="People Analytics AI Atlas">
+<meta property="og:title" content="Explain a change in a workforce metric | People Analytics AI Atlas">
+<meta property="og:description" content="Pilot AI for a breakdown of the change. Treat proposed causes as questions for follow-up.">
+<meta property="og:url" content="https://lstehlik2809.github.io/people-analytics-ai-atlas/skills/diagnose-changes/">
+<meta property="og:image" content="https://lstehlik2809.github.io/people-analytics-ai-atlas/skills/diagnose-changes/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Explain a change in a workforce metric · C · Pilot first">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="../../assets/build/fonts.34578fb7feb8e6c7.css">
+<link rel="stylesheet" href="../../assets/build/static.0f7186c87bc4d203.css">
+<link rel="stylesheet" href="../../assets/build/print.3a13b67a2cf3db6d.css">
+</head><body>
+<a class="skip" href="#content">Skip to content</a>
+<header class="publication-header"><a class="brand" href="../../">People Analytics AI Atlas</a><nav aria-label="Atlas navigation"><a href="../../#map/diagnose-changes">Open this skill in the interactive map</a> · <a href="../../#methods">Methods</a></nav></header>
+<main id="content" class="public-main"><div class="public-reading">
+<nav class="eyebrow" aria-label="Directory breadcrumb"><a href="../">Skill directory</a> <span aria-hidden="true">/</span> <a href="../#analysis">Workforce analysis</a></nav>
+<h1>Explain a change in a workforce metric</h1><p class="lead">Break a change in an overall rate into shifts in the workforce mix and changes within comparable groups.</p>
+<section id="verdict" class="decision" aria-label="Editorial verdict"><h2>Verdict</h2><p>Pilot AI for a breakdown of the change. Treat proposed causes as questions for follow-up.</p>
+<dl class="facts"><div><dt>Evidence grade</dt><dd>C</dd></div><div><dt>Recommended stance</dt><dd>Pilot first</dd></div><div><dt>Main risk</dt><dd>Validity</dd></div><div><dt>Last reviewed</dt><dd>2026-12-11</dd></div></dl>
+<p class="skill-freshness"><a href="../../#methods/freshness?from=map%2Fdiagnose-changes">Source freshness</a> · Assistance studies · 1 current, 1 historical / Context · 1 enduring</p>
+<nav class="publication-actions skill-publication-actions" aria-label="Skill actions"><a href="#pilot">Pilot plan</a><a href="#evidence">Review 3 sources</a><a href="../../#results/diagnose-changes">See poll results for this skill</a><a href="../../#survey/diagnose-changes">Answer the quick poll for this skill</a></nav>
+<p id="grade-rationale"><strong>Grade rationale.</strong> The benchmarks test comparisons and reasoning about aggregate reversals. Neither checks an assisted analyst’s breakdown of a workforce rate against known contributions from team size and turnover.</p>
+</section>
+<section id="checks"><p class="eyebrow">Editorial guidance</p><h2>Using AI for this task</h2>
+<h3>Practical application</h3><p>Turnover can rise from 7% to 9% while it falls in both teams. Suppose one team’s rate drops from 5% to 4% and the other’s from 15% to 14%. As the second team’s share of the workforce grows from 20% to 50%, the mix adds three percentage points and the lower rates remove one.</p>
+<h3>Example of use</h3><p>Give the assistant approved group totals and definitions. Ask for a table showing each team’s contribution and a list of changes in coverage or coding that could distort the comparison.</p>
+<h3>Typical failure</h3><p>A briefing blames a new manager for rising turnover even though rates fell in every team and more people now work in the team with historically higher turnover.</p>
+<h3>How to check the output</h3><p>Rebuild both rates from counts. For each team, multiply the change in its share of the denominator by its average rate across periods, then multiply its rate change by its average share. Check that the two columns sum to the overall change.</p>
+<h3 id="starter-tools" tabindex="-1">Starter prompt and checklist</h3><blockquote>Check whether these periods use the same exit definition, team boundaries and denominator. For comparable teams, use two-period average rates and shares to separate mix and within-team changes. Show percentage points and flag any unexplained difference. List questions for follow-up.</blockquote>
+<h4>Output checklist</h4><ul><li>Match event definitions, population, dates and team boundaries.</li><li>Use each team’s share of the rate denominator as its weight.</li><li>Reconcile both contributions to the total before rounding.</li><li>Flag sparse groups and separate hypotheses from measured changes.</li></ul>
+<a href="../../downloads/checklists/diagnose-changes.md" download>Download checklist (Markdown)</a></section>
+<section id="pilot"><p class="eyebrow">Editorial pilot plan</p><h2>Feasibility and safety pilot</h2>
+<p class="lead">Can an assistant help explain a turnover change faster without missing a reversal or inventing a cause?</p>
+<dl><div class="public-pilot-step"><dt>Prepare the inputs</dt><dd>Prepare six synthetic pairs of quarterly tables with voluntary exits and opening headcounts by team. Include a pure mix shift, a reversal and a reorganization with no way to match old teams to new ones. Keep reference calculations and reasons to withhold comparisons for review.</dd></div><div class="public-pilot-step"><dt>Set up the comparison</dt><dd>Two analysts each review all six pairs once. Randomize AI assistance to three pairs per analyst, with opposite methods on each pair. Give both the same weighting rule and definitions.</dd></div><div class="public-pilot-step"><dt>Review the work</dt><dd>A reviewer blind to method checks the component signs and percentage points against the reference, verifies that incompatible groups were flagged and checks each claim against the supplied facts.</dd></div><div class="public-pilot-step"><dt>Record outcomes and effort</dt><dd>Count correct breakdowns, justified refusals to compare, unsupported explanations and total minutes including review, corrections and discarded drafts.</dd></div><div class="public-pilot-step"><dt>Apply the decision rule</dt><dd>Stop if a causal claim or a misleading comparison survives review. Try more cases only if all six assisted reports reach the correct conclusion, every comparable total reconciles and total effort falls.</dd></div></dl>
+<nav class="publication-actions" aria-label="Pilot actions"><a href="../../#pilot/diagnose-changes">Open the interactive pilot</a><a href="../../downloads/pilots/diagnose-changes.md" download>Download editable pilot template (Markdown)</a></nav></section>
+<section id="competencies"><h2>AIHR dimensions</h2><p><strong>Primary · <a href="../../#map?view=competencies&amp;dimension=analytics">People Analytics &amp; Data Science</a></strong> — Separate a shift in workforce composition from changes within comparable groups.</p><p><strong>Related · <a href="../../#map?view=competencies&amp;dimension=measurement">Metrics &amp; Measurement Design</a></strong> — Check whether a change in the denominator or definition explains the apparent movement.</p><p class="source-note">The atlas maps this task to AIHR’s specialist model. <a href="../../#methods/competencies?from=map%2Fdiagnose-changes">How the mapping works</a></p></section>
+<section id="evidence"><h2>What the evidence covers</h2><p class="source-note">2 evaluations of AI assistance · Indirect for this skill</p><p>In an advertising benchmark, Claude Opus 4.7 answered more questions correctly on filtered metrics and comparisons than on judgments involving several conditions. In simulations, code execution helped GPT-4.1 spot reversals between overall and subgroup patterns. Neither study tested turnover analysis.</p>
+<h3>Assistance evidence</h3>
+<article class="public-source">
+<h4><a href="https://arxiv.org/abs/2602.14257v2">AD-Bench: A Real-World, Trajectory-Aware Advertising Analytics Benchmark for LLM Agents</a></h4>
+<div class="source-byline source-note"><span>Hu et al. · 2026 · Business analytics benchmark</span>
+<dl class="source-flags"><div><dt>Vendor-authored</dt><dd><strong>Yes</strong></dd></div><div><dt>Developer-evaluated</dt><dd><strong>Yes</strong></dd></div></dl></div>
+<p class="source-freshness"><strong>Current</strong> · The June 2026 revision tests 2026 models on a specific tool set. The mix of requests and the data available to each tool affect the scores.</p>
+<p><strong>Finding.</strong> Claude Opus 4.7 answered 82.9% of 111 advertising requests involving a filtered metric or comparison correctly on a single run. On 83 requests requiring a judgment across several conditions, it scored 61.4%.</p><p><strong>Limitation.</strong> Gemini 3.1 Pro judged answers against expert references on one advertising platform. Week-over-week comparisons cover only part of the work involved in explaining a turnover change.</p>
+<dl class="facts"><div><dt>Source role</dt><dd>Assistance evidence</dd></div><div><dt>Directness</dt><dd>Adjacent task</dd></div><div><dt>Study design</dt><dd>Tool-assisted benchmark on 225 advertising requests</dd></div><div><dt>Publication status</dt><dd>Preprint</dd></div><div><dt>Model evaluated</dt><dd>Claude Opus 4.7 with nine advertising tools · multiple comparison systems</dd></div><div><dt>Evaluation date</dt><dd>Exact model run date unverified</dd></div><div><dt>Source provenance</dt><dd>The authors list Tencent. They tested Tencent’s HY-3.0 alongside external models using the same advertising tools. The reported scores are for Anthropic’s Claude.</dd></div><div><dt>DOI</dt><dd>10.48550/arXiv.2602.14257</dd></div></dl>
+<p><a href="https://arxiv.org/pdf/2602.14257v2">Verify authorship and evaluation</a></p>
+
+</article>
+<article class="public-source">
+<h4><a href="https://arxiv.org/abs/2505.13770v3">Ice Cream Doesn&#39;t Cause Drowning: Benchmarking LLMs Against Statistical Pitfalls in Causal Inference</a></h4>
+<div class="source-byline source-note"><span>Du et al. · ICLR · 2026 · Statistical reasoning benchmark</span>
+<dl class="source-flags"><div><dt>Vendor-authored</dt><dd>No</dd></div><div><dt>Developer-evaluated</dt><dd><strong>Yes</strong></dd></div></dl></div>
+<p class="source-freshness"><strong>Historical</strong> · The 2026 conference paper reports results for an earlier generation of models. Repeat the reversal test with the assistant and code environment in use.</p>
+<p><strong>Finding.</strong> On five simulated datasets where the aggregate association reversed within groups, GPT-4.1 earned 25.71% of the available rubric points with direct prompting and 62.29% when it wrote code and interpreted the results. Each dataset had five levels of prompting.</p><p><strong>Limitation.</strong> GPT-4o graded whether models recognized the confounder and the reversal. A partial-credit score on Simpson’s paradox cannot tell us how often a turnover explanation will be right.</p>
+<dl class="facts"><div><dt>Source role</dt><dd>Assistance evidence</dd></div><div><dt>Directness</dt><dd>Adjacent task</dd></div><div><dt>Study design</dt><dd>Direct and code-assisted prompting on simulated data</dd></div><div><dt>Publication status</dt><dd>Peer-reviewed</dd></div><div><dt>Model evaluated</dt><dd>GPT-4.1 and nine other models · GPT-4o grader</dd></div><div><dt>Evaluation date</dt><dd>Exact model run date unverified</dd></div><div><dt>Source provenance</dt><dd>University of Minnesota and University of Chicago researchers designed and tested a code-assisted workflow that ran the models’ programs and returned results for interpretation.</dd></div><div><dt>DOI</dt><dd>10.48550/arXiv.2505.13770</dd></div></dl>
+<p><a href="https://arxiv.org/pdf/2505.13770v3">Verify authorship and evaluation</a></p>
+
+</article>
+
+
+<h3>Context</h3>
+<article class="public-source">
+<h4><a href="https://www.brookings.edu/articles/labor-force-participation-recent-developments-and-future-prospects/">Labor Force Participation: Recent Developments and Future Prospects</a></h4>
+<div class="source-byline source-note"><span>Aaronson et al. · Brookings Papers on Economic Activity · 2014 · Labor force decomposition</span>
+<dl class="source-flags"><div><dt>Vendor-authored</dt><dd>No</dd></div><div><dt>Developer-evaluated</dt><dd>No</dd></div></dl></div>
+<p class="source-freshness"><strong>Enduring</strong> · The weighting method still applies to comparable groups and periods. The numerical contributions belong to the historical US population.</p>
+<p><strong>Finding.</strong> The authors’ adjusted US participation rate fell 2.8 percentage points from the fourth quarter of 2007 to the second quarter of 2014. They attributed 1.3 points of that decline to population aging by weighting monthly changes in group shares by average participation rates.</p><p><strong>Limitation.</strong> The calculation describes the contribution of a changing population mix. It cannot explain why participation changed within groups or why an employee left.</p>
+<dl class="facts"><div><dt>Source role</dt><dd>Context</dd></div><div><dt>Directness</dt><dd>Adjacent task</dd></div><div><dt>Study design</dt><dd>Monthly shift-share decomposition by age and sex</dd></div><div><dt>Publication status</dt><dd>Published journal article</dd></div><div><dt>Model evaluated</dt><dd>Not applicable · no generative model evaluated</dd></div><div><dt>Observation period</dt><dd>US Current Population Survey · 2007 Q4 to 2014 Q2 for this comparison</dd></div><div><dt>Source provenance</dt><dd>Federal Reserve Board and Federal Reserve Bank of Cleveland economists applied a shift-share calculation to survey data. The cited calculation describes a population change without evaluating an assistant.</dd></div><div><dt>DOI</dt><dd>10.1353/eca.2014.0015</dd></div></dl>
+<p><a href="https://www.brookings.edu/wp-content/uploads/2016/07/Fall2014BPEA_Aaronson_et_al.pdf">Verify authorship and evaluation</a></p>
+
+</article></section>
+<nav class="publication-actions" aria-label="Practitioner poll"><a href="../../#survey/diagnose-changes">Answer the two-tap poll for this skill</a><a href="../../#results/diagnose-changes">See poll results for this skill</a></nav>
+<nav class="workflow-next no-print" aria-label="Continue through the workflow"><h2>Next skill in Workforce analysis</h2><div class="publication-actions"><a href="../forecast-demand/">Forecast workforce demand →</a></div></nav>
+<p class="source-note no-print">Use your browser’s Print command to print this skill or save a PDF.</p>
+<nav class="publication-actions" aria-label="Return to the skill directory"><a href="../#analysis">← Back to Workforce analysis skills</a></nav>
+</div></main>
+<footer><a href="../../skills/">Skill directory</a><a href="../../downloads/evidence.csv" download>Download evidence table (CSV)</a><a href="../../#methods">Methods and editorial policy</a></footer>
+</body></html>

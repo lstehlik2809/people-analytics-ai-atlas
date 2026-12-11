@@ -45,9 +45,10 @@ test('every cited claim explains freshness in the dataset, CSV and printable pro
 
 test('current usage or risk alone cannot qualify a skill for the current evaluation filter', () => {
   assert.deepEqual(matching(''), skills.map(s => s.id));
-  assert.equal(matching('Current').length, 12); // Count reported in Methods for this edition.
+  assert.equal(matching('Current').length, 17); // Count reported in Methods for this edition.
   assert.deepEqual(matching(currentEvaluations).sort(), [
-    'code-comments', 'query-hr-data', 'validate-data', 'write-analysis-code'
+    'automate-workflows', 'code-comments', 'diagnose-changes', 'monitor-systems', 'predict-outcomes',
+    'query-hr-data', 'validate-dashboards', 'validate-data', 'write-analysis-code'
   ]);
   const survey = index.get('design-surveys').skill;
   assert.equal(survey.grade, 'B');

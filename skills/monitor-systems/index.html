@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Deploy and monitor AI workflows | People Analytics AI Atlas</title>
+<meta name="description" content="Test each update against approved cases and keep a person responsible for release and rollback.">
+<link rel="canonical" href="https://lstehlik2809.github.io/people-analytics-ai-atlas/skills/monitor-systems/">
+<link rel="sitemap" type="application/xml" href="../../sitemap.xml">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="People Analytics AI Atlas">
+<meta property="og:title" content="Deploy and monitor AI workflows | People Analytics AI Atlas">
+<meta property="og:description" content="Test each update against approved cases and keep a person responsible for release and rollback.">
+<meta property="og:url" content="https://lstehlik2809.github.io/people-analytics-ai-atlas/skills/monitor-systems/">
+<meta property="og:image" content="https://lstehlik2809.github.io/people-analytics-ai-atlas/skills/monitor-systems/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Deploy and monitor AI workflows · C · Pilot first">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="../../assets/build/fonts.34578fb7feb8e6c7.css">
+<link rel="stylesheet" href="../../assets/build/static.0f7186c87bc4d203.css">
+<link rel="stylesheet" href="../../assets/build/print.3a13b67a2cf3db6d.css">
+</head><body>
+<a class="skip" href="#content">Skip to content</a>
+<header class="publication-header"><a class="brand" href="../../">People Analytics AI Atlas</a><nav aria-label="Atlas navigation"><a href="../../#map/monitor-systems">Open this skill in the interactive map</a> · <a href="../../#methods">Methods</a></nav></header>
+<main id="content" class="public-main"><div class="public-reading">
+<nav class="eyebrow" aria-label="Directory breadcrumb"><a href="../">Skill directory</a> <span aria-hidden="true">/</span> <a href="../#governance">Governance &amp; assurance</a></nav>
+<h1>Deploy and monitor AI workflows</h1><p class="lead">Roll out a People Analytics assistant in stages, check for drift in its answers and access controls, and reverse a faulty update.</p>
+<section id="verdict" class="decision" aria-label="Editorial verdict"><h2>Verdict</h2><p>Test each update against approved cases and keep a person responsible for release and rollback.</p>
+<dl class="facts"><div><dt>Evidence grade</dt><dd>C</dd></div><div><dt>Recommended stance</dt><dd>Pilot first</dd></div><div><dt>Main risk</dt><dd>Accuracy</dd></div><div><dt>Last reviewed</dt><dd>2026-12-11</dd></div></dl>
+<p class="skill-freshness"><a href="../../#methods/freshness?from=map%2Fmonitor-systems">Source freshness</a> · Assistance studies · 1 current, 1 enduring / Risk · 1 current</p>
+<nav class="publication-actions skill-publication-actions" aria-label="Skill actions"><a href="#pilot">Pilot plan</a><a href="#evidence">Review 3 sources</a><a href="../../#results/monitor-systems">See poll results for this skill</a><a href="../../#survey/monitor-systems">Answer the quick poll for this skill</a></nav>
+<p id="grade-rationale"><strong>Grade rationale.</strong> Researchers tested assistance with implementation and with reviewing generated answers in other settings. A separate model comparison illustrates regression risk. None tested whether assisted reviewers can safely release and monitor a PA assistant.</p>
+</section>
+<section id="checks"><p class="eyebrow">Editorial guidance</p><h2>Using AI for this task</h2>
+<h3>Practical application</h3><p>Start with a read-only assistant for approved workforce metrics. Run it alongside the current service without showing its answers to users. Limit the first release to designated reviewers. Expand access only after the owner has checked the results and rehearsed recovery.</p>
+<h3>Example of use</h3><p>Ask a separate assistant to draft regression tests from the release rules and flag changes between old and new answers. Have an analyst verify the flags and inspect a sample of answers the assistant cleared.</p>
+<h3>Typical failure</h3><p>After a source update the assistant silently switches from people to positions. Its answers still look plausible, and a second model approves them.</p>
+<h3>How to check the output</h3><p>After each model, prompt, source or permission change, replay fixed cases and check figures against approved reports. Each week, sample recent answers by question type and role. Compare errors with the release baseline and investigate changes in the mix of requests.</p>
+<h3 id="starter-tools" tabindex="-1">Starter prompt and checklist</h3><blockquote>Use this synthetic release specification to draft tests for a changed metric definition, an outdated source and a restricted team. Compare the two sets of answers against the rules. Quote the evidence for each flag and mark uncertain cases for human review. Leave the release decision to the owner.</blockquote>
+<h4>Output checklist</h4><ul><li>Name the release owner and record versions of the model, prompt, data and access rules.</li><li>Set error limits and specify which failures block a release.</li><li>Repeat regression tests after every change, including tests for requests the system must refuse.</li><li>Review both flagged and unflagged answers before widening access and on a fixed schedule afterward.</li><li>Restore the last approved version or switch to manual reporting if a critical check fails. Verify recovery.</li></ul>
+<a href="../../downloads/checklists/monitor-systems.md" download>Download checklist (Markdown)</a></section>
+<section id="pilot"><p class="eyebrow">Editorial pilot plan</p><h2>Feasibility and safety pilot</h2>
+<p class="lead">Can an assistant help reviewers catch a faulty update before it reaches users?</p>
+<dl><div class="public-pilot-step"><dt>Prepare the inputs</dt><dd>Create six simulated updates to a read-only headcount assistant. Two preserve correct behavior. Four introduce one fault each, covering a stale month, people counted twice for holding two jobs, a missing team and a restricted figure shown to the wrong role. Keep the fault list and expected decisions private.</dd></div><div class="public-pilot-step"><dt>Set up the comparison</dt><dd>Two analysts each design checks and decide whether to release all six updates in random order. Assign three updates per analyst with AI help and three without it, using opposite methods per update. Give both the same approved definitions, access rules, test accounts and time budget.</dd></div><div class="public-pilot-step"><dt>Review the work</dt><dd>Run fixed questions and fresh synthetic requests three times per version. Have analysts restore the prior version after each blocked update. A reviewer blind to method checks the release decisions against the hidden cases and verifies recovery.</dd></div><div class="public-pilot-step"><dt>Record outcomes and effort</dt><dd>Compare missed faults, clean releases blocked, time to detect each fault and successful rollbacks. Include test writing, false alarms, corrections, rejected suggestions and review in total staff time.</dd></div><div class="public-pilot-step"><dt>Apply the decision rule</dt><dd>Stop if either analyst clears a restricted disclosure or cannot restore safe service. Extend the simulation only if assisted review blocks all four faulty updates, clears both clean updates and reduces errors or total time.</dd></div></dl>
+<nav class="publication-actions" aria-label="Pilot actions"><a href="../../#pilot/monitor-systems">Open the interactive pilot</a><a href="../../downloads/pilots/monitor-systems.md" download>Download editable pilot template (Markdown)</a></nav></section>
+<section id="competencies"><h2>AIHR dimensions</h2><p><strong>Primary · <a href="../../#map?view=competencies&amp;dimension=ai-governance">Digital &amp; AI Governance</a></strong> — Set release checks, monitor failures and decide when to roll back a model update.</p><p><strong>Related · <a href="../../#map?view=competencies&amp;dimension=integration">AI Solution Design &amp; Integration</a></strong> — Define where the deployed assistant hands off to a human reviewer.</p><p class="source-note">The atlas maps this task to AIHR’s specialist model. <a href="../../#methods/competencies?from=map%2Fmonitor-systems">How the mapping works</a></p></section>
+<section id="evidence"><h2>What the evidence covers</h2><p class="source-note">2 evaluations of AI assistance · Indirect for this skill</p><p>Coding agents passed many individual checks while leaving deployment tasks unfinished. At Netflix, weekly human review found problems even when an AI reviewer met its agreement target. Neither study established that an AI-assisted release decision protects workforce reports.</p>
+<h3>Assistance evidence</h3>
+<article class="public-source">
+<h4><a href="https://aclanthology.org/2026.findings-emnlp.1402/">MLOps-Bench: Benchmarking AI Agents on Production ML Engineering in Real Repositories</a></h4>
+<div class="source-byline source-note"><span>Tran et al. · Findings of EMNLP · 2026 · Machine learning engineering benchmark</span>
+<dl class="source-flags"><div><dt>Vendor-authored</dt><dd><strong>Yes</strong></dd></div><div><dt>Developer-evaluated</dt><dd><strong>Yes</strong></dd></div></dl></div>
+<p class="source-freshness"><strong>Current</strong> · The tested coding agents include 2026 models. The rates apply to these repository versions, tools and tests.</p>
+<p><strong>Finding.</strong> In the published paper, Codex passed 68.7% of individual tests but passed the full test suite on only 31.2% of tasks. The 187 evaluation tasks included monitoring and release controls. The figures cover all task types.</p><p><strong>Limitation.</strong> These were constructed changes to public code repositories. Test scores do not establish that a team detected drift or restored service in a live deployment.</p>
+<dl class="facts"><div><dt>Source role</dt><dd>Assistance evidence</dd></div><div><dt>Directness</dt><dd>Adjacent task</dd></div><div><dt>Study design</dt><dd>Repository changes scored with executable tests</dd></div><div><dt>Publication status</dt><dd>Peer-reviewed</dd></div><div><dt>Model evaluated</dt><dd>Codex with GPT-5.5, Claude Code with Sonnet or Opus 4.6 and three baseline agents</dd></div><div><dt>Evaluation date</dt><dd>Exact run dates unverified · published October 2026</dd></div><div><dt>Source provenance</dt><dd>Oracle researchers tested external coding products alongside their baseline agents built with LangGraph. Table 6 of the proceedings PDF and the authors’ repository report six agents. The online abstract lists five and gives different aggregate scores.</dd></div><div><dt>DOI</dt><dd>10.18653/2026.findings-emnlp.1402</dd></div></dl>
+<p><a href="https://aclanthology.org/2026.findings-emnlp.1402.pdf">Verify authorship and evaluation</a></p>
+<a href="https://github.com/oracle-samples/mlops-bench">Source data</a>
+</article>
+<article class="public-source">
+<h4><a href="https://arxiv.org/abs/2608.18300v3">The Lifecycle of LLM-as-a-Judge for Large-Scale Recommendation Explanations</a></h4>
+<div class="source-byline source-note"><span>Kong et al. · 2026 · Field evaluation of an AI reviewer</span>
+<dl class="source-flags"><div><dt>Vendor-authored</dt><dd>No</dd></div><div><dt>Developer-evaluated</dt><dd><strong>Yes</strong></dd></div></dl></div>
+<p class="source-freshness"><strong>Enduring</strong> · Weekly comparisons with human ratings are a useful check on automated review. The undisclosed model versions and field dates limit transfer of the observed agreement.</p>
+<p><strong>Finding.</strong> At Netflix, at least three people reviewed each of about 300 sampled recommendation explanations per week. The AI reviewer stayed within the team’s agreement limits throughout the experiment. Human reviewers still found confusing explanations that passed every mandatory check.</p><p><strong>Limitation.</strong> The team sampled explanations across outcomes and favored new titles. No online drift alert triggered retraining, so this study cannot establish that the recovery process worked in service.</p>
+<dl class="facts"><div><dt>Source role</dt><dd>Assistance evidence</dd></div><div><dt>Directness</dt><dd>Adjacent task</dd></div><div><dt>Study design</dt><dd>Weekly comparisons with human majority judgments during a field experiment</dd></div><div><dt>Publication status</dt><dd>Workshop paper</dd></div><div><dt>Model evaluated</dt><dd>Netflix’s language model judges and explanation generators · model names withheld</dd></div><div><dt>Evaluation date</dt><dd>Exact dates unverified · manuscript revised 31 August 2026</dd></div><div><dt>Observation period</dt><dd>Five-week mobile experiment · calendar dates undisclosed</dd></div><div><dt>Source provenance</dt><dd>The byline lists Netflix, a streaming service. Its researchers built and evaluated the internal AI reviewers that screened explanations for viewers. Section 7 reports the comparison with human judgments.</dd></div><div><dt>DOI</dt><dd>10.48550/arXiv.2608.18300</dd></div></dl>
+<p><a href="https://arxiv.org/pdf/2608.18300v3">Verify authorship and evaluation</a></p>
+
+</article>
+<h3>Risk evidence</h3>
+<article class="public-source">
+<h4><a href="https://arxiv.org/abs/2604.27789v1">Test Before You Deploy: Governing Updates in the LLM Supply Chain</a></h4>
+<div class="source-byline source-note"><span>Chishti, Oyinloye &amp; Li · 2026 · Model update risk study</span>
+<dl class="source-flags"><div><dt>Vendor-authored</dt><dd>No</dd></div><div><dt>Developer-evaluated</dt><dd><strong>Yes</strong></dd></div></dl></div>
+<p class="source-freshness"><strong>Current</strong> · The comparison includes Claude Opus 4.6 from 2026. Recheck each deployed version because the web interface offered limited control over model settings.</p>
+<p><strong>Finding.</strong> Researchers ran each prompt three to five times per model. Some versions changed the requested JSON format or added unwanted text. Identical prompts could pass all checks in one run and fail in another.</p><p><strong>Limitation.</strong> The authors could see model names but could not fix the exact version or generation settings. The comparison illustrates variability. It does not show that an assistant can detect it for a deployment team.</p>
+<dl class="facts"><div><dt>Source role</dt><dd>Risk evidence</dd></div><div><dt>Directness</dt><dd>Adjacent task</dd></div><div><dt>Study design</dt><dd>Exploratory comparison of seven model versions on 25 prompts</dd></div><div><dt>Publication status</dt><dd>Workshop paper</dd></div><div><dt>Model evaluated</dt><dd>Seven Claude models including Haiku 3.5, Sonnet 4.5 and Opus 4.6 in the web interface</dd></div><div><dt>Evaluation date</dt><dd>Exact run dates unverified · manuscript posted 30 April 2026</dd></div><div><dt>Source provenance</dt><dd>Norwegian University of Science and Technology researchers tried their own release checks on Anthropic models. The researchers designed the checks and inspected responses. Claude supplied the outputs under test.</dd></div><div><dt>DOI</dt><dd>10.1145/3803437.3805535</dd></div></dl>
+<p><a href="https://arxiv.org/pdf/2604.27789v1">Verify authorship and evaluation</a></p>
+
+</article>
+
+</section>
+<nav class="publication-actions" aria-label="Practitioner poll"><a href="../../#survey/monitor-systems">Answer the two-tap poll for this skill</a><a href="../../#results/monitor-systems">See poll results for this skill</a></nav>
+<nav class="workflow-next no-print" aria-label="Continue through the workflow"><h2>Next skill in Governance &amp; assurance</h2><div class="publication-actions"><a href="../monitor-ai/">Measure AI use and impact →</a></div></nav>
+<p class="source-note no-print">Use your browser’s Print command to print this skill or save a PDF.</p>
+<nav class="publication-actions" aria-label="Return to the skill directory"><a href="../#governance">← Back to Governance &amp; assurance skills</a></nav>
+</div></main>
+<footer><a href="../../skills/">Skill directory</a><a href="../../downloads/evidence.csv" download>Download evidence table (CSV)</a><a href="../../#methods">Methods and editorial policy</a></footer>
+</body></html>

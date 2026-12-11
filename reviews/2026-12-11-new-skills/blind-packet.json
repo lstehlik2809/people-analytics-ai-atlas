@@ -1,0 +1,144 @@
+{
+  "question": "How well does the listed research support generative AI assistance for a practitioner performing the specified People Analytics task?",
+  "instructions": "Assign one grade per task using the rubric. Inspect the listed publications as needed. Consider the outcome studied, task match, study design, who ran the evaluation and any independent corroboration. A source may describe risk or usage without measuring assistance on this task.",
+  "rubric": {
+    "A": "A controlled comparison in a PA workflow, a verified relevant outcome and independent corroboration.",
+    "B": "An evaluated PA or HR output closely matches the task. Study design, replication or generalizability still limits the conclusion.",
+    "C": "An assistant was evaluated on an adjacent task or proxy benchmark. Transfer to this workflow needs a local test.",
+    "D": "Weak or uncontrolled observations of assistance, with little outcome validation.",
+    "No direct evidence": "The listed sources provide usage signals, background or risks. The atlas has no assistant evaluation for the task."
+  },
+  "tasks": [
+    {
+      "id": "automate-workflows",
+      "title": "Automate recurring analysis",
+      "task": "Build and test scheduled HR data updates that can recover from a missing file, a correction or a failed run.",
+      "sources": [
+        {
+          "author": "Kothari",
+          "url": "https://arxiv.org/abs/2610.02363v2",
+          "title": "ArrivalBench: Agent-Generated Data Pipelines Are Correct Once and Wrong Under Time",
+          "year": 2026,
+          "doi": "10.48550/arXiv.2610.02363"
+        },
+        {
+          "author": "Ye et al. · ICML",
+          "url": "https://proceedings.mlr.press/v306/ye26d.html",
+          "title": "Beyond Text-to-SQL: Can LLMs Really Debug Enterprise ETL SQL?",
+          "year": 2026
+        }
+      ]
+    },
+    {
+      "id": "diagnose-changes",
+      "title": "Explain a change in a workforce metric",
+      "task": "Break a change in an overall rate into shifts in the workforce mix and changes within comparable groups.",
+      "sources": [
+        {
+          "author": "Hu et al.",
+          "url": "https://arxiv.org/abs/2602.14257v2",
+          "title": "AD-Bench: A Real-World, Trajectory-Aware Advertising Analytics Benchmark for LLM Agents",
+          "year": 2026,
+          "doi": "10.48550/arXiv.2602.14257"
+        },
+        {
+          "author": "Du et al. · ICLR",
+          "url": "https://arxiv.org/abs/2505.13770v3",
+          "title": "Ice Cream Doesn't Cause Drowning: Benchmarking LLMs Against Statistical Pitfalls in Causal Inference",
+          "year": 2026,
+          "doi": "10.48550/arXiv.2505.13770"
+        },
+        {
+          "author": "Aaronson et al. · Brookings Papers on Economic Activity",
+          "url": "https://www.brookings.edu/articles/labor-force-participation-recent-developments-and-future-prospects/",
+          "title": "Labor Force Participation: Recent Developments and Future Prospects",
+          "year": 2014,
+          "doi": "10.1353/eca.2014.0015"
+        }
+      ]
+    },
+    {
+      "id": "predict-outcomes",
+      "title": "Build and validate predictive models",
+      "task": "Estimate the probability of a defined workforce outcome for a group and test those probabilities on later periods.",
+      "sources": [
+        {
+          "author": "Huang et al. · NeurIPS",
+          "url": "https://arxiv.org/abs/2605.07840v2",
+          "title": "RelAgent: LLM Agents as Data Scientists for Relational Learning",
+          "year": 2026,
+          "doi": "10.48550/arXiv.2605.07840"
+        },
+        {
+          "author": "Tsymbalov et al. · EMNLP Industry Track",
+          "url": "https://aclanthology.org/2026.emnlp-industry.244/",
+          "title": "GRACE-DS: a Guarded Reward-guided Agent Correction Environment in Data Science",
+          "year": 2026,
+          "doi": "10.18653/2026.emnlp-industry.244"
+        },
+        {
+          "author": "Jia · Scientific Reports",
+          "url": "https://doi.org/10.1038/s41598-026-60901-3",
+          "title": "Explainable AI for employee turnover prediction: a SHAP-based intelligent analytics approach",
+          "year": 2026,
+          "doi": "10.1038/s41598-026-60901-3"
+        }
+      ]
+    },
+    {
+      "id": "validate-dashboards",
+      "title": "Build and maintain dashboards",
+      "task": "Build a recurring workforce view and keep its figures, filters and access rules correct as data and reporting lines change.",
+      "sources": [
+        {
+          "author": "Wang & Deng",
+          "url": "https://arxiv.org/abs/2608.10567",
+          "title": "DashArena: Benchmarking LLMs on Interactive Analytic Dashboard Generation",
+          "year": 2026,
+          "doi": "10.48550/arXiv.2608.10567"
+        },
+        {
+          "author": "Microsoft",
+          "url": "https://learn.microsoft.com/en-us/power-bi/connect-data/refresh-data",
+          "title": "Data refresh in Power BI",
+          "year": 2026
+        },
+        {
+          "author": "Microsoft",
+          "url": "https://learn.microsoft.com/en-us/fabric/security/service-admin-row-level-security",
+          "title": "Row-level security (RLS) with Power BI",
+          "year": 2026
+        }
+      ]
+    },
+    {
+      "id": "monitor-systems",
+      "title": "Deploy and monitor AI workflows",
+      "task": "Roll out a People Analytics assistant in stages, check for drift in its answers and access controls, and reverse a faulty update.",
+      "sources": [
+        {
+          "author": "Tran et al. · Findings of EMNLP",
+          "url": "https://aclanthology.org/2026.findings-emnlp.1402/",
+          "title": "MLOps-Bench: Benchmarking AI Agents on Production ML Engineering in Real Repositories",
+          "year": 2026,
+          "doi": "10.18653/2026.findings-emnlp.1402",
+          "dataUrl": "https://github.com/oracle-samples/mlops-bench"
+        },
+        {
+          "author": "Kong et al.",
+          "url": "https://arxiv.org/abs/2608.18300v3",
+          "title": "The Lifecycle of LLM-as-a-Judge for Large-Scale Recommendation Explanations",
+          "year": 2026,
+          "doi": "10.48550/arXiv.2608.18300"
+        },
+        {
+          "author": "Chishti, Oyinloye & Li",
+          "url": "https://arxiv.org/abs/2604.27789v1",
+          "title": "Test Before You Deploy: Governing Updates in the LLM Supply Chain",
+          "year": 2026,
+          "doi": "10.1145/3803437.3805535"
+        }
+      ]
+    }
+  ]
+}

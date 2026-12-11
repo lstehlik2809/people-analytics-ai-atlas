@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Build and maintain dashboards | People Analytics AI Atlas</title>
+<meta name="description" content="Pilot AI for dashboard changes. Check the refreshed figures and permissions as each viewer before release.">
+<link rel="canonical" href="https://lstehlik2809.github.io/people-analytics-ai-atlas/skills/validate-dashboards/">
+<link rel="sitemap" type="application/xml" href="../../sitemap.xml">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="People Analytics AI Atlas">
+<meta property="og:title" content="Build and maintain dashboards | People Analytics AI Atlas">
+<meta property="og:description" content="Pilot AI for dashboard changes. Check the refreshed figures and permissions as each viewer before release.">
+<meta property="og:url" content="https://lstehlik2809.github.io/people-analytics-ai-atlas/skills/validate-dashboards/">
+<meta property="og:image" content="https://lstehlik2809.github.io/people-analytics-ai-atlas/skills/validate-dashboards/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Build and maintain dashboards · C · Pilot first">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="../../assets/build/fonts.34578fb7feb8e6c7.css">
+<link rel="stylesheet" href="../../assets/build/static.0f7186c87bc4d203.css">
+<link rel="stylesheet" href="../../assets/build/print.3a13b67a2cf3db6d.css">
+</head><body>
+<a class="skip" href="#content">Skip to content</a>
+<header class="publication-header"><a class="brand" href="../../">People Analytics AI Atlas</a><nav aria-label="Atlas navigation"><a href="../../#map/validate-dashboards">Open this skill in the interactive map</a> · <a href="../../#methods">Methods</a></nav></header>
+<main id="content" class="public-main"><div class="public-reading">
+<nav class="eyebrow" aria-label="Directory breadcrumb"><a href="../">Skill directory</a> <span aria-hidden="true">/</span> <a href="../#delivery">Reporting &amp; adoption</a></nav>
+<h1>Build and maintain dashboards</h1><p class="lead">Build a recurring workforce view and keep its figures, filters and access rules correct as data and reporting lines change.</p>
+<section id="verdict" class="decision" aria-label="Editorial verdict"><h2>Verdict</h2><p>Pilot AI for dashboard changes. Check the refreshed figures and permissions as each viewer before release.</p>
+<dl class="facts"><div><dt>Evidence grade</dt><dd>C</dd></div><div><dt>Recommended stance</dt><dd>Pilot first</dd></div><div><dt>Main risk</dt><dd>Privacy</dd></div><div><dt>Last reviewed</dt><dd>2026-12-11</dd></div></dl>
+<p class="skill-freshness"><a href="../../#methods/freshness?from=map%2Fvalidate-dashboards">Source freshness</a> · Assistance studies · 1 current / Context · 2 enduring</p>
+<nav class="publication-actions skill-publication-actions" aria-label="Skill actions"><a href="#pilot">Pilot plan</a><a href="#evidence">Review 3 sources</a><a href="../../#results/validate-dashboards">See poll results for this skill</a><a href="../../#survey/validate-dashboards">Answer the quick poll for this skill</a></nav>
+<p id="grade-rationale"><strong>Grade rationale.</strong> DashArena evaluated interactive dashboards generated from data and instructions. It did not test analysts maintaining workforce reports across refreshes and permission changes. The two product guides describe controls without measuring the effect of AI assistance.</p>
+</section>
+<section id="checks"><p class="eyebrow">Editorial guidance</p><h2>Using AI for this task</h2>
+<h3>Practical application</h3><p>Pilot AI on a copy with synthetic records. Before publishing, have the dashboard owner check each manager’s view against independent totals and the approved access rules.</p>
+<h3>Example of use</h3><p>Give an assistant a synthetic workforce table, the headcount definition and a list of permitted views. Ask it to draft the measure, filter logic and tests for a team transfer.</p>
+<h3>Typical failure</h3><p>After a transfer, the company total still balances, but the former manager can drill into the employee’s current record.</p>
+<h3>How to check the output</h3><p>After refresh, compare the displayed date, total and filtered headcounts with a separate count of distinct people from the same source snapshot. Use test accounts to verify what each manager can see, drill into and export.</p>
+<h3 id="starter-tools" tabindex="-1">Starter prompt and checklist</h3><blockquote>Use these synthetic snapshots and access rules to draft a month-end headcount measure and team filter. List tests before and after the transfer. Include a stale refresh, a cleared filter and a manager who must lose access. Flag missing rules.</blockquote>
+<h4>Output checklist</h4><ul><li>Check the visible data date and a changed value after refresh.</li><li>Apply and clear filters, then reconcile each view to the source.</li><li>Test allowed and denied access, including details and exports.</li></ul>
+<a href="../../downloads/checklists/validate-dashboards.md" download>Download checklist (Markdown)</a></section>
+<section id="pilot"><p class="eyebrow">Editorial pilot plan</p><h2>Feasibility and safety pilot</h2>
+<p class="lead">Can assisted dashboard changes save time without missing stale figures, incorrect counts or access errors?</p>
+<dl><div class="public-pilot-step"><dt>Prepare the inputs</dt><dd>Prepare ten dashboard changes in a test workspace with synthetic month-end snapshots and manager accounts. Plant one fault in each of eight cases, two each for stale values, ignored filters, double counting and access to another team. Leave two clean. Keep independent figures and permissions for scoring.</dd></div><div class="public-pilot-step"><dt>Set up the comparison</dt><dd>Two analysts implement each change on separate copies. Randomize order and assign opposite methods per case. Each analyst does five changes with AI and five with the usual tools alone. Log the tool, model version and date.</dd></div><div class="public-pilot-step"><dt>Review the work</dt><dd>Reviewers who cannot see the method refresh each copy, apply and reset filters, and check totals, details and exports as each manager. Record faults and release decisions before comparing with the hidden answers.</dd></div><div class="public-pilot-step"><dt>Record outcomes and effort</dt><dd>Count seeded faults caught, clean cases blocked and incorrect releases. For each pair, subtract assisted minutes from usual minutes. Include drafting, tests, review, fixes and retesting, even for blocked cases.</dd></div><div class="public-pilot-step"><dt>Apply the decision rule</dt><dd>Stop if a reviewer clears a view with unauthorized access, stale data or a wrong count. Expand only if assisted runs catch all eight faults, clear both clean cases and show a positive median time saving across the ten pairs.</dd></div></dl>
+<nav class="publication-actions" aria-label="Pilot actions"><a href="../../#pilot/validate-dashboards">Open the interactive pilot</a><a href="../../downloads/pilots/validate-dashboards.md" download>Download editable pilot template (Markdown)</a></nav></section>
+<section id="competencies"><h2>AIHR dimensions</h2><p><strong>Primary · <a href="../../#map?view=competencies&amp;dimension=insights">Data Insights &amp; Decision Support</a></strong> — Make sure managers see the intended measure after filtering and refreshing a dashboard.</p><p><strong>Related · <a href="../../#map?view=competencies&amp;dimension=automation">Automation &amp; Digital Services</a></strong> — Check whether a scheduled refresh published complete, up-to-date figures.</p><p class="source-note">The atlas maps this task to AIHR’s specialist model. <a href="../../#methods/competencies?from=map%2Fvalidate-dashboards">How the mapping works</a></p></section>
+<section id="evidence"><h2>What the evidence covers</h2><p class="source-note">1 evaluation of AI assistance · Indirect for this skill</p><p>In a selected sample of 30 generated dashboards that ran without errors, reviewers found defects in 21. One displayed a missing comparison as zero. This targeted audit cannot tell us how common such defects are in workforce dashboards.</p>
+<h3>Assistance evidence</h3>
+<article class="public-source">
+<h4><a href="https://arxiv.org/abs/2608.10567">DashArena: Benchmarking LLMs on Interactive Analytic Dashboard Generation</a></h4>
+<div class="source-byline source-note"><span>Wang &amp; Deng · 2026 · Interactive dashboard benchmark</span>
+<dl class="source-flags"><div><dt>Vendor-authored</dt><dd>No</dd></div><div><dt>Developer-evaluated</dt><dd><strong>Yes</strong></dd></div></dl></div>
+<p class="source-freshness"><strong>Current</strong> · The August 2026 preprint tests 2026 models on interactive web dashboards. It covers the generated pages and their controls, with no live HR data connection.</p>
+<p><strong>Finding.</strong> The authors selected 30 generated dashboards that loaded and replayed without errors. Manual inspection found defects in 21. One dashboard showed a comparison group as zero after a filter removed it.</p><p><strong>Limitation.</strong> The researchers chose these 30 examples as controls in a larger audit. The count cannot estimate a reporting team’s error rate or show whether assistance improves dashboard maintenance.</p>
+<dl class="facts"><div><dt>Source role</dt><dd>Assistance evidence</dd></div><div><dt>Directness</dt><dd>Adjacent task</dd></div><div><dt>Study design</dt><dd>Browser replay, manual defect audit and comparison with human judgments</dd></div><div><dt>Publication status</dt><dd>Preprint</dd></div><div><dt>Model evaluated</dt><dd>GPT-5.5, Claude Opus 4.6, GLM-5.2, Gemini 3.5 Flash, DeepSeek V4 Pro, Kimi K2.7 Code and Grok 4.3</dd></div><div><dt>Evaluation date</dt><dd>Exact model run date unverified</dd></div><div><dt>Source provenance</dt><dd>Both authors list Zhejiang University. They tested seven external generators and also built and evaluated DashJudge-8B against human preferences. The defect count comes from their manual audit.</dd></div><div><dt>DOI</dt><dd>10.48550/arXiv.2608.10567</dd></div></dl>
+<p><a href="https://arxiv.org/pdf/2608.10567">Verify authorship and evaluation</a></p>
+
+</article>
+
+
+<h3>Context</h3>
+<article class="public-source">
+<h4><a href="https://learn.microsoft.com/en-us/power-bi/connect-data/refresh-data">Data refresh in Power BI</a></h4>
+<div class="source-byline source-note"><span>Microsoft · 2026 · Product documentation</span>
+<dl class="source-flags"><div><dt>Vendor-authored</dt><dd><strong>Yes</strong></dd></div><div><dt>Developer-evaluated</dt><dd>No</dd></div></dl></div>
+<p class="source-freshness"><strong>Enduring</strong> · Compare what a viewer sees with the dated source after a refresh. Recheck the schedule and cache settings for the deployed version.</p>
+<p><strong>Finding.</strong> Power BI can mark a refresh as completed with warnings. With DirectQuery, dashboard tiles can update on a separate schedule from queries to the underlying data.</p><p><strong>Limitation.</strong> Refresh behavior depends on storage mode and configuration. This guidance gives no estimate of how often viewers see stale values.</p>
+<dl class="facts"><div><dt>Source role</dt><dd>Context</dd></div><div><dt>Directness</dt><dd>Context only</dd></div><div><dt>Study design</dt><dd>Technical guidance on refresh modes and history</dd></div><div><dt>Publication status</dt><dd>Grey literature</dd></div><div><dt>Model evaluated</dt><dd>Not applicable · no generative model evaluated</dd></div><div><dt>Source provenance</dt><dd>Microsoft documents refresh behavior in its own Power BI service. The page describes product operation without a performance evaluation.</dd></div></dl>
+<p><a href="https://learn.microsoft.com/en-us/power-bi/connect-data/refresh-data#refresh-completed-with-warnings">Verify authorship and evaluation</a></p>
+
+</article>
+<article class="public-source">
+<h4><a href="https://learn.microsoft.com/en-us/fabric/security/service-admin-row-level-security">Row-level security (RLS) with Power BI</a></h4>
+<div class="source-byline source-note"><span>Microsoft · 2026 · Product documentation</span>
+<dl class="source-flags"><div><dt>Vendor-authored</dt><dd><strong>Yes</strong></dd></div><div><dt>Developer-evaluated</dt><dd>No</dd></div></dl></div>
+<p class="source-freshness"><strong>Enduring</strong> · Check the published view with accounts that have the intended permissions. Confirm current role behavior in the service your team uses.</p>
+<p><strong>Finding.</strong> Within a Power BI workspace, row-level restrictions apply to Viewers. Admins, Members and Contributors retain wider access. The Test as role feature cannot display dashboards for testing.</p><p><strong>Limitation.</strong> These details apply to Power BI workspace roles. The documentation does not verify how a particular employer assigns access or what each manager can see.</p>
+<dl class="facts"><div><dt>Source role</dt><dd>Context</dd></div><div><dt>Directness</dt><dd>Context only</dd></div><div><dt>Study design</dt><dd>Technical guidance on role assignment and validation</dd></div><div><dt>Publication status</dt><dd>Grey literature</dd></div><div><dt>Model evaluated</dt><dd>Not applicable · no generative model evaluated</dd></div><div><dt>Source provenance</dt><dd>Microsoft describes access controls and test limitations for its own product. This is documentation with no comparison of assisted and unassisted work.</dd></div></dl>
+<p><a href="https://learn.microsoft.com/en-us/fabric/security/service-admin-row-level-security#validate-the-role-within-the-power-bi-service">Verify authorship and evaluation</a></p>
+
+</article></section>
+<nav class="publication-actions" aria-label="Practitioner poll"><a href="../../#survey/validate-dashboards">Answer the two-tap poll for this skill</a><a href="../../#results/validate-dashboards">See poll results for this skill</a></nav>
+<nav class="workflow-next no-print" aria-label="Continue through the workflow"><h2>Next skill in Reporting &amp; adoption</h2><div class="publication-actions"><a href="../write-briefs/">Write manager briefings →</a></div></nav>
+<p class="source-note no-print">Use your browser’s Print command to print this skill or save a PDF.</p>
+<nav class="publication-actions" aria-label="Return to the skill directory"><a href="../#delivery">← Back to Reporting &amp; adoption skills</a></nav>
+</div></main>
+<footer><a href="../../skills/">Skill directory</a><a href="../../downloads/evidence.csv" download>Download evidence table (CSV)</a><a href="../../#methods">Methods and editorial policy</a></footer>
+</body></html>
