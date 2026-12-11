@@ -1,4 +1,4 @@
-const api = 'https://people-analytics-ai-atlas-survey.louies2809.chatgpt.site/api';
+const api = 'https://people-analytics-ai-atlas-survey.ludek-stehlik.workers.dev/api';
 const $ = selector => document.querySelector(selector);
 const theme = $('#theme');
 const resultSkill = $('#result-skill');
