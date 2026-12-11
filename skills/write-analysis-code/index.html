@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Write and review analysis code | People Analytics AI Atlas</title>
+<meta name="description" content="Use generated R or Python for bounded transformations whose results you can test independently.">
+<link rel="canonical" href="https://lstehlik2809.github.io/people-analytics-ai-atlas/skills/write-analysis-code/">
+<link rel="sitemap" type="application/xml" href="../../sitemap.xml">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="People Analytics AI Atlas">
+<meta property="og:title" content="Write and review analysis code | People Analytics AI Atlas">
+<meta property="og:description" content="Use generated R or Python for bounded transformations whose results you can test independently.">
+<meta property="og:url" content="https://lstehlik2809.github.io/people-analytics-ai-atlas/skills/write-analysis-code/">
+<meta property="og:image" content="https://lstehlik2809.github.io/people-analytics-ai-atlas/skills/write-analysis-code/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Write and review analysis code · C · Use with checks">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="../../assets/build/fonts.34578fb7feb8e6c7.css">
+<link rel="stylesheet" href="../../assets/build/static.e4137989ae6ee70c.css">
+<link rel="stylesheet" href="../../assets/build/print.3a13b67a2cf3db6d.css">
+</head><body>
+<a class="skip" href="#content">Skip to content</a>
+<header class="publication-header"><a class="brand" href="../../">People Analytics AI Atlas</a><nav aria-label="Atlas navigation"><a href="../../#map">Interactive skill map</a> · <a href="../../#methods">Methods</a></nav></header>
+<main id="content" class="public-main"><div class="public-reading">
+<p class="eyebrow"><a href="../">Skill directory</a> / Workforce analysis</p>
+<h1>Write and review analysis code</h1><p class="lead">Write, debug and review R or Python transformations and statistical analyses.</p>
+<section class="decision" aria-label="Editorial verdict"><h2>Verdict</h2><p>Use generated R or Python for bounded transformations whose results you can test independently.</p>
+<dl class="facts"><div><dt>Evidence grade</dt><dd>C</dd></div><div><dt>Recommended stance</dt><dd>Use with checks</dd></div><div><dt>Main risk</dt><dd>Accuracy</dd></div><div><dt>Last reviewed</dt><dd>2026-12-11</dd></div></dl></section>
+<nav class="publication-actions" aria-label="Skill actions"><a href="../../#map/write-analysis-code">Open in interactive map</a><a href="../../#survey/write-analysis-code">Answer the survey for this skill</a><a href="../../#results/write-analysis-code">See community results</a></nav>
+<section id="checks"><p class="eyebrow">Editorial guidance</p><h2>Using AI for this task</h2>
+<h3>Practical application</h3><p>Keep the assistant’s code and its tests separate from the reference checks you use to accept the result.</p>
+<h3>Example of use</h3><p>Ask it to draft an R or Python function from a data contract and a worked example, or to identify edge cases in existing analysis code.</p>
+<h3>Typical failure</h3><p>Pandas drops a population with missing group labels, changing an otherwise plausible group comparison.</p>
+<h3>How to check the output</h3><p>Run the code on a held-out fixture with known answers. Inspect joins, missing values, category reference levels and effective dates.</p>
+<h3>Starter prompt</h3><blockquote>Write a function for this data contract. Show how missing groups, duplicate IDs and effective dates are handled. Return explicit checks and explain each join.</blockquote>
+<h3>Output checklist</h3><ul><li>Use a small fixture with known results.</li><li>Review statistical assumptions and reference groups.</li><li>Run held-out tests independently of generated tests.</li></ul>
+<a href="../../downloads/checklists/write-analysis-code.md" download>Download checklist (Markdown)</a></section>
+<section id="pilot"><p class="eyebrow">Editorial pilot plan</p><h2>Feasibility and safety pilot</h2>
+<p class="lead">Can assisted R or Python pass independent tests with less analyst and reviewer time?</p>
+<dl><div class="public-pilot-step"><dt>Prepare the inputs</dt><dd>Choose ten short transformations with synthetic fixtures and held-out oracle results covering missing groups, duplicate IDs and reference dates. Keep the tests hidden from both drafting methods.</dd></div><div class="public-pilot-step"><dt>Set up the comparison</dt><dd>Two analysts each solve ten cases once. Give each five assisted and five usual-workflow cases in random order; assign opposite methods across analysts per case. Record language, libraries, tool, model version and date.</dd></div><div class="public-pilot-step"><dt>Review the work</dt><dd>Run held-out tests in the same environment for both methods. Inspect missing-data assumptions, joins and statistical defaults. Reviewers receive code without an explicit method label.</dd></div><div class="public-pilot-step"><dt>Measure accepted work</dt><dd>Report first-pass and final test outcomes, failed cases, material errors and median total minutes per accepted solution including prompts, debugging and review.</dd></div><div class="public-pilot-step"><dt>Apply the decision rule</dt><dd>Illustrative rule for a larger trial: all accepted solutions pass the independent tests, zero material errors survive review and median total time is at least 15% lower. Stop any run that reads or writes outside the approved inputs and outputs.</dd></div></dl>
+<a href="../../downloads/pilots/write-analysis-code.md" download>Download editable pilot template (Markdown)</a></section>
+<section id="evidence"><h2>What the evidence covers</h2><p>Executable Python benchmarks reveal frequent failures even on familiar library tasks. R case studies show working code and variation across repeated prompts. Evidence on production PA coding time remains indirect.</p>
+<h3>Assistance evidence</h3>
+<article class="public-source">
+<h4><a href="https://proceedings.mlr.press/v202/lai23b.html">DS-1000: A Natural and Reliable Benchmark for Data Science Code Generation</a></h4>
+<p class="source-note">Lai et al. · ICML · 2023 · Data-science code benchmark</p>
+<dl class="facts"><div><dt>Source role</dt><dd>Assistance evidence</dd></div><div><dt>Directness</dt><dd>Adjacent task</dd></div><div><dt>Study design</dt><dd>Executable Python benchmark</dd></div><div><dt>Independence</dt><dd>Mixed</dd></div><div><dt>Publication status</dt><dd>Peer-reviewed</dd></div><div><dt>Model evaluated</dt><dd>OpenAI Codex-002 in the reported comparison</dd></div><div><dt>Evaluation date</dt><dd>Exact model run date unverified for this result</dd></div><div><dt>Source provenance</dt><dd>University and Meta AI authors evaluated several models, including OpenAI Codex.</dd></div><div><dt>DOI</dt><dd>10.48550/arXiv.2211.11501</dd></div></dl>
+<p><strong>Finding.</strong> DS-1000 tested 1,000 Python data-science problems from seven libraries using execution and API constraints. Codex-002 solved 43.3% in this historical evaluation.</p><p><strong>Limitation.</strong> The benchmark supplies neither an R result nor a measure of how quickly PA analysts can deliver a correct analysis.</p>
+
+</article>
+<article class="public-source">
+<h4><a href="https://doi.org/10.1007/s10928-023-09892-6">Evaluation of prompt engineering strategies for pharmacokinetic data analysis with the ChatGPT large language model</a></h4>
+<p class="source-note">Shin &amp; Ramanathan · Journal of Pharmacokinetics and Pharmacodynamics · 2024 · R coding case study</p>
+<dl class="facts"><div><dt>Source role</dt><dd>Assistance evidence</dd></div><div><dt>Directness</dt><dd>Adjacent task</dd></div><div><dt>Study design</dt><dd>Small case evaluation</dd></div><div><dt>Independence</dt><dd>Independent</dd></div><div><dt>Publication status</dt><dd>Peer-reviewed</dd></div><div><dt>Model evaluated</dt><dd>ChatGPT, June 26, 2023 version</dd></div><div><dt>Evaluation date</dt><dd>Exact model run date unverified for this result</dd></div><div><dt>Source provenance</dt><dd>University at Buffalo researchers evaluated an external tool.</dd></div><div><dt>DOI</dt><dd>10.1007/s10928-023-09892-6</dd></div></dl>
+<p><strong>Finding.</strong> The authors obtained working R code for tasks such as plotting concentration data. Repeating an identical prompt could change the response.</p><p><strong>Limitation.</strong> The study used a few pharmacokinetic tasks selected and rated by the investigators. It did not estimate time saved or an R error rate.</p>
+
+</article>
+
+
+</section>
+<p class="source-note no-print">Use your browser’s Print command to print this skill or save a PDF.</p>
+</div></main>
+<footer><a href="../../skills/">Skill directory</a><a href="../../downloads/evidence.csv" download>Download evidence table (CSV)</a><a href="../../#methods">Methods and editorial policy</a></footer>
+</body></html>

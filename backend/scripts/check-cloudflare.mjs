@@ -23,7 +23,17 @@ async function request(path, options = {}) {
 }
 
 const resultsPath = 'results?version=3';
-const before = await request(resultsPath);
+async function waitForDeployment() {
+  // An edge can briefly serve the preceding instrument after Wrangler reports success.
+  for (let attempt = 1; attempt <= 5; attempt++) {
+    try { return await request(resultsPath); }
+    catch (error) {
+      if (attempt === 5 || error.actual !== 400) throw error;
+      await new Promise(resolve => setTimeout(resolve, attempt * 1200));
+    }
+  }
+}
+const before = await waitForDeployment();
 assert.equal(before.version,3);
 assert.equal(before.threshold,10);
 const answer = {cases:5, assisted:2, review:'some'};

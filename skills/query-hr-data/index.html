@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Query workforce data | People Analytics AI Atlas</title>
+<meta name="description" content="Let AI draft read-only SQL when you can reconcile the answer to an approved workforce total.">
+<link rel="canonical" href="https://lstehlik2809.github.io/people-analytics-ai-atlas/skills/query-hr-data/">
+<link rel="sitemap" type="application/xml" href="../../sitemap.xml">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="People Analytics AI Atlas">
+<meta property="og:title" content="Query workforce data | People Analytics AI Atlas">
+<meta property="og:description" content="Let AI draft read-only SQL when you can reconcile the answer to an approved workforce total.">
+<meta property="og:url" content="https://lstehlik2809.github.io/people-analytics-ai-atlas/skills/query-hr-data/">
+<meta property="og:image" content="https://lstehlik2809.github.io/people-analytics-ai-atlas/skills/query-hr-data/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Query workforce data · C · Use with checks">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="../../assets/build/fonts.34578fb7feb8e6c7.css">
+<link rel="stylesheet" href="../../assets/build/static.e4137989ae6ee70c.css">
+<link rel="stylesheet" href="../../assets/build/print.3a13b67a2cf3db6d.css">
+</head><body>
+<a class="skip" href="#content">Skip to content</a>
+<header class="publication-header"><a class="brand" href="../../">People Analytics AI Atlas</a><nav aria-label="Atlas navigation"><a href="../../#map">Interactive skill map</a> · <a href="../../#methods">Methods</a></nav></header>
+<main id="content" class="public-main"><div class="public-reading">
+<p class="eyebrow"><a href="../">Skill directory</a> / Data foundations</p>
+<h1>Query workforce data</h1><p class="lead">Translate a question into joins across the HR system, payroll, recruiting or survey tables.</p>
+<section class="decision" aria-label="Editorial verdict"><h2>Verdict</h2><p>Let AI draft read-only SQL when you can reconcile the answer to an approved workforce total.</p>
+<dl class="facts"><div><dt>Evidence grade</dt><dd>C</dd></div><div><dt>Recommended stance</dt><dd>Use with checks</dd></div><div><dt>Main risk</dt><dd>Accuracy</dd></div><div><dt>Last reviewed</dt><dd>2026-12-11</dd></div></dl></section>
+<nav class="publication-actions" aria-label="Skill actions"><a href="../../#map/query-hr-data">Open in interactive map</a><a href="../../#survey/query-hr-data">Answer the survey for this skill</a><a href="../../#results/query-hr-data">See community results</a></nav>
+<section id="checks"><p class="eyebrow">Editorial guidance</p><h2>Using AI for this task</h2>
+<h3>Practical application</h3><p>A generated query can be a starting point. Check effective dates, employee versus position counts, row-level permissions and totals before sharing results.</p>
+<h3>Example of use</h3><p>Ask an assistant to draft or revise a query from approved table definitions. Run it in the agreed data environment and reconcile the returned counts.</p>
+<h3>Typical failure</h3><p>A many-to-many join counts a worker twice after a mid-month transfer.</p>
+<h3>How to check the output</h3><p>Run the query for a closed reporting date and reconcile its distinct employee count with the approved headcount report for the same population.</p>
+<h3>Starter prompt</h3><blockquote>Write read-only SQL for distinct employees at month-end using this schema and policy. State the row grain and effective-date rule before the query.</blockquote>
+<h3>Output checklist</h3><ul><li>Confirm the reporting date and row grain.</li><li>Check transfers and concurrent jobs.</li><li>Compare every published total with the reference report.</li></ul>
+<a href="../../downloads/checklists/query-hr-data.md" download>Download checklist (Markdown)</a></section>
+<section id="pilot"><p class="eyebrow">Editorial pilot plan</p><h2>Feasibility and safety pilot</h2>
+<p class="lead">Can the team produce reconciled headcount queries in less total time without introducing material errors?</p>
+<dl><div class="public-pilot-step"><dt>Prepare the inputs</dt><dd>Select ten closed-date requests spanning rehires, transfers and concurrent jobs. Give each analyst the same approved read-only schema and counting rules. Keep expected outputs with the reviewer.</dd></div><div class="public-pilot-step"><dt>Set up the comparison</dt><dd>Two analysts each handle all ten cases once. Randomize method and case order within analyst, balancing five assisted and five usual-workflow cases. Give the other analyst the opposite method for each case. Record tool, model version, date and configuration.</dd></div><div class="public-pilot-step"><dt>Review the work</dt><dd>Reviewers receive coded outputs without method labels. Reconcile all subgroup counts, overall distinct headcount and edge cases to the reference answers. A reviewer who recognizes the method records that fact.</dd></div><div class="public-pilot-step"><dt>Measure accepted work</dt><dd>For feasibility, report case counts, first-pass errors and median total minutes per accepted answer by method, including debugging, correction and review. Report rejected answers separately.</dd></div><div class="public-pilot-step"><dt>Apply the decision rule</dt><dd>Predeclare an illustrative rule for a larger trial: zero material discrepancies surviving review and at least 15% lower median total time. Pause immediately after an out-of-scope query. Ten cases describe feasibility; they cannot establish a productivity effect.</dd></div></dl>
+<a href="../../downloads/pilots/query-hr-data.md" download>Download editable pilot template (Markdown)</a></section>
+<section id="evidence"><h2>What the evidence covers</h2><p>Errors persist on enterprise SQL benchmarks with complex schemas and business definitions. A workforce vendor reports a customer pilot, but gives no independently measured reconciliation rate.</p>
+<h3>Assistance evidence</h3>
+<article class="public-source">
+<h4><a href="https://www.visier.com/company/news/press-releases/visier-ships-vee-an-industry-first-generative-ai-digital-assistant/">Visier Ships “Vee,” an Industry First Generative AI Digital Assistant for People Insights</a></h4>
+<p class="source-note">Visier · customer preview report · 2024 · People Analytics pilot</p>
+<dl class="facts"><div><dt>Source role</dt><dd>Assistance evidence</dd></div><div><dt>Directness</dt><dd>PA task</dd></div><div><dt>Study design</dt><dd>Vendor customer report</dd></div><div><dt>Independence</dt><dd>Vendor-authored</dd></div><div><dt>Publication status</dt><dd>Grey literature</dd></div><div><dt>Model evaluated</dt><dd>Vee using Azure OpenAI Service · release unspecified</dd></div><div><dt>Observation period</dt><dd>Six-month customer preview before the April 2024 launch</dd></div><div><dt>Source provenance</dt><dd>Visier reports on its own product preview and selected customers.</dd></div></dl>
+<p><strong>Finding.</strong> Visier reports a six-month preview of its natural-language workforce query tool with more than 80 customer organizations. A participating HR leader gave manager questions about turnover in Teams as an example of its potential use.</p><p><strong>Limitation.</strong> A vendor-selected account documents an actual workflow. The release gives no independently measured error rate, time saving or share of managers using it.</p>
+
+</article>
+<article class="public-source">
+<h4><a href="https://arxiv.org/abs/2411.07763">Spider 2.0: Evaluating Language Models on Real-World Enterprise Text-to-SQL Workflows</a></h4>
+<p class="source-note">Lei et al. · ICLR · 2025 · Adjacent benchmark</p>
+<dl class="facts"><div><dt>Source role</dt><dd>Assistance evidence</dd></div><div><dt>Directness</dt><dd>Adjacent task</dd></div><div><dt>Study design</dt><dd>Execution benchmark</dd></div><div><dt>Independence</dt><dd>Unclear</dd></div><div><dt>Publication status</dt><dd>Peer-reviewed</dd></div><div><dt>Model evaluated</dt><dd>o1-preview in the reported agent</dd></div><div><dt>Evaluation date</dt><dd>Exact model run date unverified for this result</dd></div><div><dt>Source provenance</dt><dd>Benchmark authors evaluated their agent. Independence from all technology providers was not established.</dd></div><div><dt>DOI</dt><dd>10.48550/arXiv.2411.07763</dd></div></dl>
+<p><strong>Finding.</strong> In the paper’s March 2025 revision, an o1-preview agent solved 21.3% of the evaluated enterprise workflows. The benchmark includes 632 multi-step problems with schemas, documentation and dialect-specific SQL.</p><p><strong>Limitation.</strong> The run date is unspecified. The published baseline describes that agent version; benchmark performance on later models and accuracy on a particular HR warehouse can differ.</p>
+
+</article>
+<article class="public-source">
+<h4><a href="https://arxiv.org/abs/2305.03111">Can LLM Already Serve as A Database Interface? A BIg Bench for Large-Scale Database Grounded Text-to-SQLs</a></h4>
+<p class="source-note">Li et al. · NeurIPS · 2023 · SQL execution benchmark</p>
+<dl class="facts"><div><dt>Source role</dt><dd>Assistance evidence</dd></div><div><dt>Directness</dt><dd>Adjacent task</dd></div><div><dt>Study design</dt><dd>Execution benchmark</dd></div><div><dt>Independence</dt><dd>Mixed</dd></div><div><dt>Publication status</dt><dd>Peer-reviewed</dd></div><div><dt>Model evaluated</dt><dd>GPT-4-32k, ChatGPT and Claude 2</dd></div><div><dt>Evaluation date</dt><dd>Exact model run date unverified for this result</dd></div><div><dt>Source provenance</dt><dd>Authors include university and Alibaba researchers.</dd></div><div><dt>DOI</dt><dd>10.52202/075280-1835</dd></div></dl>
+<p><strong>Finding.</strong> BIRD tests queries against database contents across 95 databases. Dirty values and questions that require external domain knowledge exposed errors even when generated SQL could execute.</p><p><strong>Limitation.</strong> The datasets span 37 domains. Successful execution alone cannot validate a workforce definition or a historical headcount.</p>
+
+</article>
+
+
+</section>
+<p class="source-note no-print">Use your browser’s Print command to print this skill or save a PDF.</p>
+</div></main>
+<footer><a href="../../skills/">Skill directory</a><a href="../../downloads/evidence.csv" download>Download evidence table (CSV)</a><a href="../../#methods">Methods and editorial policy</a></footer>
+</body></html>

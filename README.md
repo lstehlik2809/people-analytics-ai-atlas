@@ -1,24 +1,32 @@
 # People Analytics AI Atlas
 
-The atlas covers 18 skills in six areas of People Analytics. Each skill links research findings to a concrete use case and a local check. The evidence snapshot is dated 11 December 2026. Two worked pilots cover reconciled headcount queries and manager turnover briefings. [Open the atlas](https://lstehlik2809.github.io/people-analytics-ai-atlas/)
+The atlas helps a People Analytics practitioner decide where to use generative assistance, what to pilot, and which outputs need an independent check. Edition 3 covers 22 skills in six areas, with 54 skill–source placements and six worked feasibility pilots. It was reviewed on 11 December 2026. [Open the atlas](https://lstehlik2809.github.io/people-analytics-ai-atlas/)
 
-## Live survey
+## Evidence and reuse
 
-Respondents rate the share of cases in which their team used generative AI over the past 90 days. The five frequency bands are 0%, above 0% to below 25%, 25% to below 50%, 50% to below 75%, and 75–100%. Skills can be skipped. Human review, PA team size, organization size and headquarters region are optional. The current frequency instrument is version 2. Earlier adoption ratings remain in version 1.
+The sortable map puts evidence grade, editorial recommendation, main risk, survey signal and pilot availability alongside each skill. Open the recommendation to read the verdict. Grade reflects task fit, study design, outcomes and independence. The stance also considers the cost of a mistake and whether the output can be checked. The Methods page defines the rubric, discloses source concentration and provides a public correction route. [Read the rubric](https://lstehlik2809.github.io/people-analytics-ai-atlas/#methods/rubric)
 
-Anyone can read the results. Each skill shows its distribution, number of ratings, middle category or categories, and mean category score. Filtered skill results and human-review results require five answers to the relevant question. Two team-size groups can be compared under the same company and region filters. Visible results refresh every 15 seconds and after a confirmed submission. [See a shareable comparison](https://lstehlik2809.github.io/people-analytics-ai-atlas/#results/write-briefs?teamSize=2-5&compareTeamSize=6-15)
+The printable directory and skill profiles work without JavaScript. Each profile has a permanent URL and its own social preview. The release includes an evidence CSV, JSON Schema, editable pilot worksheets and skill-specific checklists. Use the tagged source data to reproduce this edition. [Printable directory](https://lstehlik2809.github.io/people-analytics-ai-atlas/skills/) · [CSV](https://lstehlik2809.github.io/people-analytics-ai-atlas/downloads/evidence.csv) · [Tagged dataset](https://github.com/lstehlik2809/people-analytics-ai-atlas/blob/atlas-2026-12-11-v3/evidence.json)
 
-The Cloudflare Worker stores answers in D1 with the questionnaire version, UTC collection month and a hash of a random retry code. It does not store names, email addresses or IP addresses. A tab retains its latest confirmed assessment and any pending retry in session storage. Only public filters appear in shared URLs. [Current results API](https://people-analytics-ai-atlas-survey.ludek-stehlik.workers.dev/api/results?version=2)
+## Community survey
 
-## Development
+Version 3 asks about each volunteer’s own last one to five completed cases in the previous four weeks. Respondents can report the total and the AI-assisted count, no eligible work, or uncertainty. Human review is optional for each AI-assisted skill. Team size, organization size and headquarters are optional. Earlier questionnaires are stored and aggregated separately.
 
-- Serve the repository root over HTTP, for example with `python3 -m http.server 8000`. GitHub Pages publishes the root of `main`.
-- Edit `evidence.json` for the map, source records and pilot plans. Keep published skill IDs stable. Adding a skill also requires adding its ID to the Worker.
-- `map.js`, `survey.js`, `results.js` and `routes.js` implement the main views and shareable links. `app.js` connects them.
-- Run `node --test test/*.test.mjs` for content and route checks. Run `npm --prefix backend test` with Node 24 for the Worker and D1 integration tests. The manual **Deploy survey to Cloudflare** workflow deploys the Worker, tests a live ballot and removes its test record. Select **Check a vote through the published GitHub Pages form** to verify the submission and automatic refresh in a second browser session.
+Each skill’s usage distribution weights each eligible response equally. The five bands describe the share of that person’s cases assisted by AI. “Any use” and “At least half” are percentages of eligible respondents. The dashboard shows their 95% Wilson intervals and the middle category or categories. The median interval inverts the Dvoretzky–Kiefer–Wolfowitz bound. Intervals assume independent responses. Results describe volunteers who visit the atlas and do not estimate PA-wide adoption. [Live results](https://lstehlik2809.github.io/people-analytics-ai-atlas/#results)
+
+A distribution requires 10 eligible respondents overall and 20 in a filtered cohort. Human review and participation have their own denominators. A participation breakdown is also withheld when it would reveal the size of a suppressed usage group. Two cohorts can be compared on team size, company size or headquarters. The other active filters apply to both. The submitting tab immediately receives its own confirmation. Other readers see refreshed public results under the same thresholds.
+
+Cloudflare D1 stores the answers, profile bands, collection month and a hash of a random retry code. The atlas collects no names, organization identifiers, email addresses or IP addresses. A shared, per-edge burst limit guards the submission route. Repeat submissions by the same person or company remain possible. The browser stores its most recent receipt and any pending retry in tab session storage. [Current results API](https://people-analytics-ai-atlas-survey.ludek-stehlik.workers.dev/api/results?version=3)
+
+## Build and verification
+
+1. Edit the root JS, CSS, HTML or `evidence.json`. GitHub Pages serves the root of `main`. Keep published skill IDs stable and register new IDs in the Worker.
+2. With Node 24, Python 3 and Pillow installed, run `python3 -m pip install -r scripts/publication/requirements.txt` if needed. Run `node scripts/build-atlas.mjs` to regenerate the static pages, social images, exports and content-hashed browser assets. Commit the generated files with the sources. The build updates only its marked asset block in the root HTML.
+3. Run `node scripts/build-atlas.mjs --check`, `node --test test/*.test.mjs` and `npm --prefix backend test`. Serve the root over HTTP for a browser check, for example with `python3 -m http.server 8000`.
+4. The manual **Deploy survey to Cloudflare** workflow applies migrations, deploys the Worker and tests a retry. Its optional published-form check submits through GitHub Pages and checks a second browser session. Cleanup targets only the generated test receipt and verifies its removal in D1.
+
+The nightly **Refresh public survey snapshot** workflow retrieves the unfiltered v3 aggregate, validates disclosure before writing, and republishes a dated JSON file on Pages. If the live API is unreachable, readers can see that snapshot with its timestamp. Filtered results require a live response. The quarterly source-link workflow flags missing records and restricted access for the maintainer. Substantive changes to a source, grade or recommendation require editorial review.
 
 ## Practitioner walkthrough
 
-For a usability session, ask each participant to choose a pilot, identify the supporting study, describe the comparison they would run and explain which error would stop release. Then have them open a shared skill link on a phone, rate that skill and find its live distribution.
-
-Test the frequency and review questions independently with three cases. One reviewed AI-assisted draft in ten briefings falls in the second frequency band and qualifies for “All” reviewed. Eight AI-assisted drafts in ten with no human checks falls in the fifth band and qualifies for “None.” A team that produced no briefings should skip the skill.
+Ask a PA practitioner to choose a pilot, identify the supporting study and explain which error would stop release. Have them share the skill on a phone, find its downloadable checklist, report one assisted case among five, and distinguish their private receipt from the public denominator. Then ask them to compare two cohorts and distinguish a measured zero from a withheld percentage.

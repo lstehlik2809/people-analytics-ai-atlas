@@ -11,13 +11,17 @@ const parse = hash => readRoute(hash, skills, areas, profiles);
 test('every skill and worked pilot has a durable URL and the fields its view renders', () => {
   for (const [id, {skill}] of skills) {
     assert.equal(parse(routeHash('map', id)).skillId, id);
-    for (const field of ['title', 'evidenceSummary', 'aiUse', 'outputCheck']) {
+    for (const field of ['title', 'evidenceSummary', 'aiUse', 'outputCheck', 'grade', 'risk', 'stance', 'verdict', 'failureMode', 'starterPrompt', 'lastReviewed']) {
       assert.ok(skill[field]?.trim(), id + ' is missing ' + field);
     }
+    assert.ok(skill.checklist?.length);
     assert.ok(skill.evidence.length >= 1);
     for (const source of skill.evidence) {
       assert.equal(new URL(source.url).protocol, 'https:');
       assert.ok(source.finding && source.limit && source.year);
+      for (const field of ['role', 'directness', 'design', 'independence', 'publicationStatus', 'model']) {
+        assert.ok(source[field]?.trim(), source.title + ' lacks ' + field);
+      }
     }
   }
   for (const id of ['query-hr-data', 'write-briefs']) {
@@ -27,6 +31,20 @@ test('every skill and worked pilot has a durable URL and the fields its view ren
       assert.ok(pilot[field]?.trim(), id + ' pilot is missing ' + field);
     }
   }
+});
+
+test('company-size and region comparisons survive a deep link while matrix selections round trip', () => {
+  for (const [dimension, key, base, second] of [['companySize', 'compareCompanySize', '<250', '10000+'], ['hq', 'compareHq', 'asia', 'europe']]) {
+    const route = parse(routeHash('results', 'query-hr-data', {filters: {[dimension]: base}, [key]: second}));
+    assert.equal(route[key], second);
+    assert.equal(route.filters[dimension], base);
+    assert.equal(parse(routeHash('map', 'query-hr-data', route))[key], second);
+    assert.equal(parse(routeHash('results', '', {filters: {}, [key]: second}))[key], undefined);
+  }
+  const matrix = {area: 'data', stance: 'Pilot first', pilots: true, matrixSort: '-use'};
+  const route = parse(routeHash('map', 'query-hr-data', matrix));
+  for (const [field, value] of Object.entries(matrix)) assert.equal(route[field], value);
+  assert.equal(parse('#methods/rubric').section, 'rubric');
 });
 
 test('the evidence, rating and results links keep the skill and public cohorts', () => {

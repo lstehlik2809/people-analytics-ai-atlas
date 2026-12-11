@@ -1,0 +1,140 @@
+export const SITE = 'https://lstehlik2809.github.io/people-analytics-ai-atlas/';
+const ATLAS = 'People Analytics AI Atlas';
+
+export const sourceFields = [
+  ['role', 'Source role'], ['directness', 'Directness'], ['design', 'Study design'],
+  ['independence', 'Independence'], ['publicationStatus', 'Publication status'],
+  ['model', 'Model evaluated'], ['evaluationDate', 'Evaluation date'], ['observedPeriod', 'Observation period'],
+  ['provenance', 'Source provenance'], ['doi', 'DOI']
+];
+export const pilotFields = [
+  ['input', 'Prepare the inputs'], ['baseline', 'Set up the comparison'],
+  ['check', 'Review the work'], ['outcome', 'Measure accepted work'],
+  ['stop', 'Apply the decision rule']
+];
+
+function escape(value) {
+  return String(value ?? '').replaceAll('&', '&amp;').replaceAll('<', '&lt;')
+    .replaceAll('>', '&gt;').replaceAll('"', '&quot;').replaceAll("'", '&#39;');
+}
+
+function link(href, label, download = false) {
+  return `<a href="${escape(href)}"${download ? ' download' : ''}>${escape(label)}</a>`;
+}
+
+function external(href, label) {
+  if (!['https:', 'http:'].includes(new URL(href).protocol)) throw new Error('Invalid source URL: ' + href);
+  return link(href, label);
+}
+
+function facts(pairs) {
+  return `<dl class="facts">${pairs.filter(([, value]) => value).map(([label, value]) =>
+    `<div><dt>${escape(label)}</dt><dd>${escape(value)}</dd></div>`).join('')}</dl>`;
+}
+
+function documentPage({title, description, path, root, css, body, imageAlt}) {
+  const canonical = SITE + path;
+  const image = imageAlt ? `
+<meta property="og:image" content="${canonical}share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="${escape(imageAlt)}">
+<meta name="twitter:card" content="summary_large_image">` : '';
+  return `<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${escape(title)} | ${ATLAS}</title>
+<meta name="description" content="${escape(description)}">
+<link rel="canonical" href="${canonical}">
+<link rel="sitemap" type="application/xml" href="${root}sitemap.xml">
+<meta property="og:type" content="${imageAlt ? 'article' : 'website'}">
+<meta property="og:site_name" content="${ATLAS}">
+<meta property="og:title" content="${escape(title)} | ${ATLAS}">
+<meta property="og:description" content="${escape(description)}">
+<meta property="og:url" content="${canonical}">${image}
+${css.map(file => `<link rel="stylesheet" href="${root}${file}">`).join('\n')}
+</head><body>
+<a class="skip" href="#content">Skip to content</a>
+<header class="publication-header"><a class="brand" href="${root}">${ATLAS}</a><nav aria-label="Atlas navigation">${link(root + '#map', 'Interactive skill map')} · ${link(root + '#methods', 'Methods')}</nav></header>
+${body}
+<footer>${link(root + 'skills/', 'Skill directory')}${link(root + 'downloads/evidence.csv', 'Download evidence table (CSV)', true)}${link(root + '#methods', 'Methods and editorial policy')}</footer>
+</body></html>
+`;
+}
+
+function sourceCard(source) {
+  return `<article class="public-source">
+<h4>${external(source.url, source.title)}</h4>
+<p class="source-note">${[source.author, source.year, source.kind].filter(Boolean).map(escape).join(' · ')}</p>
+${facts(sourceFields.map(([key, label]) => [label, source[key]]))}
+<p><strong>Finding.</strong> ${escape(source.finding)}</p><p><strong>Limitation.</strong> ${escape(source.limit)}</p>
+${source.dataUrl ? external(source.dataUrl, 'Source data') : ''}
+</article>`;
+}
+
+function sourceGroups(sources) {
+  const preferred = ['Assistance evidence', 'Risk evidence', 'Usage signal', 'Context'];
+  const roles = new Set([...preferred, ...sources.map(source => source.role)]);
+  return [...roles].map(role => {
+    const matches = sources.filter(source => source.role === role);
+    return matches.length ? `<h3>${escape(role)}</h3>\n${matches.map(sourceCard).join('\n')}` : '';
+  }).join('\n');
+}
+
+function pilotBlock(skill, root) {
+  const pilot = skill.pilot;
+  if (!pilot) return '';
+  return `<section id="pilot"><p class="eyebrow">Editorial pilot plan</p><h2>Feasibility and safety pilot</h2>
+<p class="lead">${escape(pilot.question)}</p>
+<dl>${pilotFields.map(([key, label]) =>
+    `<div class="public-pilot-step"><dt>${label}</dt><dd>${escape(pilot[key])}</dd></div>`).join('')}</dl>
+${link(root + 'downloads/pilots/' + skill.id + '.md', 'Download editable pilot template (Markdown)', true)}</section>`;
+}
+
+export function skillPage(area, skill, css) {
+  const root = '../../';
+  const self = 'skills/' + skill.id + '/';
+  const checklist = (skill.checklist ?? []).map(item => `<li>${escape(item)}</li>`).join('');
+  const editorial = [['assessment', 'Practical application'], ['aiUse', 'Example of use'],
+    ['failureMode', 'Typical failure'], ['outputCheck', 'How to check the output']];
+  const body = `<main id="content" class="public-main"><div class="public-reading">
+<p class="eyebrow">${link('../', 'Skill directory')} / ${escape(area.title)}</p>
+<h1>${escape(skill.title)}</h1><p class="lead">${escape(skill.description)}</p>
+<section class="decision" aria-label="Editorial verdict"><h2>Verdict</h2><p>${escape(skill.verdict)}</p>
+${facts([['Evidence grade', skill.grade], ['Recommended stance', skill.stance], ['Main risk', skill.risk], ['Last reviewed', skill.lastReviewed]])}</section>
+<nav class="publication-actions" aria-label="Skill actions">${link(root + '#map/' + skill.id, 'Open in interactive map')}${link(root + '#survey/' + skill.id, 'Answer the survey for this skill')}${link(root + '#results/' + skill.id, 'See community results')}</nav>
+<section id="checks"><p class="eyebrow">Editorial guidance</p><h2>Using AI for this task</h2>
+${editorial.filter(([key]) => skill[key]).map(([key, label]) => `<h3>${label}</h3><p>${escape(skill[key])}</p>`).join('\n')}
+<h3>Starter prompt</h3><blockquote>${escape(skill.starterPrompt)}</blockquote>
+<h3>Output checklist</h3><ul>${checklist}</ul>
+${link(root + 'downloads/checklists/' + skill.id + '.md', 'Download checklist (Markdown)', true)}</section>
+${pilotBlock(skill, root)}
+<section id="evidence"><h2>What the evidence covers</h2><p>${escape(skill.evidenceSummary)}</p>
+${sourceGroups(skill.evidence)}</section>
+<p class="source-note no-print">Use your browser’s Print command to print this skill or save a PDF.</p>
+</div></main>`;
+  return documentPage({title: skill.title, description: skill.verdict || skill.description, path: self,
+    imageAlt: [skill.title, skill.grade, skill.stance].filter(Boolean).join(' · '), root, body, css});
+}
+
+export function directoryPage(areas, css) {
+  const root = '../';
+  const sections = areas.map(area => `<section id="${escape(area.id)}"><h2>${escape(area.title)}</h2>
+<p>${escape(area.summary)}</p>
+<table class="directory-table" aria-label="${escape(area.title)} skills">
+<thead><tr><th scope="col">Skill</th><th scope="col">Evidence grade</th><th scope="col">Stance</th><th scope="col">Main risk</th><th scope="col">Pilot</th></tr></thead>
+<tbody>${area.skills.map(skill => `<tr><th scope="row">${link(skill.id + '/', skill.title)}</th>
+<td data-label="Evidence grade">${escape(skill.grade)}</td><td data-label="Stance">${escape(skill.stance)}</td>
+<td data-label="Main risk">${escape(skill.risk)}</td><td data-label="Pilot">${skill.pilot ? link(skill.id + '/#pilot', 'Pilot plan') : '—'}</td></tr>`).join('\n')}</tbody></table></section>`).join('\n');
+  const body = `<main id="content" class="public-main"><p class="eyebrow">${ATLAS}</p>
+<h1>Skill directory</h1>
+<p class="lead">Compare the evidence, recommended stance and main risk for ${areas.reduce((n, area) => n + area.skills.length, 0)} skills across ${areas.length} People Analytics work areas.</p>
+<nav class="publication-actions" aria-label="Data downloads">${link(root + 'downloads/evidence.csv', 'Evidence table (CSV)', true)}${link(root + 'evidence.json', 'Evidence dataset (JSON)', true)}${link(root + 'downloads/evidence.schema.json', 'Dataset schema', true)}</nav>${sections}</main>`;
+  return documentPage({title: 'Skill directory', description: 'Browse evidence grades, recommendations, local checks and pilot plans for People Analytics work.', path: 'skills/', root, body, css});
+}
+
+export function sitemap(skills) {
+  const paths = ['', 'skills/', ...skills.map(skill => 'skills/' + skill.id + '/')];
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${paths.map(path => `  <url><loc>${SITE}${path}</loc></url>`).join('\n')}\n</urlset>\n`;
+}

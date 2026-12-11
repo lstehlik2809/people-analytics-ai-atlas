@@ -1,11 +1,17 @@
 import { element } from './ui.js';
 import { routeHash } from './routes.js';
+import { fetchAtlasResults } from './survey-data.js';
 
 const profileKeys = ['teamSize', 'companySize', 'hq'];
+const comparisonKeys = {teamSize: 'compareTeamSize', companySize: 'compareCompanySize', hq: 'compareHq'};
+const shortProfileNames = {teamSize: 'PA team size', companySize: 'Organization size', hq: 'Headquarters'};
 const reviewLabels = {none: 'None', some: 'Some', all: 'All'};
+const participationLabels = {eligible: 'Reported case counts', 'no-cases': 'No eligible cases', unsure: 'Unsure'};
 const percent = new Intl.NumberFormat('en', {style: 'percent', maximumFractionDigits: 1});
 const monthFormat = new Intl.DateTimeFormat('en', {month: 'short', year: 'numeric', timeZone: 'UTC'});
 const timeFormat = new Intl.DateTimeFormat('en', {hour: 'numeric', minute: '2-digit', timeZoneName: 'short'});
+const snapshotFormat = new Intl.DateTimeFormat('en', {dateStyle: 'medium', timeStyle: 'short', timeZone: 'UTC'});
+const refreshInterval = 30000;
 
 function note(message, className = 'bench-note') {
   return element('p', {class: className}, message);
@@ -42,29 +48,79 @@ function makeDistribution(labels, counts, n, scope, firstColumn) {
     element('tbody', {}, ...rows));
 }
 
-function middleAndMean(counts, n, scale) {
-  function categoryAt(position) {
+export function wilsonInterval(successes, n) {
+  const z = 1.959963984540054;
+  const p = successes / n;
+  const denominator = 1 + z * z / n;
+  const center = (p + z * z / (2 * n)) / denominator;
+  const margin = z * Math.sqrt(p * (1 - p) / n + z * z / (4 * n * n)) / denominator;
+  return [successes === 0 ? 0 : center - margin, successes === n ? 1 : center + margin];
+}
+
+export function medianBands(counts, n) {
+  function at(rank) {
     let total = 0;
-    return counts.findIndex(count => (total += count) >= position);
+    return counts.findIndex(count => (total += count) >= rank);
   }
-  const lower = categoryAt(Math.floor((n + 1) / 2));
-  const upper = categoryAt(Math.ceil((n + 1) / 2));
-  const mean = counts.reduce((total, count, index) => total + count * (index + 1), 0) / n;
-  const pair = lower !== upper;
+  // Invert the two-sided DKW bound on the empirical CDF at the median.
+  const epsilon = Math.sqrt(Math.log(40) / (2 * n));
+  return {
+    middle: [at(Math.floor((n + 1) / 2)), at(Math.ceil((n + 1) / 2))],
+    interval: [at(Math.max(1, Math.ceil(n * (0.5 - epsilon)))), at(Math.min(n, Math.ceil(n * (0.5 + epsilon))))]
+  };
+}
+
+function useStatistics(counts, n, scale) {
+  function share(label, successes) {
+    const interval = wilsonInterval(successes, n).map(value => percent.format(value)).join(' – ');
+    return element('div', {}, element('dt', {}, label), element('dd', {}, percent.format(successes / n)),
+      element('dd', {class: 'bench-interval'}, successes + ' of ' + n + ' · 95% Wilson interval ' + interval));
+  }
+  const {middle, interval} = medianBands(counts, n);
+  const bands = (indexes, separator) => indexes[0] === indexes[1] ? scale[indexes[0]] : indexes.map(i => scale[i]).join(separator);
   return element('dl', {class: 'bench-statistics'},
-    element('div', {}, element('dt', {}, pair ? 'Middle two ratings' : 'Middle rating'),
-      element('dd', {}, pair ? scale[lower] + ' and ' + scale[upper] : scale[lower])),
-    element('div', {}, element('dt', {}, 'Mean category score (1–5)'), element('dd', {}, mean.toFixed(1))));
+    share('Any use (>0% of cases)', n - counts[0]), share('Use in at least half of cases (≥50%)', counts[3] + counts[4]),
+    element('div', {}, element('dt', {}, middle[0] === middle[1] ? 'Median frequency band' : 'Two middle frequency bands'),
+      element('dd', {}, bands(middle, ' and ')), element('dd', {class: 'bench-interval'}, 'Conservative 95% median band interval · ' + bands(interval, ' through '))));
+}
+
+function disclosure(group, raw, keys) {
+  const threshold = Math.max(Object.keys(group.filters).length ? 20 : 10, group.data?.threshold || 0);
+  if (!group.data) return {state: group.error ? 'unavailable' : 'loading', threshold};
+  if (raw?.state === 'empty' && raw.n === 0) return {state: 'empty', n: 0, threshold};
+  if (raw?.state === 'suppressed' || (raw?.state === 'available' && raw.n > 0 && raw.n < threshold)) return {state: 'suppressed', threshold};
+  if (raw?.state === 'available' && Number.isSafeInteger(raw.n) && raw.n >= threshold) {
+    if (keys === null) return {state: 'available', n: raw.n, threshold};
+    const counts = Array.isArray(keys) ? keys.map(key => raw.counts?.[key]) : raw.counts;
+    if (validDistribution(counts, raw.n, keys?.length || 5)) return {state: 'available', n: raw.n, counts, threshold};
+  }
+  return {state: 'unavailable', threshold};
+}
+
+function sampleLabel(cell, noun) {
+  if (cell.state === 'available' || cell.state === 'empty') return cell.n + ' ' + noun;
+  if (cell.state === 'suppressed') return 'Fewer than ' + cell.threshold + ' ' + noun;
+  return cell.state === 'loading' ? 'Loading…' : 'Unavailable';
+}
+
+function ownAnswer(answer, scale) {
+  if (answer?.status === 'no-cases') return 'No eligible cases in the past four weeks';
+  if (answer?.status === 'unsure') return 'Unsure of case counts';
+  const {cases, assisted, review} = answer || {};
+  if (!Number.isInteger(cases) || cases < 1 || cases > 5 || !Number.isInteger(assisted) || assisted < 0 || assisted > cases) return '';
+  const band = assisted === 0 ? 0 : 4 * assisted < cases ? 1 : 2 * assisted < cases ? 2 : 4 * assisted < 3 * cases ? 3 : 4;
+  const result = assisted + ' of ' + cases + (cases === 1 ? ' case' : ' cases') + ' used AI · ' + scale[band] + ' band';
+  return assisted && Object.hasOwn(reviewLabels, review) ? result + ' · ' + review + ' outputs checked' : result;
 }
 
 export function createResults({container, areas, api, profiles, scale, getReceipt, navigate}) {
   const skills = new Map(areas.flatMap(area => area.skills.map(skill => [skill.id, skill])));
   const choices = Object.fromEntries(profileKeys.map(key => [key, new Map(profiles[key][1])]));
-  const firstSkill = skills.keys().next().value;
-  const skillSelect = element('select', {id: 'result-skill', name: 'skill'}, ...areas.map(area =>
+  const skillSelect = element('select', {id: 'result-skill', name: 'skill'}, element('option', {value: ''}, 'All skills'), ...areas.map(area =>
     element('optgroup', {label: area.title}, ...area.skills.map(skill => element('option', {value: skill.id}, skill.title)))));
-  const rateLink = element('a', {class: 'button primary'}, 'Rate this skill');
-  const evidenceLink = element('a', {class: 'button secondary'}, 'View skill evidence');
+  const rateLink = element('a', {class: 'button primary'});
+  const evidenceLink = element('a', {class: 'button secondary'});
+  const overviewLink = element('a', {class: 'bench-overview-link'}, '← All skills');
 
   const filterSelects = {};
   const filterFields = profileKeys.map(key => {
@@ -73,20 +129,28 @@ export function createResults({container, areas, api, profiles, scale, getReceip
     filterSelects[key] = select;
     return element('label', {}, profiles[key][0], select);
   });
+  const dimensionSelect = element('select', {name: 'comparisonDimension'},
+    ...profileKeys.map(key => element('option', {value: key}, profiles[key][0])));
+  const secondLabel = element('span', {});
   const compareSelect = element('select', {name: 'compareTeamSize', 'aria-describedby': 'bench-compare-help'});
+  const compareHelp = element('p', {class: 'bench-note', id: 'bench-compare-help'});
   const clearFilters = element('button', {class: 'bench-text-control', type: 'button'}, 'Clear filters');
   const filterScope = element('span', {class: 'bench-filter-scope'});
   const filterPanel = element('details', {class: 'bench-filters', id: 'results-filters'},
     element('summary', {}, 'Filter and compare responses', filterScope),
     element('div', {class: 'bench-fields'}, ...filterFields,
-      element('label', {}, 'Compare with another team size', compareSelect)),
-    element('div', {class: 'bench-filter-foot'}, element('p', {class: 'bench-note', id: 'bench-compare-help'},
-      'Choose a team size to compare two groups. Organization size and headquarters apply to both. Filtered distributions require five ratings per skill.'), clearFilters));
+      element('label', {}, 'Compare groups by', dimensionSelect),
+      element('label', {}, secondLabel, compareSelect)),
+    element('div', {class: 'bench-filter-foot'}, compareHelp, clearFilters));
 
   const status = element('span', {id: 'live-status', class: 'bench-note'});
   const announcement = element('span', {class: 'bench-sr-only', role: 'status', 'aria-atomic': 'true'});
   const refreshButton = element('button', {type: 'button', class: 'button secondary', id: 'refresh'}, 'Refresh');
-  const cards = element('div', {id: 'result-view', class: 'bench-cards'});
+  const chartTitle = element('h3', {id: 'bench-public-title'});
+  const explanation = note('');
+  const groupSources = element('div', {class: 'bench-sources'});
+  const cards = element('div', {id: 'result-view'});
+  const participationCards = element('div', {class: 'bench-cards'});
   const reviewCards = element('div', {class: 'bench-cards'});
   const receiptMessage = element('p', {class: 'bench-receipt-message'});
   const receiptTitle = element('summary', {});
@@ -96,21 +160,30 @@ export function createResults({container, areas, api, profiles, scale, getReceip
     element('strong', {}, 'Your latest response'), receiptMessage, receiptDetails);
 
   const publicPanel = element('section', {class: 'bench-public', 'aria-labelledby': 'bench-public-title'},
-    element('div', {class: 'bench-heading'}, element('h3', {id: 'bench-public-title'}, 'Community ratings'),
-      element('div', {class: 'bench-refresh'}, status, refreshButton)),
-    note('Bars show the share of volunteers who chose each frequency range. Several people can describe the same team.'),
-    cards);
+    element('div', {class: 'bench-heading'}, chartTitle,
+      element('div', {class: 'bench-refresh'}, element('div', {class: 'bench-timing'}, status,
+        element('small', {}, 'Refreshes every 30 seconds while this view is visible.')), refreshButton)),
+    note('The Atlas invites visitors to take this survey. Each eligible response describes one person’s last one to five completed cases in the previous four weeks. Several people may describe the same workplace.'),
+    groupSources, explanation, cards);
+  const participationPanel = element('details', {class: 'bench-review'},
+    element('summary', {}, 'Who answered this skill?'),
+    note('This distribution includes everyone who answered the skill. Only responses with case counts enter the frequency chart. A skipped item contributes to neither count.'), participationCards);
   const reviewPanel = element('details', {class: 'bench-review'},
-    element('summary', {}, 'Human review of AI-assisted outputs'),
-    note('Respondents who used generative AI could report how many outputs a person checked before use. Each submission contributes one optional answer across the skills rated.'), reviewCards);
+    element('summary', {}, 'Human review for this skill'),
+    note('Among those who reported AI-assisted cases for this skill and answered the optional follow-up, how many of their AI-assisted outputs did a person check before use?'), reviewCards);
+  const intervalNote = element('details', {class: 'bench-review'},
+    element('summary', {}, 'How to read the intervals'),
+    note('The two shares have 95% Wilson score intervals. The median interval inverts a 95% distribution-free band for the empirical cumulative distribution (the Dvoretzky–Kiefer–Wolfowitz bound). These intervals describe variation under an independent-response model. Self-selection and shared workplaces limit generalization. Time savings, errors and output quality were outside the questionnaire.'));
   container.classList.add('atlas-results');
   container.replaceChildren(element('div', {class: 'bench-toolbar'}, element('label', {}, 'Skill', skillSelect),
-    element('div', {class: 'bench-links'}, rateLink, evidenceLink)), receiptBox, filterPanel, publicPanel, reviewPanel, announcement);
+    element('div', {class: 'bench-links'}, overviewLink, rateLink, evidenceLink)), receiptBox, filterPanel, publicPanel, participationPanel, reviewPanel, intervalNote, announcement);
 
   let visible = false;
-  let skillId = firstSkill;
+  let skillId = '';
   let filters = {};
-  let compareTeamSize = '';
+  let comparisonDimension = 'teamSize';
+  let comparisonValue = '';
+  let dimensionChosen = false;
   let groups = [];
   let receipt = null;
   let request;
@@ -119,7 +192,9 @@ export function createResults({container, areas, api, profiles, scale, getReceip
   let receiptSignature;
   const receiptCounts = new Map();
 
-  function routeOptions() { return {filters, compareTeamSize}; }
+  function routeOptions() {
+    return comparisonValue ? {filters, [comparisonKeys[comparisonDimension]]: comparisonValue} : {filters};
+  }
 
   function followLink(event, page, id) {
     if (event.defaultPrevented || event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
@@ -128,19 +203,16 @@ export function createResults({container, areas, api, profiles, scale, getReceip
   }
 
   function groupName(group) {
-    if (group.filters.teamSize) return choices.teamSize.get(group.filters.teamSize) + ' on the PA team';
-    return Object.keys(group.filters).length ? 'All team sizes' : 'All responses';
+    const key = comparisonValue ? comparisonDimension : profileKeys.find(name => group.filters[name]);
+    if (!key) return 'All responses';
+    return shortProfileNames[key] + ' · ' + choices[key].get(group.filters[key]);
   }
 
   function summarizeScope() {
-    const labels = [];
-    if (filters.teamSize) {
-      let size = choices.teamSize.get(filters.teamSize);
-      if (compareTeamSize) size += ' vs ' + choices.teamSize.get(compareTeamSize);
-      labels.push(size);
-    }
-    if (filters.companySize) labels.push(choices.companySize.get(filters.companySize));
-    if (filters.hq) labels.push(choices.hq.get(filters.hq));
+    const labels = profileKeys.filter(key => filters[key]).map(key => {
+      const base = choices[key].get(filters[key]);
+      return key === comparisonDimension && comparisonValue ? base + ' vs ' + choices[key].get(comparisonValue) : base;
+    });
     return labels.join(' · ') || 'All responses';
   }
 
@@ -148,11 +220,24 @@ export function createResults({container, areas, api, profiles, scale, getReceip
     skillSelect.value = skillId;
     rateLink.href = routeHash('survey', skillId, routeOptions());
     evidenceLink.href = routeHash('map', skillId, routeOptions());
+    overviewLink.href = routeHash('results', '', routeOptions());
+    overviewLink.hidden = !skillId;
+    rateLink.textContent = skillId ? 'Report your cases' : 'Take the survey';
+    evidenceLink.textContent = skillId ? 'Evidence and output check' : 'Explore the evidence';
+    chartTitle.textContent = skillId ? skills.get(skillId).title : 'AI use across skills';
+    explanation.textContent = skillId ? 'Each row shows the share of eligible responses in one frequency band. The two summary shares have 95% Wilson intervals for these volunteers.' :
+      'Bars show the distribution of eligible responses. Rows are sorted by the share reporting any use' + (comparisonValue ? ' in the first group' : '') + '. Unpublished skills follow alphabetically. Different volunteers may answer each skill.';
+    participationPanel.hidden = reviewPanel.hidden = intervalNote.hidden = !skillId;
     for (const key of profileKeys) filterSelects[key].value = filters[key] || '';
-    compareSelect.replaceChildren(element('option', {value: ''}, 'No comparison'), ...profiles.teamSize[1]
-      .filter(([value]) => value !== filters.teamSize).map(([value, label]) => element('option', {value}, label)));
-    compareSelect.disabled = !filters.teamSize;
-    compareSelect.value = compareTeamSize;
+    dimensionSelect.value = comparisonDimension;
+    secondLabel.textContent = 'Second group · ' + shortProfileNames[comparisonDimension];
+    compareSelect.name = comparisonKeys[comparisonDimension];
+    compareSelect.replaceChildren(element('option', {value: ''}, 'No comparison'), ...profiles[comparisonDimension][1]
+      .filter(([value]) => value !== filters[comparisonDimension]).map(([value, label]) => element('option', {value}, label)));
+    compareSelect.disabled = !filters[comparisonDimension];
+    compareSelect.value = comparisonValue;
+    compareHelp.textContent = (compareSelect.disabled ? 'Choose a value for ' + profiles[comparisonDimension][0] + ' above to enable a comparison.' : 'The other selected filters apply to both groups.') +
+      ' Each filtered distribution needs 20 responses.';
     filterScope.textContent = summarizeScope();
     clearFilters.hidden = !Object.keys(filters).length;
   }
@@ -162,111 +247,148 @@ export function createResults({container, areas, api, profiles, scale, getReceip
     if (signature !== receiptSignature) {
       receiptSignature = signature;
       receiptCounts.clear();
-      const submitted = Array.from(skills.values()).filter(skill => Number.isInteger(receipt?.ratings?.[skill.id]) &&
-        receipt.ratings[skill.id] >= 1 && receipt.ratings[skill.id] <= scale.length);
+      const submitted = Array.from(skills.values()).filter(skill => receipt?.version === 3 && ownAnswer(receipt.ratings?.[skill.id], scale));
       receiptBox.hidden = !submitted.length;
       if (!submitted.length) return;
-      const own = receipt.ratings[skillId];
-      receiptMessage.textContent = scale[own - 1] ? 'You selected ' + scale[own - 1] + ' for ' + skills.get(skillId).title + '.' :
-        'Your latest submission did not include this skill.';
-      receiptTitle.textContent = 'Your ' + submitted.length + ' submitted ' + (submitted.length === 1 ? 'rating' : 'ratings');
+      const selected = ownAnswer(receipt.ratings?.[skillId], scale);
+      receiptMessage.textContent = skillId ? (selected || 'You skipped this skill.') : 'Your private copy is available in this tab.';
+      receiptTitle.textContent = 'Your answers for ' + submitted.length + (submitted.length === 1 ? ' skill' : ' skills');
       const attributes = {class: 'bench-receipt-list'};
-      if (submitted.length > 3) Object.assign(attributes, {class: 'bench-receipt-list bench-long-list', tabindex: '0', 'aria-label': 'Your submitted ratings and comparison groups'});
+      if (submitted.length > 3) Object.assign(attributes, {class: 'bench-receipt-list bench-long-list', tabindex: '0', 'aria-label': 'Your submitted answers'});
       const list = element('ul', attributes, ...submitted.map(skill => {
         const link = element('a', {href: routeHash('results', skill.id, routeOptions())}, skill.title);
         link.addEventListener('click', event => followLink(event, 'results', skill.id));
-        const counts = element('span', {class: 'bench-receipt-counts'});
-        receiptCounts.set(skill.id, counts);
-        return element('li', {}, link, element('strong', {}, scale[receipt.ratings[skill.id] - 1]), counts);
+        const countLabel = element('span', {class: 'bench-receipt-counts'});
+        receiptCounts.set(skill.id, countLabel);
+        return element('li', {}, link, element('strong', {}, ownAnswer(receipt.ratings[skill.id], scale)), countLabel);
       }));
-      const review = Object.hasOwn(reviewLabels, receipt.review) ? [note('Human review before use across your workflows · ' + reviewLabels[receipt.review])] : [];
-      receiptList.replaceChildren(list, ...review, note('This copy is available in this tab. Choose a skill to see its distribution.'));
+      receiptList.replaceChildren(list, note('Choose a skill to see its public distribution. Comparison counts include only people who reported case counts.'));
     }
     for (const [id, label] of receiptCounts) {
-      const summaries = groups.map(group => {
-        const cell = group.data?.skills?.[id];
-        let value = 'Loading';
-        if (cell?.state === 'empty') value = '0 ratings';
-        else if (cell?.state === 'suppressed' || (cell?.state === 'available' && cell.n > 0 && cell.n < group.data.threshold)) value = 'Fewer than ' + group.data.threshold + ' ratings';
-        else if (cell?.state === 'available' && validDistribution(cell.counts, cell.n, scale.length)) value = cell.n + (cell.n === 1 ? ' rating' : ' ratings');
-        else if (group.data || group.error) value = 'Unavailable';
-        if (group.error && group.data) value += ' (last successful check)';
-        return groupName(group) + ' · ' + value;
-      });
+      const summaries = groups.map(group => groupName(group) + ' · ' + sampleLabel(disclosure(group, group.data?.skills?.[id]), 'eligible responses'));
       const text = summaries.join(' / ');
       if (label.textContent !== text) label.textContent = text;
     }
   }
 
-  function groupCard(group, forReview) {
-    const title = groupName(group);
-    const cell = forReview ? group.data?.review : group.data?.skills?.[skillId];
-    const cohort = element('article', {class: 'bench-group', 'aria-label': title}, element('h4', {}, title));
-    if (!group.data) {
-      cohort.append(note(group.error ? 'Results unavailable. Use Refresh to try again.' : 'Loading responses…', 'bench-state'));
-      return cohort;
-    }
-    if (group.error) cohort.append(note('Refresh failed. Showing the data last checked at ' + timeFormat.format(group.checked) + '.', 'bench-warning'));
-    const threshold = forReview ? 5 : group.data.threshold;
-    const ownRating = receipt?.ratings?.[skillId];
-    const inOwnGroup = !!scale[ownRating - 1] && profileKeys.every(key => !group.filters[key] || receipt?.[key] === group.filters[key]);
-    if (cell?.state === 'empty') {
-      cohort.append(element('strong', {class: 'bench-n'}, forReview ? '0 answers' : '0 ratings'),
-        note(forReview ? 'No one in this group has answered the human-review question yet.' : 'No ratings yet for this skill in this group.', 'bench-state'));
-      if (!forReview && inOwnGroup) cohort.append(note('Your latest rating matches these filters. It has not appeared in the live totals yet.'));
-    } else if (cell?.state === 'suppressed' || (cell?.state === 'available' && cell.n > 0 && cell.n < threshold)) {
-      cohort.append(element('strong', {class: 'bench-n'}, 'Fewer than ' + threshold + (forReview ? ' answers' : ' ratings')),
-        note('At least ' + threshold + (forReview ? ' people must answer the optional question' : ' ratings for this skill are needed') + ' to display this group’s distribution.', 'bench-state'));
-      if (!forReview && inOwnGroup) cohort.append(note('Your latest rating matches this group.'));
-    } else {
-      const labels = forReview ? Object.values(reviewLabels) : scale;
-      const counts = forReview ? Object.keys(reviewLabels).map(key => cell?.counts?.[key]) : cell?.counts;
-      if (cell?.state !== 'available' || !validDistribution(counts, cell.n, labels.length)) {
-        cohort.append(note('Results unavailable for this selection. Use Refresh to try again.', 'bench-state'));
-      } else {
-        const n = cell.n;
-        const unit = forReview ? ['answer', 'answers'] : ['rating', 'ratings'];
-        cohort.append(element('strong', {class: 'bench-n'}, n + ' ' + unit[n === 1 ? 0 : 1]));
-        let personal = '';
-        if (!forReview) {
-          if (inOwnGroup && counts[ownRating - 1] > 0) {
-            personal = n === 1 ? 'This is your rating. No other responses for this skill are available in this group.' :
-              'Includes your latest rating and ' + (n - 1) + ' other ' + (n === 2 ? 'response.' : 'responses.');
-          } else if (inOwnGroup) {
-            personal = 'Your latest rating matches this group and has not appeared in these counts yet.';
-          } else if (n === 1) {
-            personal = receipt ? 'The only rating is from a different submission. Your latest response is outside this comparison.' :
-              'One response is available for this skill. More responses are needed for a peer comparison.';
-          } else if (groups.length === 2 && scale[ownRating - 1]) {
-            personal = 'Your latest rating for this skill falls outside this group.';
-          }
-        }
-        if (personal && groups.length === 1) cohort.append(note(personal, 'bench-personal'));
-        cohort.append(makeDistribution(labels, counts, n, (forReview ? 'Human review of outputs' : skills.get(skillId).title) + ' · ' + title,
-          forReview ? 'Outputs checked' : 'Cases using AI'));
-        if (!forReview) cohort.append(middleAndMean(counts, n, scale),
-          note('Category scores run from 1 to 5 in the order shown.', 'bench-scale-note'));
-        if (personal && groups.length === 2) cohort.append(note(personal, 'bench-personal'));
+  function sourceCard(group) {
+    const box = element('div', {class: 'bench-source'}, element('strong', {}, groupName(group)));
+    const primary = comparisonValue ? comparisonDimension : profileKeys.find(key => group.filters[key]);
+    const shared = profileKeys.filter(key => key !== primary && group.filters[key]).map(key => shortProfileNames[key] + ' · ' + choices[key].get(group.filters[key]));
+    if (shared.length) box.append(note(shared.join(' / '), 'bench-source-total'));
+    if (group.data) {
+      const total = disclosure(group, group.data.submissions, null);
+      const period = total.state === 'available' ? collectionPeriod(group.data.collectionPeriod) : '';
+      box.append(note(sampleLabel(total, 'survey submissions') + (period ? ' · Collected ' + period : ''), 'bench-source-total'));
+      if (group.source === 'snapshot') {
+        box.append(note('Live totals could not be reached. Showing the unfiltered snapshot captured ' + snapshotFormat.format(new Date(group.capturedAt)) + ' UTC.', 'bench-source-status'));
+      } else if (group.error) {
+        box.append(note('Refresh failed. Showing live data last checked at ' + timeFormat.format(group.checked) + '.', 'bench-source-status'));
       }
+    } else {
+      const failure = Object.keys(group.filters).length ? 'Live totals could not be reached.' : 'Live totals and the nightly snapshot are unavailable.';
+      box.append(note(group.error ? failure : 'Loading survey totals…', 'bench-source-total'));
     }
-    if (!forReview) {
-      const period = collectionPeriod(group.data.collectionPeriod);
-      cohort.append(note(period ? 'Collection period across all skills in this group · ' + period :
-        'Collection period across all skills in this group is unavailable.', 'bench-period'));
+    if (group.error && Object.keys(group.filters).length) {
+      box.append(element('div', {class: 'bench-source-links'},
+        element('a', {href: routeHash('results', skillId)}, 'View unfiltered results'),
+        element('a', {href: './results-snapshot.json'}, 'Unfiltered snapshot (JSON)')));
     }
-    return cohort;
+    return box;
+  }
+
+  function detailCard(group, section) {
+    const item = group.data?.skills?.[skillId];
+    const labels = section === 'review' ? reviewLabels : participationLabels;
+    const frequency = section === 'use';
+    const raw = frequency ? item : item?.[section];
+    const cell = disclosure(group, raw, frequency ? undefined : Object.keys(labels));
+    const title = groupName(group);
+    const base = section === 'participation' && cell.state === 'suppressed' ? 'Answer-status counts withheld' :
+      sampleLabel(cell, frequency ? 'eligible responses' : 'answers');
+    const card = element('article', {class: 'bench-group', 'aria-label': title, 'data-outcome': cell.state},
+      element('h4', {}, title), element('strong', {class: 'bench-n'}, base));
+    if (cell.state !== 'available') {
+      let message;
+      if (cell.state === 'empty') {
+        message = frequency ? 'No one in this group has reported case counts for this skill yet.' :
+          section === 'review' ? 'No answers to the optional review question for this skill.' : 'No answers for this skill in this group yet.';
+      } else if (cell.state === 'suppressed') {
+        message = section === 'participation' ? 'Answer-status counts are withheld when a distribution would reveal a small group.' :
+          'This distribution needs at least ' + cell.threshold + (frequency ? ' eligible responses.' : ' answers to the optional review question.');
+      } else if (cell.state === 'unavailable') {
+        message = 'This distribution is unavailable. Use Refresh to try again.';
+      }
+      if (message) card.append(note(message, 'bench-state'));
+      return card;
+    }
+    const rows = frequency ? scale : Object.values(labels);
+    card.append(makeDistribution(rows, cell.counts, cell.n, skills.get(skillId).title + ' · ' + title,
+      frequency ? 'Share of own cases using AI' : section === 'review' ? 'Outputs checked' : 'Answer'));
+    if (frequency) card.append(useStatistics(cell.counts, cell.n, scale));
+    return card;
+  }
+
+  function overviewCell(cell, group) {
+    const box = element('td', {'data-outcome': cell.state},
+      element('span', {class: 'bench-mobile-group', 'aria-hidden': 'true'}, groupName(group)));
+    if (cell.state !== 'available') {
+      box.append(element('span', {class: 'bench-missing'}, sampleLabel(cell, 'eligible responses')));
+      return box;
+    }
+    const descriptions = scale.map((label, index) => label + ' of own cases, ' + cell.counts[index] + ' responses (' + percent.format(cell.counts[index] / cell.n) + ')');
+    const stack = element('div', {class: 'bench-stack', role: 'img', 'aria-label': descriptions.join('. ')},
+      ...cell.counts.map((count, index) => element('span', {'aria-hidden': 'true', class: 'bench-band-' + index,
+        style: 'width:' + count * 100 / cell.n + '%', title: descriptions[index]})));
+    box.append(stack, element('span', {class: 'bench-stack-label'},
+      element('strong', {}, percent.format((cell.n - cell.counts[0]) / cell.n) + ' any use'), ' · n = ' + cell.n));
+    return box;
+  }
+
+  function renderOverview() {
+    const rows = Array.from(skills.values()).map(skill => {
+      const cells = groups.map(group => disclosure(group, group.data?.skills?.[skill.id]));
+      const first = cells[0];
+      const anyUse = first.state === 'available' ? (first.n - first.counts[0]) / first.n : -1;
+      return {skill, cells, anyUse};
+    });
+    rows.sort((a, b) => b.anyUse - a.anyUse || a.skill.title.localeCompare(b.skill.title, 'en'));
+    const legend = element('div', {class: 'bench-legend', 'aria-label': 'Frequency bands'},
+      element('strong', {}, 'Share of own cases using AI'),
+      ...scale.map((label, index) => element('span', {}, element('i', {class: 'bench-band-' + index, 'aria-hidden': 'true'}), label)));
+    const headers = groups.map(group => element('th', {scope: 'col'}, groupName(group)));
+    const table = element('table', {class: 'bench-overview-table'},
+      element('caption', {class: 'bench-sr-only'}, 'Distribution and eligible responses by skill. Each segment is a frequency band.'),
+      element('thead', {}, element('tr', {}, element('th', {scope: 'col'}, 'Skill'), ...headers)),
+      element('tbody', {}, ...rows.map(({skill, cells}) => {
+        const link = element('a', {href: routeHash('results', skill.id, routeOptions()), 'data-result-skill': skill.id}, skill.title);
+        link.addEventListener('click', event => followLink(event, 'results', skill.id));
+        return element('tr', {}, element('th', {scope: 'row'}, link), ...cells.map((cell, index) => overviewCell(cell, groups[index])));
+      })));
+    return element('div', {class: groups.length === 2 ? 'bench-overview bench-overview-compare' : 'bench-overview'}, legend, table);
   }
 
   function renderGroups() {
     renderReceipt();
-    const signature = JSON.stringify([skillId, receipt, groups.map(group => [group.key, group.error,
-      group.data?.threshold, group.data?.skills?.[skillId], group.data?.review, group.data?.collectionPeriod])]);
-    if (signature === summarySignature) return false;
+    const signature = JSON.stringify([skillId, groups.map(group => [group.key, group.error, group.source, group.capturedAt, group.data])]);
+    if (signature === summarySignature) return;
     summarySignature = signature;
-    for (const section of [cards, reviewCards]) section.classList.toggle('bench-compare', groups.length === 2);
-    cards.replaceChildren(...groups.map(group => groupCard(group, false)));
-    reviewCards.replaceChildren(...groups.map(group => groupCard(group, true)));
-    return true;
+    const previousLink = cards.contains(document.activeElement) ? document.activeElement?.dataset.resultSkill : '';
+    groupSources.replaceChildren(...groups.map(sourceCard));
+    groupSources.classList.toggle('bench-compare', groups.length === 2);
+    cards.className = skillId ? 'bench-cards' : '';
+    for (const section of [cards, reviewCards, participationCards]) section.classList.toggle('bench-compare', groups.length === 2);
+    if (!skillId) {
+      cards.replaceChildren(renderOverview());
+      if (previousLink) {
+        const retained = Array.from(cards.querySelectorAll('[data-result-skill]')).find(link => link.dataset.resultSkill === previousLink);
+        retained?.focus({preventScroll: true});
+      }
+      return;
+    }
+    cards.replaceChildren(...groups.map(group => detailCard(group, 'use')));
+    reviewCards.replaceChildren(...groups.map(group => detailCard(group, 'review')));
+    participationCards.replaceChildren(...groups.map(group => detailCard(group, 'participation')));
   }
 
   function cancelRequest() {
@@ -282,22 +404,21 @@ export function createResults({container, areas, api, profiles, scale, getReceip
     cancelRequest();
     const current = new AbortController();
     request = current;
-    const timeout = setTimeout(() => current.abort(), 12000);
+    const timeout = setTimeout(() => current.abort(), 30000);
     refreshButton.disabled = true;
     if (foreground) status.textContent = 'Checking responses…';
     const hadError = groups.some(group => group.error);
     await Promise.all(groups.map(async group => {
-      const url = new URL(String(api).replace(/\/$/, '') + '/results', document.baseURI);
-      url.search = new URLSearchParams({version: '2', ...group.filters});
       try {
-        const response = await fetch(url, {signal: current.signal, credentials: 'omit', cache: 'no-store'});
-        if (!response.ok) throw new Error('Results unavailable');
-        const data = await response.json();
-        const frequencySurvey = data?.version === 2 || (data?.version === undefined && data?.collectionPeriod);
-        if (!frequencySurvey || !data.skills || !Number.isInteger(data.threshold) || data.threshold < 1) throw new Error('Invalid results');
+        const {data, source, capturedAt} = await fetchAtlasResults(api, group.filters, current.signal);
+        const filtered = Object.keys(group.filters).length > 0;
+        if (data?.version !== 3 || !data.skills || !data.submissions || data.threshold !== (filtered ? 20 : 10)) throw new Error('Unexpected survey data');
+        if (source !== 'live' && (source !== 'snapshot' || filtered || !Number.isFinite(Date.parse(capturedAt)))) throw new Error('Unexpected data source');
         if (request !== current) return;
         if (current.signal.aborted) throw new Error('Request expired');
         group.data = data;
+        group.source = source;
+        group.capturedAt = capturedAt;
         group.error = false;
         group.checked = new Date();
       } catch {
@@ -311,19 +432,24 @@ export function createResults({container, areas, api, profiles, scale, getReceip
     request = undefined;
     refreshButton.disabled = false;
     const failures = groups.filter(group => group.error).length;
+    const cached = groups.some(group => group.source === 'snapshot');
     status.textContent = failures ? (failures === groups.length ? 'Refresh failed' : 'One group could not be refreshed') :
-      'Last checked ' + timeFormat.format(new Date());
+      (cached ? 'Nightly snapshot · checked ' : 'Live · last checked ') + timeFormat.format(new Date());
     if (foreground || !!failures !== hadError) announcement.textContent = status.textContent;
-    timer = setTimeout(() => refresh(false), 15000);
+    timer = setTimeout(() => refresh(false), refreshInterval);
   }
 
-  function show({skillId: requestedSkill, filters: requestedFilters = {}, compareTeamSize: compare = ''} = {}) {
+  function show({skillId: requestedSkill, filters: requestedFilters = {}, ...requested} = {}) {
     const wasVisible = visible;
     visible = true;
-    skillId = skills.has(requestedSkill) ? requestedSkill : firstSkill;
+    skillId = skills.has(requestedSkill) ? requestedSkill : '';
     filters = Object.fromEntries(profileKeys.filter(key => choices[key].has(requestedFilters?.[key])).map(key => [key, requestedFilters[key]]));
-    compareTeamSize = filters.teamSize && choices.teamSize.has(compare) && compare !== filters.teamSize ? compare : '';
-    const confirmed = getReceipt();
+    const axis = profileKeys.find(key => filters[key] && choices[key].has(requested[comparisonKeys[key]]) && requested[comparisonKeys[key]] !== filters[key]);
+    if (axis) comparisonDimension = axis;
+    else if (!wasVisible || (!dimensionChosen && !filters[comparisonDimension])) comparisonDimension = profileKeys.find(key => filters[key]) || 'teamSize';
+    comparisonValue = axis ? requested[comparisonKeys[axis]] : '';
+    const latest = getReceipt();
+    const confirmed = latest?.version === 3 ? latest : null;
     const newReceipt = confirmed !== receipt;
     if (!wasVisible || newReceipt) {
       cancelRequest();
@@ -334,7 +460,7 @@ export function createResults({container, areas, api, profiles, scale, getReceip
     if (newReceipt && receipt) receiptDetails.open = true;
     syncControls();
     const requestedGroups = [filters];
-    if (compareTeamSize) requestedGroups.push({...filters, teamSize: compareTeamSize});
+    if (comparisonValue) requestedGroups.push({...filters, [comparisonDimension]: comparisonValue});
     const next = requestedGroups.map(selection => {
       const key = new URLSearchParams(selection).toString();
       return groups.find(group => group.key === key) || {key, filters: selection};
@@ -347,18 +473,33 @@ export function createResults({container, areas, api, profiles, scale, getReceip
 
   function hide() {
     visible = false;
+    dimensionChosen = false;
     cancelRequest();
   }
 
   rateLink.addEventListener('click', event => followLink(event, 'survey', skillId));
   evidenceLink.addEventListener('click', event => followLink(event, 'map', skillId));
+  overviewLink.addEventListener('click', event => followLink(event, 'results', ''));
   skillSelect.addEventListener('change', () => navigate('results', skillSelect.value, routeOptions()));
-  filterPanel.addEventListener('change', () => {
+  filterPanel.addEventListener('change', event => {
+    if (event.target === dimensionSelect) {
+      const hadComparison = !!comparisonValue;
+      comparisonDimension = dimensionSelect.value;
+      comparisonValue = '';
+      dimensionChosen = true;
+      syncControls();
+      if (hadComparison) navigate('results', skillId, {filters});
+      return;
+    }
     const next = Object.fromEntries(profileKeys.filter(key => filterSelects[key].value).map(key => [key, filterSelects[key].value]));
-    const second = next.teamSize && compareSelect.value !== next.teamSize ? compareSelect.value : '';
-    navigate('results', skillId, {filters: next, compareTeamSize: second});
+    const second = next[comparisonDimension] && compareSelect.value !== next[comparisonDimension] ? compareSelect.value : '';
+    const context = second ? {filters: next, [comparisonKeys[comparisonDimension]]: second} : {filters: next};
+    navigate('results', skillId, context);
   });
-  clearFilters.addEventListener('click', () => navigate('results', skillId, {filters: {}, compareTeamSize: ''}));
+  clearFilters.addEventListener('click', () => {
+    dimensionChosen = false;
+    navigate('results', skillId, {filters: {}});
+  });
   refreshButton.addEventListener('click', () => refresh(true));
   document.addEventListener('visibilitychange', () => {
     if (!visible) return;

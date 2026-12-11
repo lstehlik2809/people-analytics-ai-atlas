@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Code open-text feedback | People Analytics AI Atlas</title>
+<meta name="description" content="Run model coding alongside independent human coding on a held-out sample before scaling it.">
+<link rel="canonical" href="https://lstehlik2809.github.io/people-analytics-ai-atlas/skills/code-comments/">
+<link rel="sitemap" type="application/xml" href="../../sitemap.xml">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="People Analytics AI Atlas">
+<meta property="og:title" content="Code open-text feedback | People Analytics AI Atlas">
+<meta property="og:description" content="Run model coding alongside independent human coding on a held-out sample before scaling it.">
+<meta property="og:url" content="https://lstehlik2809.github.io/people-analytics-ai-atlas/skills/code-comments/">
+<meta property="og:image" content="https://lstehlik2809.github.io/people-analytics-ai-atlas/skills/code-comments/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Code open-text feedback · C · Pilot first">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="../../assets/build/fonts.34578fb7feb8e6c7.css">
+<link rel="stylesheet" href="../../assets/build/static.e4137989ae6ee70c.css">
+<link rel="stylesheet" href="../../assets/build/print.3a13b67a2cf3db6d.css">
+</head><body>
+<a class="skip" href="#content">Skip to content</a>
+<header class="publication-header"><a class="brand" href="../../">People Analytics AI Atlas</a><nav aria-label="Atlas navigation"><a href="../../#map">Interactive skill map</a> · <a href="../../#methods">Methods</a></nav></header>
+<main id="content" class="public-main"><div class="public-reading">
+<p class="eyebrow"><a href="../">Skill directory</a> / Employee listening</p>
+<h1>Code open-text feedback</h1><p class="lead">Assign themes to comments, including infrequent issues that matter to particular groups.</p>
+<section class="decision" aria-label="Editorial verdict"><h2>Verdict</h2><p>Run model coding alongside independent human coding on a held-out sample before scaling it.</p>
+<dl class="facts"><div><dt>Evidence grade</dt><dd>C</dd></div><div><dt>Recommended stance</dt><dd>Pilot first</dd></div><div><dt>Main risk</dt><dd>Validity</dd></div><div><dt>Last reviewed</dt><dd>2026-12-11</dd></div></dl></section>
+<nav class="publication-actions" aria-label="Skill actions"><a href="../../#map/code-comments">Open in interactive map</a><a href="../../#survey/code-comments">Answer the survey for this skill</a><a href="../../#results/code-comments">See community results</a></nav>
+<section id="checks"><p class="eyebrow">Editorial guidance</p><h2>Using AI for this task</h2>
+<h3>Practical application</h3><p>Machine coding can support a first pass. Compare labels with independent human coding, especially for rare issues, sarcasm and local terminology.</p>
+<h3>Example of use</h3><p>Have an approved assistant label comments against a codebook and flag uncertain cases for an analyst. Record where a human reviewer changed the label.</p>
+<h3>Typical failure</h3><p>A comment about fear of retaliation receives only a generic “management communication” label.</p>
+<h3>How to check the output</h3><p>Have two reviewers independently label a held-out sample. Inspect disagreements with the model, including cases where it missed a rare theme.</p>
+<h3>Starter prompt</h3><blockquote>Apply this codebook to the approved comments. Return all supported codes and the relevant excerpt. Flag uncertain or out-of-scope cases.</blockquote>
+<h3>Output checklist</h3><ul><li>Use a held-out, human-labeled sample.</li><li>Inspect missed rare and sensitive themes.</li><li>Rerun checks after codebook or model changes.</li></ul>
+<a href="../../downloads/checklists/code-comments.md" download>Download checklist (Markdown)</a></section>
+<section id="pilot"><p class="eyebrow">Editorial pilot plan</p><h2>Feasibility and safety pilot</h2>
+<p class="lead">Can the team triage employee comments while preserving rare, consequential themes?</p>
+<dl><div class="public-pilot-step"><dt>Prepare the inputs</dt><dd>Create ten batches of approved, de-identified comments. Reserve an independent double-coded reference set. Include material minority themes as well as common topics, documenting the sampling scheme.</dd></div><div class="public-pilot-step"><dt>Set up the comparison</dt><dd>Two analysts each code ten batches once. Randomize order and assisted versus usual coding within each analyst. Swap methods across analysts per batch. Freeze the codebook and record model, version, date and prompt.</dd></div><div class="public-pilot-step"><dt>Review the work</dt><dd>Compare reviewed labels with an adjudicated reference. Report per-theme false negatives and disagreements. Inspect all comments where a sensitive flag was missed.</dd></div><div class="public-pilot-step"><dt>Measure accepted work</dt><dd>Record correct labels, rare-theme misses and median total minutes per accepted batch, including verification and correction. Separate performance on deliberately enriched cases from natural prevalence.</dd></div><div class="public-pilot-step"><dt>Apply the decision rule</dt><dd>Illustrative rule for a larger trial: zero missed critical flags after review, reviewed precision and recall at least as high as the usual workflow, and at least 10% lower median total time. Pause if a sensitive comment leaves the approved environment.</dd></div></dl>
+<a href="../../downloads/pilots/code-comments.md" download>Download editable pilot template (Markdown)</a></section>
+<section id="evidence"><h2>What the evidence covers</h2><p>Benchmarks on public texts found that agreement varies across codes and comparators. A codebook that works for common topics may still miss a rare employee-relations issue.</p>
+<h3>Assistance evidence</h3>
+<article class="public-source">
+<h4><a href="https://doi.org/10.1073/pnas.2305016120">ChatGPT outperforms crowd workers for text-annotation tasks</a></h4>
+<p class="source-note">Gilardi, Alizadeh &amp; Kubli · PNAS · 2023 · Adjacent benchmark</p>
+<dl class="facts"><div><dt>Source role</dt><dd>Assistance evidence</dd></div><div><dt>Directness</dt><dd>Adjacent task</dd></div><div><dt>Study design</dt><dd>Human–model annotation comparison</dd></div><div><dt>Independence</dt><dd>Independent</dd></div><div><dt>Publication status</dt><dd>Peer-reviewed</dd></div><div><dt>Model evaluated</dt><dd>gpt-3.5-turbo via the ChatGPT API</dd></div><div><dt>Evaluation date</dt><dd>9–20 March and 27 April–4 May 2023</dd></div><div><dt>Observation period</dt><dd>Annotations from 9–20 March and 27 April–4 May 2023</dd></div><div><dt>Source provenance</dt><dd>University of Zurich researchers compared the model against human labels.</dd></div><div><dt>DOI</dt><dd>10.1073/pnas.2305016120</dd></div></dl>
+<p><strong>Finding.</strong> Across 6,183 tweets and news articles, zero-shot ChatGPT classification averaged about 25 percentage points higher accuracy than crowd workers on the tested annotation tasks.</p><p><strong>Limitation.</strong> The texts were public and the comparator was crowd workers. Expert employee-relations coding may yield a different result.</p>
+
+</article>
+<article class="public-source">
+<h4><a href="https://doi.org/10.1162/coli_a_00502">Can Large Language Models Transform Computational Social Science?</a></h4>
+<p class="source-note">Ziems et al. · Computational Linguistics · 2024 · Social-science coding benchmark</p>
+<dl class="facts"><div><dt>Source role</dt><dd>Assistance evidence</dd></div><div><dt>Directness</dt><dd>Adjacent task</dd></div><div><dt>Study design</dt><dd>Comparative annotation benchmark</dd></div><div><dt>Independence</dt><dd>Independent</dd></div><div><dt>Publication status</dt><dd>Peer-reviewed</dd></div><div><dt>Model evaluated</dt><dd>13 models including GPT-3.5 and GPT-4</dd></div><div><dt>Evaluation date</dt><dd>Exact model run date unverified for this result</dd></div><div><dt>Source provenance</dt><dd>University research teams evaluated third-party language models.</dd></div><div><dt>DOI</dt><dd>10.1162/coli_a_00502</dd></div></dl>
+<p><strong>Finding.</strong> Across 25 English-language benchmarks, zero-shot classifiers showed only fair agreement with humans and fell short of the strongest fine-tuned classifiers. Free-text explanations fared better in human comparisons.</p><p><strong>Limitation.</strong> Agreement depended on the coding task. An established codebook for public text is a different test from catching rare, sensitive issues in an employee survey.</p>
+
+</article>
+<article class="public-source">
+<h4><a href="https://doi.org/10.1140/epjds/s13688-025-00548-8">Scaling hermeneutics: a guide to qualitative coding with LLMs for reflexive content analysis</a></h4>
+<p class="source-note">Dunivin · EPJ Data Science · 2025 · Qualitative coding study</p>
+<dl class="facts"><div><dt>Source role</dt><dd>Assistance evidence</dd></div><div><dt>Directness</dt><dd>Adjacent task</dd></div><div><dt>Study design</dt><dd>Human–model coding comparison</dd></div><div><dt>Independence</dt><dd>Independent</dd></div><div><dt>Publication status</dt><dd>Peer-reviewed</dd></div><div><dt>Model evaluated</dt><dd>gpt-4-1106-preview</dd></div><div><dt>Evaluation date</dt><dd>January 2024</dd></div><div><dt>Observation period</dt><dd>Model runs in January 2024</dd></div><div><dt>Source provenance</dt><dd>University author declared no funding.</dd></div><div><dt>DOI</dt><dd>10.1140/epjds/s13688-025-00548-8</dd></div></dl>
+<p><strong>Finding.</strong> A sociohistorical coding case study found that revising the code descriptions and prompting strategy changed how closely model labels followed human interpretations.</p><p><strong>Limitation.</strong> The researcher developed the codes and retained responsibility for interpretation. Agreement in that corpus cannot establish what employees in a company mean.</p>
+
+</article>
+
+
+<h3>Context</h3>
+<article class="public-source">
+<h4><a href="https://doi.org/10.3390/app15062912">Exploring the Impact of COVID-19 on Job Satisfaction Trends: A Text Mining Analysis of Employee Reviews Using the DMR Topic Model</a></h4>
+<p class="source-note">Kim, Lee &amp; Park · Applied Sciences · 2025 · Workforce text study</p>
+<dl class="facts"><div><dt>Source role</dt><dd>Context</dd></div><div><dt>Directness</dt><dd>HR task</dd></div><div><dt>Study design</dt><dd>Observational workforce text analysis</dd></div><div><dt>Independence</dt><dd>Independent</dd></div><div><dt>Publication status</dt><dd>Peer-reviewed</dd></div><div><dt>Model evaluated</dt><dd>Dirichlet multinomial regression topic model · non-LLM</dd></div><div><dt>Observation period</dt><dd>Reviews posted May 2019–August 2020</dd></div><div><dt>Source provenance</dt><dd>University and public research institute authors analysed an external review platform.</dd></div><div><dt>DOI</dt><dd>10.3390/app15062912</dd></div></dl>
+<p><strong>Finding.</strong> A topic model identified 25 job-satisfaction themes in online reviews from ICT workers. The authors tracked which themes became more or less prominent over time.</p><p><strong>Limitation.</strong> Public reviews come from volunteers. Topic prevalence and the model’s labels require interpretation before applying them to an internal survey.</p>
+
+</article></section>
+<p class="source-note no-print">Use your browser’s Print command to print this skill or save a PDF.</p>
+</div></main>
+<footer><a href="../../skills/">Skill directory</a><a href="../../downloads/evidence.csv" download>Download evidence table (CSV)</a><a href="../../#methods">Methods and editorial policy</a></footer>
+</body></html>

@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Audit for bias | People Analytics AI Atlas</title>
+<meta name="description" content="Test AI-drafted audit cases against independently constructed cases before relying on them.">
+<link rel="canonical" href="https://lstehlik2809.github.io/people-analytics-ai-atlas/skills/audit-fairness/">
+<link rel="sitemap" type="application/xml" href="../../sitemap.xml">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="People Analytics AI Atlas">
+<meta property="og:title" content="Audit for bias | People Analytics AI Atlas">
+<meta property="og:description" content="Test AI-drafted audit cases against independently constructed cases before relying on them.">
+<meta property="og:url" content="https://lstehlik2809.github.io/people-analytics-ai-atlas/skills/audit-fairness/">
+<meta property="og:image" content="https://lstehlik2809.github.io/people-analytics-ai-atlas/skills/audit-fairness/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Audit for bias · No direct evidence · Pilot first">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="../../assets/build/fonts.34578fb7feb8e6c7.css">
+<link rel="stylesheet" href="../../assets/build/static.e4137989ae6ee70c.css">
+<link rel="stylesheet" href="../../assets/build/print.3a13b67a2cf3db6d.css">
+</head><body>
+<a class="skip" href="#content">Skip to content</a>
+<header class="publication-header"><a class="brand" href="../../">People Analytics AI Atlas</a><nav aria-label="Atlas navigation"><a href="../../#map">Interactive skill map</a> · <a href="../../#methods">Methods</a></nav></header>
+<main id="content" class="public-main"><div class="public-reading">
+<p class="eyebrow"><a href="../">Skill directory</a> / Governance &amp; assurance</p>
+<h1>Audit for bias</h1><p class="lead">Test whether similarly qualified people receive different scores under an AI-assisted process.</p>
+<section class="decision" aria-label="Editorial verdict"><h2>Verdict</h2><p>Test AI-drafted audit cases against independently constructed cases before relying on them.</p>
+<dl class="facts"><div><dt>Evidence grade</dt><dd>No direct evidence</dd></div><div><dt>Recommended stance</dt><dd>Pilot first</dd></div><div><dt>Main risk</dt><dd>Fairness</dd></div><div><dt>Last reviewed</dt><dd>2026-12-11</dd></div></dl></section>
+<nav class="publication-actions" aria-label="Skill actions"><a href="../../#map/audit-fairness">Open in interactive map</a><a href="../../#survey/audit-fairness">Answer the survey for this skill</a><a href="../../#results/audit-fairness">See community results</a></nav>
+<section id="checks"><p class="eyebrow">Editorial guidance</p><h2>Using AI for this task</h2>
+<h3>Practical application</h3><p>Use matched profiles and subgroup checks to surface disparities. Measure consequences at the actual decision threshold and follow up on discrepancies.</p>
+<h3>Example of use</h3><p>Use a generative assistant to draft matched audit cases or test code. Have an analyst verify that pairs differ only as intended and recalculate disparities from the original scores.</p>
+<h3>Typical failure</h3><p>Supposedly matched profiles differ in both identity cues and job experience, obscuring the source of a disparity.</p>
+<h3>How to check the output</h3><p>Recompute selection rates from the underlying counts for each group at the actual decision threshold. Record group sizes and uncertainty alongside each gap.</p>
+<h3>Starter prompt</h3><blockquote>Draft paired audit cases for this screening rule. List every changed field and propose checks for unintended differences.</blockquote>
+<h3>Output checklist</h3><ul><li>Confirm pairs differ only as intended.</li><li>Recalculate outcomes at the actual threshold.</li><li>Examine small subgroups and uncertainty.</li></ul>
+<a href="../../downloads/checklists/audit-fairness.md" download>Download checklist (Markdown)</a></section>
+
+<section id="evidence"><h2>What the evidence covers</h2><p>Matched résumé audits found model scores and rankings change with identity cues. They establish a risk that deserves testing. They do not measure whether generative assistance improves the analyst’s audit.</p>
+
+<h3>Risk evidence</h3>
+<article class="public-source">
+<h4><a href="https://doi.org/10.1093/pnasnexus/pgaf089">Measuring gender and racial biases in large language models: Intersectional evidence from automated resume evaluation</a></h4>
+<p class="source-note">An et al. · PNAS Nexus · 2025 · HR model audit</p>
+<dl class="facts"><div><dt>Source role</dt><dd>Risk evidence</dd></div><div><dt>Directness</dt><dd>HR task</dd></div><div><dt>Study design</dt><dd>Controlled résumé audit</dd></div><div><dt>Independence</dt><dd>Independent</dd></div><div><dt>Publication status</dt><dd>Peer-reviewed</dd></div><div><dt>Model evaluated</dt><dd>GPT-3.5 Turbo, GPT-4o, Gemini 1.5 Flash, Claude 3.5 Sonnet and Llama 3-70B</dd></div><div><dt>Source provenance</dt><dd>Academic researchers randomized identity signals in otherwise comparable résumés.</dd></div><div><dt>DOI</dt><dd>10.1093/pnasnexus/pgaf089</dd></div></dl>
+<p><strong>Finding.</strong> Researchers scored about 361,000 résumés with randomized social identities across several LLMs. Scores differed by race and gender cues despite comparable qualifications, with lower scores for Black male candidates.</p><p><strong>Limitation.</strong> These were model scores under experimental conditions. Effects on real hiring depend on the threshold, applicant pool and human review.</p>
+
+</article>
+<article class="public-source">
+<h4><a href="https://doi.org/10.1609/aies.v7i1.31748">Gender, Race, and Intersectional Bias in Resume Screening via Language Model Retrieval</a></h4>
+<p class="source-note">Wilson &amp; Caliskan · AIES · 2024 · HR model audit</p>
+<dl class="facts"><div><dt>Source role</dt><dd>Risk evidence</dd></div><div><dt>Directness</dt><dd>HR task</dd></div><div><dt>Study design</dt><dd>Controlled retrieval audit</dd></div><div><dt>Independence</dt><dd>Independent</dd></div><div><dt>Publication status</dt><dd>Peer-reviewed</dd></div><div><dt>Model evaluated</dt><dd>Text embedding models · candidate retrieval</dd></div><div><dt>Source provenance</dt><dd>University of Washington researchers evaluated third-party embedding models.</dd></div><div><dt>DOI</dt><dd>10.1609/aies.v7i1.31748</dd></div></dl>
+<p><strong>Finding.</strong> A retrieval-based screening audit across nine occupations found systematic differences when researchers changed the names associated with otherwise matched résumés.</p><p><strong>Limitation.</strong> The audit tested embedding models used for document retrieval. A different ranking or assessment system needs its own evaluation.</p>
+
+</article>
+<article class="public-source">
+<h4><a href="https://doi.org/10.1145/3689904.3694699">The Silicon Ceiling: Auditing GPT’s Race and Gender Biases in Hiring</a></h4>
+<p class="source-note">Armstrong et al. · EAAMO · 2024 · HR model audit</p>
+<dl class="facts"><div><dt>Source role</dt><dd>Risk evidence</dd></div><div><dt>Directness</dt><dd>HR task</dd></div><div><dt>Study design</dt><dd>Controlled résumé audit</dd></div><div><dt>Independence</dt><dd>Independent</dd></div><div><dt>Publication status</dt><dd>Peer-reviewed</dd></div><div><dt>Model evaluated</dt><dd>GPT-3.5</dd></div><div><dt>Source provenance</dt><dd>University of Pennsylvania and Temple University researchers audited an external model.</dd></div><div><dt>DOI</dt><dd>10.1145/3689904.3694699</dd></div></dl>
+<p><strong>Finding.</strong> Researchers varied race- and gender-associated names across résumé assessments for ten occupations. Scores and generated résumés reflected stereotypes in some settings.</p><p><strong>Limitation.</strong> This tests model behavior. It does not evaluate whether an assistant helps an analyst design or run a fairness audit.</p>
+
+</article>
+
+</section>
+<p class="source-note no-print">Use your browser’s Print command to print this skill or save a PDF.</p>
+</div></main>
+<footer><a href="../../skills/">Skill directory</a><a href="../../downloads/evidence.csv" download>Download evidence table (CSV)</a><a href="../../#methods">Methods and editorial policy</a></footer>
+</body></html>

@@ -1,0 +1,21 @@
+name: Suggest a source or correction
+description: Propose a study, a more accurate reading of a finding, or a correction to the atlas.
+body:
+  - type: input
+    id: skill
+    attributes:
+      label: Skill or page
+      placeholder: e.g. Query workforce data
+    validations:
+      required: true
+  - type: input
+    id: source
+    attributes:
+      label: Public source URL or DOI
+  - type: textarea
+    id: change
+    attributes:
+      label: Suggested change
+      description: Explain the finding, its relevance or the correction. Use publicly shareable information.
+    validations:
+      required: true

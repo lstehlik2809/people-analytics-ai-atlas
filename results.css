@@ -2,7 +2,24 @@
   display: grid;
   gap: 14px;
   min-width: 0;
+  --band-0: #d6deea;
+  --band-1: #a4cbee;
+  --band-2: #63a8df;
+  --band-3: #2e76b7;
+  --band-4: #123f78;
 }
+[data-theme=dark] .atlas-results {
+  --band-0: #495971;
+  --band-1: #546da2;
+  --band-2: #6099d6;
+  --band-3: #87c2ed;
+  --band-4: #cde6ff;
+}
+.atlas-results .bench-band-0 { background-color: var(--band-0); }
+.atlas-results .bench-band-1 { background-color: var(--band-1); }
+.atlas-results .bench-band-2 { background-color: var(--band-2); }
+.atlas-results .bench-band-3 { background-color: var(--band-3); }
+.atlas-results .bench-band-4 { background-color: var(--band-4); }
 
 .atlas-results .bench-toolbar,
 .atlas-results .bench-heading,
@@ -82,6 +99,8 @@
 .atlas-results .bench-heading h3 { margin: 0; }
 .atlas-results .bench-refresh { margin-left: auto; }
 .atlas-results .bench-refresh .bench-note { font-size: 13px; }
+.atlas-results .bench-timing { display: grid; text-align: right; }
+.atlas-results .bench-timing small { font-size: 12px; color: var(--muted); }
 .atlas-results .bench-public > .bench-note,
 .atlas-results .bench-review > .bench-note { max-width: 88ch; }
 .atlas-results .bench-review[open] > summary { margin-bottom: 8px; }
@@ -172,6 +191,8 @@
 
 .atlas-results .bench-statistics dt { font-size: 12px; color: var(--muted); }
 .atlas-results .bench-statistics dd { margin: 2px 0; font-size: 16px; font-weight: 600; }
+.atlas-results .bench-statistics > div:last-child { grid-column: 1 / -1; }
+.atlas-results .bench-statistics .bench-interval { color: var(--muted); font-size: 12px; font-weight: 400; }
 .atlas-results .bench-scale-note,
 .atlas-results .bench-period { font-size: 12px; }
 .atlas-results .bench-period { margin-top: 12px; }
@@ -191,7 +212,7 @@
 .atlas-results .bench-long-list:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
 .atlas-results .bench-receipt-list li {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(90px, .45fr) minmax(0, 1.4fr);
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr) minmax(0, 1fr);
   gap: 2px 12px;
   padding: 4px 0;
   border-top: 1px solid var(--line);
@@ -209,6 +230,53 @@
   white-space: nowrap;
 }
 
+.atlas-results .bench-overview-link { margin-right: 4px; font-size: 14px; font-weight: 600; }
+.atlas-results .bench-sources {
+  display: grid;
+  gap: 10px;
+  margin: 14px 0;
+}
+.atlas-results .bench-sources.bench-compare { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.atlas-results .bench-source {
+  min-width: 0;
+  padding: 10px 12px;
+  border-left: 3px solid var(--blue);
+  background: var(--tint);
+}
+.atlas-results .bench-source > strong { font-size: 14px; }
+.atlas-results .bench-source-total,
+.atlas-results .bench-source-status { margin: 2px 0; font-size: 13px; color: var(--muted); }
+.atlas-results .bench-source-links { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 13px; }
+.atlas-results .bench-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px 16px;
+  margin: 15px 0 8px;
+  color: var(--muted);
+  font-size: 13px;
+}
+.atlas-results .bench-legend > span { display: inline-flex; gap: 6px; align-items: center; }
+.atlas-results .bench-legend i { width: 13px; height: 13px; border: 1px solid var(--line); }
+.atlas-results .bench-overview-table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+  text-align: left;
+  font-size: 14px;
+}
+.atlas-results .bench-overview-table th,
+.atlas-results .bench-overview-table td { min-width: 0; padding: 8px 10px; text-align: left; }
+.atlas-results .bench-overview-table th:first-child { width: 32%; padding-left: 0; }
+.atlas-results .bench-overview-table thead th { color: var(--muted); font-size: 12px; }
+.atlas-results .bench-overview-table tbody tr { border-top: 1px solid var(--line); }
+.atlas-results .bench-overview-table th[scope=row] { font-weight: 500; }
+.atlas-results .bench-stack { display: flex; height: 12px; border-radius: 2px; overflow: hidden; }
+.atlas-results .bench-stack > span { display: block; min-width: 0; height: 100%; }
+.atlas-results .bench-stack-label,
+.atlas-results .bench-missing { color: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums; }
+.atlas-results .bench-stack-label strong { color: var(--ink); font-weight: 600; }
+.atlas-results .bench-mobile-group { display: none; }
+
 @media (max-width: 800px) {
   .atlas-results .bench-cards.bench-compare { grid-template-columns: minmax(0, 1fr); }
 }
@@ -222,17 +290,28 @@
   .atlas-results .bench-toolbar > label { max-width: none; }
   .atlas-results .bench-heading { align-items: flex-start; }
   .atlas-results .bench-refresh { margin-left: 0; }
+  .atlas-results .bench-timing { text-align: left; }
   .atlas-results .bench-cards { gap: 10px; }
   .atlas-results .bench-distribution { font-size: 13px; }
   .atlas-results .bench-distribution th:first-child { width: 31%; }
   .atlas-results .bench-share { gap: 4px; }
   .atlas-results .bench-share > span:last-child { min-width: 3.8em; }
   .atlas-results .bench-receipt-message { display: block; margin: 3px 0; }
-  .atlas-results .bench-receipt-list li { grid-template-columns: 1fr auto; }
+  .atlas-results .bench-receipt-list li { grid-template-columns: minmax(0, 1fr); }
   .atlas-results .bench-receipt-counts { grid-column: 1 / -1; }
+  .atlas-results .bench-sources.bench-compare { grid-template-columns: minmax(0, 1fr); }
+  .atlas-results .bench-overview-table,
+  .atlas-results .bench-overview-table tbody { display: block; }
+  .atlas-results .bench-overview-table thead { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; }
+  .atlas-results .bench-overview-table tbody tr { display: grid; grid-template-columns: minmax(0, 1fr); gap: 4px; padding: 8px 0; }
+  .atlas-results .bench-overview-table tbody th:first-child,
+  .atlas-results .bench-overview-table tbody td { width: 100%; padding: 0; }
+  .atlas-results .bench-overview-compare .bench-mobile-group { display: block; font-size: 12px; color: var(--muted); }
 }
 
 @media (forced-colors: active) {
   .atlas-results .bench-track { outline: 1px solid CanvasText; }
   .atlas-results .bench-fill { forced-color-adjust: none; background: Highlight; }
+  .atlas-results .bench-stack > span,
+  .atlas-results .bench-legend i { forced-color-adjust: none; }
 }

@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Forecast workforce demand | People Analytics AI Atlas</title>
+<meta name="description" content="Pilot AI for documenting assumptions or writing backtests. Keep staffing forecasts tied to held-out demand.">
+<link rel="canonical" href="https://lstehlik2809.github.io/people-analytics-ai-atlas/skills/forecast-demand/">
+<link rel="sitemap" type="application/xml" href="../../sitemap.xml">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="People Analytics AI Atlas">
+<meta property="og:title" content="Forecast workforce demand | People Analytics AI Atlas">
+<meta property="og:description" content="Pilot AI for documenting assumptions or writing backtests. Keep staffing forecasts tied to held-out demand.">
+<meta property="og:url" content="https://lstehlik2809.github.io/people-analytics-ai-atlas/skills/forecast-demand/">
+<meta property="og:image" content="https://lstehlik2809.github.io/people-analytics-ai-atlas/skills/forecast-demand/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Forecast workforce demand · No direct evidence · Pilot first">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="../../assets/build/fonts.34578fb7feb8e6c7.css">
+<link rel="stylesheet" href="../../assets/build/static.e4137989ae6ee70c.css">
+<link rel="stylesheet" href="../../assets/build/print.3a13b67a2cf3db6d.css">
+</head><body>
+<a class="skip" href="#content">Skip to content</a>
+<header class="publication-header"><a class="brand" href="../../">People Analytics AI Atlas</a><nav aria-label="Atlas navigation"><a href="../../#map">Interactive skill map</a> · <a href="../../#methods">Methods</a></nav></header>
+<main id="content" class="public-main"><div class="public-reading">
+<p class="eyebrow"><a href="../">Skill directory</a> / Workforce analysis</p>
+<h1>Forecast workforce demand</h1><p class="lead">Estimate future skill or staffing needs and test scenarios against recent observations.</p>
+<section class="decision" aria-label="Editorial verdict"><h2>Verdict</h2><p>Pilot AI for documenting assumptions or writing backtests. Keep staffing forecasts tied to held-out demand.</p>
+<dl class="facts"><div><dt>Evidence grade</dt><dd>No direct evidence</dd></div><div><dt>Recommended stance</dt><dd>Pilot first</dd></div><div><dt>Main risk</dt><dd>Accuracy</dd></div><div><dt>Last reviewed</dt><dd>2026-12-11</dd></div></dl></section>
+<nav class="publication-actions" aria-label="Skill actions"><a href="../../#map/forecast-demand">Open in interactive map</a><a href="../../#survey/forecast-demand">Answer the survey for this skill</a><a href="../../#results/forecast-demand">See community results</a></nav>
+<section id="checks"><p class="eyebrow">Editorial guidance</p><h2>Using AI for this task</h2>
+<h3>Practical application</h3><p>Compare model forecasts with simple baselines across teams, horizons and periods of disruption. Keep vacancy demand separate from approved positions.</p>
+<h3>Example of use</h3><p>Have an assistant draft scenario assumptions or backtesting code for a staffing forecast. Compare the resulting forecasts with the team’s usual method on the same past periods.</p>
+<h3>Typical failure</h3><p>A model extrapolates hiring ads through a restructuring and treats advertised vacancies as funded headcount.</p>
+<h3>How to check the output</h3><p>Recreate an earlier forecast using only data available at the time. Compare its error with a simple baseline at the planning horizon managers use.</p>
+<h3>Starter prompt</h3><blockquote>Draft backtest code for these planning horizons and a seasonal baseline. Make data availability at each forecast date explicit.</blockquote>
+<h3>Output checklist</h3><ul><li>Define demand, unit and horizon.</li><li>Check for leakage across forecast dates.</li><li>Report error against the baseline.</li></ul>
+<a href="../../downloads/checklists/forecast-demand.md" download>Download checklist (Markdown)</a></section>
+
+<section id="evidence"><h2>What the evidence covers</h2><p>Forecasting benchmarks evaluate skill demand in job ads. Occupational projections model labor-market trends. Neither evaluates an analyst using generative AI to forecast internal staffing.</p>
+
+
+
+<h3>Context</h3>
+<article class="public-source">
+<h4><a href="https://arxiv.org/abs/2406.11920">Job-SDF: A Multi-Granularity Dataset for Job Skill Demand Forecasting and Benchmarking</a></h4>
+<p class="source-note">Chen et al. · NeurIPS Datasets and Benchmarks · 2024 · Workforce benchmark</p>
+<dl class="facts"><div><dt>Source role</dt><dd>Context</dd></div><div><dt>Directness</dt><dd>HR task</dd></div><div><dt>Study design</dt><dd>Historical forecasting benchmark</dd></div><div><dt>Independence</dt><dd>Unclear</dd></div><div><dt>Publication status</dt><dd>Peer-reviewed</dd></div><div><dt>Model evaluated</dt><dd>Multiple forecasting models · no evaluated GenAI assistant</dd></div><div><dt>Observation period</dt><dd>Job ads posted January 2021–December 2023</dd></div><div><dt>Source provenance</dt><dd>The authors constructed and evaluated the job-advertisement dataset.</dd></div><div><dt>DOI</dt><dd>10.52202/079017-4109</dd></div></dl>
+<p><strong>Finding.</strong> Job-SDF compared forecasting approaches on 10.35 million Chinese job advertisements from 2021–23 covering 2,324 skills and 521 companies. It tested both routine conditions and structural breaks.</p><p><strong>Limitation.</strong> Postings proxy advertised demand. The data cannot establish future internal headcount, filled roles or achievable labor savings.</p>
+
+</article>
+<article class="public-source">
+<h4><a href="https://www.bls.gov/opub/mlr/2025/article/incorporating-ai-impacts-in-bls-employment-projections.htm">Incorporating AI impacts in BLS employment projections: occupational case studies</a></h4>
+<p class="source-note">U.S. Bureau of Labor Statistics · Monthly Labor Review · 2025 · Occupational projection</p>
+<dl class="facts"><div><dt>Source role</dt><dd>Context</dd></div><div><dt>Directness</dt><dd>Context only</dd></div><div><dt>Study design</dt><dd>Occupational projection methodology</dd></div><div><dt>Independence</dt><dd>Independent</dd></div><div><dt>Publication status</dt><dd>Grey literature</dd></div><div><dt>Model evaluated</dt><dd>Not applicable · no generative model evaluated</dd></div><div><dt>Source provenance</dt><dd>US Bureau of Labor Statistics economists describe the agency’s own projection method.</dd></div><div><dt>DOI</dt><dd>10.21916/mlr.2025.1</dd></div></dl>
+<p><strong>Finding.</strong> BLS explains how its economists incorporate AI into employment projections through occupational case studies, considering changes in demand for the services each occupation supplies.</p><p><strong>Limitation.</strong> US employment projections operate at occupation level. They cannot supply an automation percentage for an employer’s People Analytics team.</p>
+
+</article></section>
+<p class="source-note no-print">Use your browser’s Print command to print this skill or save a PDF.</p>
+</div></main>
+<footer><a href="../../skills/">Skill directory</a><a href="../../downloads/evidence.csv" download>Download evidence table (CSV)</a><a href="../../#methods">Methods and editorial policy</a></footer>
+</body></html>

@@ -3,8 +3,8 @@ import {createMap} from './map.js';
 import {readRoute, routeHash} from './routes.js';
 import {createSurvey, profiles, scale} from './survey.js';
 import {createResults} from './results.js';
+import {surveyApi} from './survey-data.js';
 
-const api = 'https://people-analytics-ai-atlas-survey.ludek-stehlik.workers.dev/api';
 const $ = selector => document.querySelector(selector);
 const theme = $('#theme');
 
@@ -22,11 +22,10 @@ theme.addEventListener('click', () => {
 });
 
 async function start() {
-  const response = await fetch('evidence.json?v=2');
+  const response = await fetch('evidence.json');
   if (!response.ok) throw new Error('Evidence unavailable');
   const {areas, frameworks} = await response.json();
   const index = new Map(areas.flatMap(area => area.skills.map(skill => [skill.id, {area, skill}])));
-  const firstSkill = areas[0].skills[0].id;
   let route;
 
   function navigate(page, skillId, context = {}) {
@@ -35,27 +34,32 @@ async function start() {
     else location.hash = target;
   }
 
-  const map = createMap({areas, index, navigate});
+  const map = createMap({areas, index, navigate, api: surveyApi});
   const survey = createSurvey({
-    form: $('#survey-form'), areas, api,
+    form: $('#survey-form'), areas, api: surveyApi,
     onAccepted: skillId => navigate('results', skillId, route)
   });
   const results = createResults({
-    container: $('#results-content'), areas, api, profiles, scale,
+    container: $('#results-content'), areas, api: surveyApi, profiles, scale,
     getReceipt: survey.getReceipt, navigate
   });
 
   $('#frameworks').append(...frameworks.map(item => element('div', {class: 'source'},
     externalLink(item.title + ' · ' + item.year, item.url), paragraph(item.note, 'note'))));
+  const records = [...index.values()].flatMap(({skill}) => skill.evidence);
+  const count = classification => records.filter(source => source.independence === classification).length;
+  $('#source-independence').textContent = 'This edition has ' + records.length + ' source placements across ' + index.size +
+    ' skills, including ' + count('Vendor-authored') + ' vendor-authored and ' + count('Mixed') +
+    ' mixed-author placements. A study can appear under more than one skill. Authorship describes the reported affiliations. Funding and conflicts require reading each paper’s disclosures.';
 
   function activeSection() {
     return route.page === 'pilot' ? 'map' : route.page;
   }
 
   function routeTarget() {
-    if (route.skillId && activeSection() === 'map') return $('#detail h3');
+    if (route.skillId && activeSection() === 'map') return $('#skill-title');
     if (route.skillId && route.page === 'survey') return document.getElementById('rate-' + route.skillId);
-    if (activeSection() === 'map' && route.area) return $('.directory-head h3');
+    if (route.page === 'methods' && route.section) return $('#method-' + route.section + ' h3');
     return document.getElementById(activeSection()).querySelector('h2');
   }
 
@@ -77,17 +81,20 @@ async function start() {
     if (inOverview) map.showOverview(route);
     else if (section === 'map') map.showSkill(route);
     else if (section === 'survey') survey.show(route.skillId, route);
-    else if (section === 'results') results.show({...route, skillId: route.skillId || firstSkill});
+    else if (section === 'results') results.show(route);
 
     const selected = index.get(route.skillId)?.skill.title;
-    const sectionName = {map: 'Skill map', results: 'Live results', survey: 'Assess your team', methods: 'Methods', pilot: 'Worked pilot'}[route.page];
+    const sectionName = {map: 'Skill map', results: 'Live results', survey: 'Your recent work', methods: 'Methods', pilot: 'Feasibility pilot'}[route.page];
     document.title = [selected, sectionName, 'People Analytics AI Atlas'].filter(Boolean).join(' · ');
 
     // Keep an active filter or comparison control in view when the results route updates.
-    if (!location.hash || (section === 'results' && previous?.page === 'results')) return;
+    if (!location.hash) return;
+    if (section === 'results' && previous?.page === 'results' &&
+        (route.skillId === previous.skillId || document.activeElement?.id === 'result-skill')) return;
     if (inOverview && previous?.page === 'map' && !previous.skillId) {
-      if (document.activeElement === $('#overview-area')) return;
+      if (document.activeElement?.closest('.matrix-tools, #matrix-head')) return;
     }
+    if (section === 'survey' && previous?.page === 'survey' && document.activeElement?.id === 'survey-skill') return;
     const target = routeTarget();
     target.tabIndex = -1;
     target.focus({preventScroll: true});
@@ -106,6 +113,7 @@ async function start() {
 }
 
 start().catch(error => {
-  $('#overview').replaceChildren(paragraph('The atlas could not load. Reload the page to try again.', 'empty'));
+  $('#overview').replaceChildren(paragraph('The interactive map could not load.', 'empty'),
+    element('a', {href: 'skills/'}, 'Open the printable skill directory →'));
   console.error(error);
 });

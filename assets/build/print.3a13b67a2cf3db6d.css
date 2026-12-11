@@ -1,0 +1,26 @@
+@media print {
+  @page { margin: 16mm 17mm; }
+  :root, html[data-theme] {
+    color-scheme: light;
+    --bg: #fff;
+    --surface: #fff;
+    --ink: #171717;
+    --muted: #404040;
+    --blue: #163850;
+    --line: #aaa;
+  }
+  body { background: white; color: black; font-size: 10.5pt; }
+  .top, header.publication-header, .skip, .theme, .hero, .map-controls, .back-link,
+  .no-print, .hero-actions, .filters, .detail-actions, .skill-actions, .share-control, .publication-actions, footer { display: none !important; }
+  .wrap, .public-main, .map-layout, .detail, .public-reading { display: block; width: auto; max-width: none; margin: 0; padding: 0; }
+  h1, h2, h3, h4, dt, summary { break-after: avoid-page; }
+  h1 { font-size: 28pt; }
+  h2 { font-size: 17pt; }
+  h3 { font-size: 13pt; }
+  p, li { orphans: 2; widows: 2; }
+  table { width: 100%; }
+  thead { display: table-header-group; }
+  tr, .public-source, .public-pilot-step { break-inside: avoid; }
+  .public-source a[href^="https://"]::after { content: " (" attr(href) ")"; font-size: 8pt; font-weight: normal; overflow-wrap: anywhere; }
+  a { color: inherit; }
+}

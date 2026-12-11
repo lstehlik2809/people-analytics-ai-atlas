@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Protect employee privacy | People Analytics AI Atlas</title>
+<meta name="description" content="Avoid automated clearance for release. Restrict any redaction trial to an authorized environment and human sign-off.">
+<link rel="canonical" href="https://lstehlik2809.github.io/people-analytics-ai-atlas/skills/protect-privacy/">
+<link rel="sitemap" type="application/xml" href="../../sitemap.xml">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="People Analytics AI Atlas">
+<meta property="og:title" content="Protect employee privacy | People Analytics AI Atlas">
+<meta property="og:description" content="Avoid automated clearance for release. Restrict any redaction trial to an authorized environment and human sign-off.">
+<meta property="og:url" content="https://lstehlik2809.github.io/people-analytics-ai-atlas/skills/protect-privacy/">
+<meta property="og:image" content="https://lstehlik2809.github.io/people-analytics-ai-atlas/skills/protect-privacy/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Protect employee privacy · C · Avoid for now">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="../../assets/build/fonts.34578fb7feb8e6c7.css">
+<link rel="stylesheet" href="../../assets/build/static.e4137989ae6ee70c.css">
+<link rel="stylesheet" href="../../assets/build/print.3a13b67a2cf3db6d.css">
+</head><body>
+<a class="skip" href="#content">Skip to content</a>
+<header class="publication-header"><a class="brand" href="../../">People Analytics AI Atlas</a><nav aria-label="Atlas navigation"><a href="../../#map">Interactive skill map</a> · <a href="../../#methods">Methods</a></nav></header>
+<main id="content" class="public-main"><div class="public-reading">
+<p class="eyebrow"><a href="../">Skill directory</a> / Governance &amp; assurance</p>
+<h1>Protect employee privacy</h1><p class="lead">Review whether a workforce extract or quoted comment could identify a person before sharing it.</p>
+<section class="decision" aria-label="Editorial verdict"><h2>Verdict</h2><p>Avoid automated clearance for release. Restrict any redaction trial to an authorized environment and human sign-off.</p>
+<dl class="facts"><div><dt>Evidence grade</dt><dd>C</dd></div><div><dt>Recommended stance</dt><dd>Avoid for now</dd></div><div><dt>Main risk</dt><dd>Privacy</dd></div><div><dt>Last reviewed</dt><dd>2026-12-11</dd></div></dl></section>
+<nav class="publication-actions" aria-label="Skill actions"><a href="../../#map/protect-privacy">Open in interactive map</a><a href="../../#survey/protect-privacy">Answer the survey for this skill</a><a href="../../#results/protect-privacy">See community results</a></nav>
+<section id="checks"><p class="eyebrow">Editorial guidance</p><h2>Using AI for this task</h2>
+<h3>Practical application</h3><p>Models can propose spans to redact. Check combinations of role, location, dates and events that can identify someone inside a small team.</p>
+<h3>Example of use</h3><p>Use an approved model inside the authorized environment to suggest redactions in a comment or release note. Review the remaining clues before the text leaves that environment.</p>
+<h3>Typical failure</h3><p>A distinctive role, worksite and incident date reveal the writer even after the name is removed.</p>
+<h3>How to check the output</h3><p>Have an authorized reviewer try to recognize individuals from the remaining details, including combinations of team, location and event date.</p>
+<h3>Starter prompt</h3><blockquote>Inside the approved environment, suggest spans a reviewer should inspect for identifying context. Do not mark the text safe for release.</blockquote>
+<h3>Output checklist</h3><ul><li>Use approved data handling and access.</li><li>Review combinations of indirect identifiers.</li><li>Obtain an authorized release decision.</li></ul>
+<a href="../../downloads/checklists/protect-privacy.md" download>Download checklist (Markdown)</a></section>
+
+<section id="evidence"><h2>What the evidence covers</h2><p>Anonymization tools leave indirect identifiers. Separate research shows that models infer personal attributes from ordinary text. No external benchmark certifies that a colleague cannot identify an employee.</p>
+<h3>Assistance evidence</h3>
+<article class="public-source">
+<h4><a href="https://arxiv.org/abs/2602.12806">RAT-Bench: A Comprehensive Benchmark for Text Anonymization</a></h4>
+<p class="source-note">Krčo et al. · arXiv preprint · 2026 · Adjacent benchmark</p>
+<dl class="facts"><div><dt>Source role</dt><dd>Assistance evidence</dd></div><div><dt>Directness</dt><dd>Adjacent task</dd></div><div><dt>Study design</dt><dd>Anonymization benchmark</dd></div><div><dt>Independence</dt><dd>Unclear</dd></div><div><dt>Publication status</dt><dd>Preprint</dd></div><div><dt>Model evaluated</dt><dd>LLM and named-entity anonymizers · multiple models</dd></div><div><dt>Evaluation date</dt><dd>Exact model run date unverified for this result</dd></div><div><dt>Source provenance</dt><dd>The authors developed the benchmark and evaluated several tools. Funding independence was not established.</dd></div><div><dt>DOI</dt><dd>10.48550/arXiv.2602.12806</dd></div></dl>
+<p><strong>Finding.</strong> RAT-Bench tested anonymization on synthetic texts across domains and languages. LLM-based methods generally preserved more useful information for a given privacy trade-off, while indirect identifiers still enabled identification.</p><p><strong>Limitation.</strong> The evaluation used synthetic texts and US population statistics. An internal reviewer can have much more contextual knowledge about a colleague.</p>
+
+</article>
+<h3>Risk evidence</h3>
+<article class="public-source">
+<h4><a href="https://iclr.cc/virtual/2024/poster/17964">Beyond Memorization: Violating Privacy via Inference with Large Language Models</a></h4>
+<p class="source-note">Staab et al. · ICLR · 2024 · Privacy risk benchmark</p>
+<dl class="facts"><div><dt>Source role</dt><dd>Risk evidence</dd></div><div><dt>Directness</dt><dd>Adjacent task</dd></div><div><dt>Study design</dt><dd>Personal-attribute inference study</dd></div><div><dt>Independence</dt><dd>Independent</dd></div><div><dt>Publication status</dt><dd>Peer-reviewed</dd></div><div><dt>Model evaluated</dt><dd>Multiple language models, including GPT-4</dd></div><div><dt>Source provenance</dt><dd>ETH Zürich researchers evaluated third-party models.</dd></div><div><dt>DOI</dt><dd>10.48550/arXiv.2310.07298</dd></div></dl>
+<p><strong>Finding.</strong> Models inferred personal attributes from writers’ Reddit histories, including location and income. Removing obvious identifiers left contextual clues.</p><p><strong>Limitation.</strong> The outcome was attribute inference from public posts. Co-workers with local knowledge may recognize someone from fewer details.</p>
+
+</article>
+
+<h3>Context</h3>
+<article class="public-source">
+<h4><a href="https://doi.org/10.1162/coli_a_00458">The Text Anonymization Benchmark (TAB): A Dedicated Corpus and Evaluation Framework for Text Anonymization</a></h4>
+<p class="source-note">Pilán et al. · Computational Linguistics · 2022 · Adjacent benchmark</p>
+<dl class="facts"><div><dt>Source role</dt><dd>Context</dd></div><div><dt>Directness</dt><dd>Adjacent task</dd></div><div><dt>Study design</dt><dd>Annotated anonymization benchmark</dd></div><div><dt>Independence</dt><dd>Independent</dd></div><div><dt>Publication status</dt><dd>Peer-reviewed</dd></div><div><dt>Model evaluated</dt><dd>Baseline anonymization models · no generative assistant outcome</dd></div><div><dt>Source provenance</dt><dd>Academic and research institute authors developed the gold annotations.</dd></div><div><dt>DOI</dt><dd>10.1162/coli_a_00458</dd></div></dl>
+<p><strong>Finding.</strong> The TAB study annotated 1,268 European Court of Human Rights cases and tested baseline anonymization models on privacy protection and retained utility.</p><p><strong>Limitation.</strong> Legal text differs from workplace comments. Names are only one of several kinds of identifying information.</p>
+
+</article></section>
+<p class="source-note no-print">Use your browser’s Print command to print this skill or save a PDF.</p>
+</div></main>
+<footer><a href="../../skills/">Skill directory</a><a href="../../downloads/evidence.csv" download>Download evidence table (CSV)</a><a href="../../#methods">Methods and editorial policy</a></footer>
+</body></html>

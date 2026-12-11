@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Check data quality | People Analytics AI Atlas</title>
+<meta name="description" content="Generate candidate validation rules and test them against known exceptions before applying corrections.">
+<link rel="canonical" href="https://lstehlik2809.github.io/people-analytics-ai-atlas/skills/validate-data/">
+<link rel="sitemap" type="application/xml" href="../../sitemap.xml">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="People Analytics AI Atlas">
+<meta property="og:title" content="Check data quality | People Analytics AI Atlas">
+<meta property="og:description" content="Generate candidate validation rules and test them against known exceptions before applying corrections.">
+<meta property="og:url" content="https://lstehlik2809.github.io/people-analytics-ai-atlas/skills/validate-data/">
+<meta property="og:image" content="https://lstehlik2809.github.io/people-analytics-ai-atlas/skills/validate-data/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Check data quality · C · Use with checks">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="../../assets/build/fonts.34578fb7feb8e6c7.css">
+<link rel="stylesheet" href="../../assets/build/static.e4137989ae6ee70c.css">
+<link rel="stylesheet" href="../../assets/build/print.3a13b67a2cf3db6d.css">
+</head><body>
+<a class="skip" href="#content">Skip to content</a>
+<header class="publication-header"><a class="brand" href="../../">People Analytics AI Atlas</a><nav aria-label="Atlas navigation"><a href="../../#map">Interactive skill map</a> · <a href="../../#methods">Methods</a></nav></header>
+<main id="content" class="public-main"><div class="public-reading">
+<p class="eyebrow"><a href="../">Skill directory</a> / Data foundations</p>
+<h1>Check data quality</h1><p class="lead">Find duplicate records, inconsistent codes and transformations that change headcount or pay totals.</p>
+<section class="decision" aria-label="Editorial verdict"><h2>Verdict</h2><p>Generate candidate validation rules and test them against known exceptions before applying corrections.</p>
+<dl class="facts"><div><dt>Evidence grade</dt><dd>C</dd></div><div><dt>Recommended stance</dt><dd>Use with checks</dd></div><div><dt>Main risk</dt><dd>Accuracy</dd></div><div><dt>Last reviewed</dt><dd>2026-12-11</dd></div></dl></section>
+<nav class="publication-actions" aria-label="Skill actions"><a href="../../#map/validate-data">Open in interactive map</a><a href="../../#survey/validate-data">Answer the survey for this skill</a><a href="../../#results/validate-data">See community results</a></nav>
+<section id="checks"><p class="eyebrow">Editorial guidance</p><h2>Using AI for this task</h2>
+<h3>Practical application</h3><p>Have the model propose cleaning rules or test cases. Reconcile results against source systems and keep ambiguous corrections for review.</p>
+<h3>Example of use</h3><p>Use a model to propose validation rules or draft tests for duplicate positions and overlapping assignments. An analyst runs the tests and resolves exceptions against the source.</p>
+<h3>Typical failure</h3><p>An apparent duplicate is a legitimate concurrent assignment that a generated rule deletes.</p>
+<h3>How to check the output</h3><p>Test the cleaning rule on known errors and on valid exceptions, such as a person holding two positions. Inspect which records the rule changes.</p>
+<h3>Starter prompt</h3><blockquote>Propose checks for overlapping assignments, duplicates and missing dates. Return flags with reasons. Include one legitimate exception per check.</blockquote>
+<h3>Output checklist</h3><ul><li>Preserve source records.</li><li>Test on planted errors and known exceptions.</li><li>Review false corrections before enabling a rule.</li></ul>
+<a href="../../downloads/checklists/validate-data.md" download>Download checklist (Markdown)</a></section>
+
+<section id="evidence"><h2>What the evidence covers</h2><p>Data-wrangling benchmarks support generating cleaning rules and code. Semantic judgment proved harder than routine transformations. HR-specific reconciliation still needs a reference answer.</p>
+<h3>Assistance evidence</h3>
+<article class="public-source">
+<h4><a href="https://doi.org/10.14778/3574245.3574258">Can Foundation Models Wrangle Your Data?</a></h4>
+<p class="source-note">Narayan et al. · Proceedings of the VLDB Endowment · 2022 · Adjacent benchmark</p>
+<dl class="facts"><div><dt>Source role</dt><dd>Assistance evidence</dd></div><div><dt>Directness</dt><dd>Adjacent task</dd></div><div><dt>Study design</dt><dd>Benchmark across five data tasks</dd></div><div><dt>Independence</dt><dd>Mixed</dd></div><div><dt>Publication status</dt><dd>Peer-reviewed</dd></div><div><dt>Model evaluated</dt><dd>GPT-3 text-davinci-002 and earlier variants</dd></div><div><dt>Evaluation date</dt><dd>Exact model run date unverified for this result</dd></div><div><dt>Source provenance</dt><dd>Stanford and data-technology company Numbers Station are represented in the author affiliations.</dd></div><div><dt>DOI</dt><dd>10.14778/3574245.3574258</dd></div></dl>
+<p><strong>Finding.</strong> Narayan and colleagues evaluated foundation models across five cleaning and integration tasks, including matching and error detection. Models could perform several tasks with prompts and few examples.</p><p><strong>Limitation.</strong> The proof of concept highlights challenges with private and domain-specific data. It does not establish accuracy on employee records.</p>
+
+</article>
+<article class="public-source">
+<h4><a href="https://doi.org/10.1145/3650203.3663334">Towards Efficient Data Wrangling with LLMs using Code Generation</a></h4>
+<p class="source-note">Li &amp; Döhmen · aiDM · 2024 · Adjacent benchmark</p>
+<dl class="facts"><div><dt>Source role</dt><dd>Assistance evidence</dd></div><div><dt>Directness</dt><dd>Adjacent task</dd></div><div><dt>Study design</dt><dd>Code-generation benchmark</dd></div><div><dt>Independence</dt><dd>Unclear</dd></div><div><dt>Publication status</dt><dd>Workshop paper</dd></div><div><dt>Model evaluated</dt><dd>LLM-generated code · version unconfirmed</dd></div><div><dt>Evaluation date</dt><dd>Exact model run date unverified for this result</dd></div><div><dt>Source provenance</dt><dd>The authors evaluated their own workflow. Provider independence remains unverified.</dd></div><div><dt>DOI</dt><dd>10.1145/3650203.3663334</dd></div></dl>
+<p><strong>Finding.</strong> Li and Döhmen found that generated code worked particularly well for data transformations in their test suite. Tasks that depended on semantic judgment were harder.</p><p><strong>Limitation.</strong> A valid transformation can implement a wrong business rule. The study measured benchmark performance, not payroll reconciliation.</p>
+
+</article>
+
+<h3>Usage signal</h3>
+<article class="public-source">
+<h4><a href="https://www.anthropic.com/research/economic-index-june-2026-report">Anthropic Economic Index report: Cadences</a></h4>
+<p class="source-note">Anthropic · Claude chat and Cowork · 2026 · Task usage proxy</p>
+<dl class="facts"><div><dt>Source role</dt><dd>Usage signal</dd></div><div><dt>Directness</dt><dd>Usage proxy</dd></div><div><dt>Study design</dt><dd>Provider usage telemetry</dd></div><div><dt>Independence</dt><dd>Vendor-authored</dd></div><div><dt>Publication status</dt><dd>Grey literature</dd></div><div><dt>Model evaluated</dt><dd>Claude chat and Cowork · multiple model versions</dd></div><div><dt>Observation period</dt><dd>May 2026</dd></div><div><dt>Source provenance</dt><dd>Anthropic collected and classified traffic on its own products.</dd></div></dl>
+<p><strong>Finding.</strong> Checking survey calculations · 36% augmentation, 64% automation among classified collaboration patterns.</p><p><strong>Limitation.</strong> O*NET 16292 · “none” among all matched interactions: under 1%.</p>
+<a href="https://huggingface.co/datasets/Anthropic/EconomicIndex/blob/4e5f69fab13a9c3f7d0dcc31a6f893a9818738f6/release_2026_06_26/data/aei_claude_ai_2026-06-26.csv">Source data</a>
+</article>
+</section>
+<p class="source-note no-print">Use your browser’s Print command to print this skill or save a PDF.</p>
+</div></main>
+<footer><a href="../../skills/">Skill directory</a><a href="../../downloads/evidence.csv" download>Download evidence table (CSV)</a><a href="../../#methods">Methods and editorial policy</a></footer>
+</body></html>
