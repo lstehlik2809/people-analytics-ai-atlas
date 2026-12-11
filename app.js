@@ -26,7 +26,7 @@ function element(tag, options = {}, ...children) {
 }
 
 const paragraph = (content, className = '') => element('p', {class: className}, content);
-const link = (title, href) => element('a', {href, target: '_blank', rel: 'noopener noreferrer'}, title, ' ↗');
+const link = (title, href) => element('a', {href, target: '_blank', rel: 'noopener noreferrer'}, title, ' →');
 
 function setTheme(dark) {
   document.documentElement.dataset.theme = dark ? 'dark' : 'light';
@@ -71,7 +71,7 @@ function chooseSkill(area, skill, focus) {
     if (button.dataset.skill === activeSkill) button.setAttribute('aria-current', 'true');
     else button.removeAttribute('aria-current');
   }
-  const goToResults = element('a', {href: '#results', class: 'button secondary'}, 'View live ratings ↗');
+  const goToResults = element('a', {href: '#results', class: 'button secondary'}, 'View live ratings →');
   goToResults.addEventListener('click', () => { resultSkill.value = skill.id; });
   const title = element('h3', {tabindex: '-1'}, skill.title);
   $('#detail').replaceChildren(
@@ -86,7 +86,6 @@ function chooseSkill(area, skill, focus) {
 }
 
 function buildMap(areas) {
-  const masks = ['011001111001000', '100011110100101', '000101010111110', '000100111111111', '111110101011111', '011101000110001'];
   areas.forEach((area, ordinal) => {
     const panelId = 'skills-' + area.id;
     const areaButton = element('button', {class: 'area-button', type: 'button', 'aria-controls': panelId, 'aria-expanded': 'false'},
@@ -95,7 +94,7 @@ function buildMap(areas) {
     );
     const menu = element('div', {class: 'skill-list', id: panelId, hidden: ''});
     for (const skill of area.skills) {
-      const button = element('button', {class: 'skill-button', type: 'button', 'data-skill': skill.id}, skill.title, element('span', {'aria-hidden': 'true'}, '↗'));
+      const button = element('button', {class: 'skill-button', type: 'button', 'data-skill': skill.id}, skill.title, element('span', {'aria-hidden': 'true'}, '→'));
       button.addEventListener('click', () => chooseSkill(area, skill, true));
       menu.append(button);
     }
@@ -109,8 +108,15 @@ function buildMap(areas) {
       chooseSkill(area, area.skills[0], false);
     });
     $('#areas').append(element('section', {class: 'area-group', 'data-area': area.id}, areaButton, menu));
-    const mini = element('span', {class: 'mini'}, ...Array.from(masks[ordinal], bit => element('i', {class: bit === '1' ? 'on' : ''})));
-    $('#hero-graphic').append(element('div', {class: 'graphic-cell'}, mini, element('small', {}, area.title)));
+    const mini = element('span', {class: 'mini', 'aria-hidden': 'true'}, ...area.skills.map(() => element('i')));
+    const shortcut = element('button', {class: 'graphic-cell', type: 'button'}, mini, element('small', {}, area.title));
+    shortcut.addEventListener('click', () => {
+      chooseSkill(area, area.skills[0], false);
+      if (location.hash !== '#map') location.hash = 'map';
+      else $('#map').scrollIntoView();
+      areaButton.focus({preventScroll: true});
+    });
+    $('#hero-graphic').append(shortcut);
   });
   chooseSkill(areas[0], areas[0].skills[0], false);
 }
