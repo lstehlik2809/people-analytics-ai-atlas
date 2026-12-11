@@ -24,12 +24,16 @@ function sourceCard(source) {
   const block = element('section', {class: 'source evidence-record'},
     paragraph([source.directness, source.design, source.publicationStatus].filter(Boolean).join(' · '), 'source-meta'),
     externalLink(source.title, source.url),
-    paragraph(source.author + ' · ' + source.year, 'byline'),
-    paragraph(source.finding), paragraph(source.limit, 'note')
+    paragraph(source.author + ' · ' + source.year, 'byline')
   );
-  const provenance = element('details', {class: 'source-provenance'}, element('summary', {}, 'Model, dates and provenance'));
+  if (source.evaluationDate) {
+    block.append(paragraph(source.model + ' · Evaluation date · ' + source.evaluationDate, 'note'));
+  }
+  if (source.observedPeriod) block.append(paragraph('Observations · ' + source.observedPeriod, 'note'));
+  block.append(paragraph(source.finding), paragraph(source.limit, 'note'));
+  const provenance = element('details', {class: 'source-provenance'}, element('summary', {}, 'Source details and data'));
   const fields = [['Role', source.role], ['Authorship', source.independence], ['Affiliations', source.provenance],
-    ['Model or system', source.model], ['Observation period', source.observedPeriod || 'Not reported for this record'],
+    ['Model or system', source.evaluationDate ? null : source.model],
     ['DOI', source.doi]];
   const list = element('dl', {class: 'source-facts'});
   for (const [label, value] of fields) if (value) list.append(element('div', {}, element('dt', {}, label), element('dd', {}, value)));
