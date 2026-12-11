@@ -443,7 +443,15 @@ export function createMap({areas, index, navigate, api}) {
     detail.append(evidence, editorial, pollSlot);
     pollAccepting(api).then(accepting => {
       if (!accepting || !pollSlot.isConnected) return;
-      pollSlot.replaceWith(pollCard({skill, area, areas, resultsHref: resultsUrl, surveyHref: routeHash('survey', '', route)}));
+      const card = pollCard({skill, area, areas, resultsHref: resultsUrl, surveyHref: routeHash('survey', '', route)});
+      pollSlot.replaceWith(card);
+      // A hash link would change the route, so the jump scrolls instead.
+      const jump = element('button', {type: 'button', class: 'text-control poll-jump'}, 'Quick poll ↓');
+      jump.addEventListener('click', () => {
+        card.scrollIntoView({block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'});
+        card.querySelector('.poll-choice')?.focus({preventScroll: true});
+      });
+      actions.append(jump);
     });
     if (skill.pilot) detail.append(element('a', {class: 'inline-pilot', href: routeHash('pilot', skill.id, route)},
       element('strong', {}, 'Feasibility pilot'), element('span', {}, skill.pilot.question + ' →')));

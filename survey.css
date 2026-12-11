@@ -26,7 +26,7 @@ h4.poll-prompt { font: 600 1rem/1.35 var(--sans); letter-spacing: 0; }
 }
 .poll-bar .poll-status { margin: 0; }
 .poll-progress { font-weight: 600; font-size: 14px; }
-.quick-poll { margin: 22px 0; padding: 16px 18px; border: 1px solid var(--line); border-top: 2px solid var(--blue); border-radius: 5px; background: var(--surface); }
+.quick-poll { scroll-margin-top: var(--header-offset); margin: 22px 0; padding: 16px 18px; border: 1px solid var(--line); border-top: 2px solid var(--blue); border-radius: 5px; background: var(--surface); }
 .quick-poll .poll-question { border-top: 0; padding: 0; }
 .poll-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; margin-bottom: 8px; }
 .poll-head h4 { margin: 0; }
