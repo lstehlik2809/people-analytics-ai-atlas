@@ -19,9 +19,13 @@ test('every skill and worked pilot has a durable URL and the fields its view ren
     for (const source of skill.evidence) {
       assert.equal(new URL(source.url).protocol, 'https:');
       assert.ok(source.finding && source.limit && source.year);
-      for (const field of ['role', 'directness', 'design', 'independence', 'publicationStatus', 'model']) {
+      for (const field of ['role', 'directness', 'design', 'provenance', 'publicationStatus', 'model']) {
         assert.ok(source[field]?.trim(), source.title + ' lacks ' + field);
       }
+      assert.ok(['yes', 'no', 'mixed'].includes(source.vendorAuthored));
+      assert.equal(typeof source.developerEvaluated, 'boolean');
+      assert.equal(new URL(source.provenanceUrl).protocol, 'https:');
+      assert.equal(Object.hasOwn(source, 'independence'), false);
     }
   }
   for (const id of ['query-hr-data', 'write-briefs']) {

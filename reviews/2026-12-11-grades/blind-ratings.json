@@ -1,0 +1,191 @@
+{
+  "model": "gpt-6.2-astra",
+  "effort": "max",
+  "ratings": [
+    {
+      "id": "frame-decisions",
+      "grade": "C",
+      "note": "P&G staff given a product challenge generated higher-rated ideas with AI. This tests one part of framing a decision, developing plausible options. The experiment leaves open whether an analyst can use AI to agree who will act and which workforce evidence would change the choice.",
+      "sources": [
+        "https://doi.org/10.1287/orsc.2025.20702"
+      ]
+    },
+    {
+      "id": "protect-privacy",
+      "grade": "C",
+      "note": "RAT-Bench measured how much identifying information remained after LLMs anonymized synthetic text. Indirect clues still created re-identification risk. The benchmark does not establish how reliably an assistant can clear an employee quotation or a linked workforce extract for release.",
+      "sources": [
+        "https://arxiv.org/abs/2602.12806"
+      ]
+    },
+    {
+      "id": "design-surveys",
+      "grade": "B",
+      "note": "About two-thirds of generated personality items met the study’s factor-loading threshold. A separate study found that generated situational-judgment items measured most of their intended traits, with weaker results for some facets. Employer-specific climate questions still need validation.",
+      "sources": [
+        "https://doi.org/10.1007/s11336-021-09823-9",
+        "https://doi.org/10.1016/j.chbr.2026.100964"
+      ]
+    },
+    {
+      "id": "build-charts",
+      "grade": "C",
+      "note": "Eight users reproduced charts with AI assistance, including comparisons of earnings by college major. The researchers supplied the comparisons. They did not test which chart or annotation helped a manager interpret a change in workforce outcomes.",
+      "sources": [
+        "https://doi.org/10.1145/3706598.3713296"
+      ]
+    },
+    {
+      "id": "estimate-impact",
+      "grade": "C",
+      "note": "Researchers tested models on counterfactual questions with known answers and on forecasting effects in survey experiments. The forecasts systematically overstated effect sizes. Neither test establishes whether AI can help select a credible comparison group and estimate a workforce program’s effect.",
+      "sources": [
+        "https://doi.org/10.52202/075280-1353",
+        "https://doi.org/10.1038/s41586-026-10742-x"
+      ]
+    },
+    {
+      "id": "harmonize-jobs",
+      "grade": "B",
+      "note": "JobSkape evaluated an LLM’s matches between skills in real job ads and entries in the ESCO skills taxonomy against labeled examples. Its tests covered part of the taxonomy, leaving employer-specific titles and distinctions untested.",
+      "sources": [
+        "https://arxiv.org/abs/2402.03242"
+      ]
+    },
+    {
+      "id": "design-measures",
+      "grade": "No direct evidence",
+      "note": "The researchers supplied the experimental outcomes and populations before asking the model to forecast effects. The study did not assess an assistant’s choices of success measure, eligible population, baseline or time window.",
+      "sources": [
+        "https://doi.org/10.1038/s41586-026-10742-x"
+      ]
+    },
+    {
+      "id": "document-data",
+      "grade": "C",
+      "note": "DataAtlas generated field descriptions for three clinical datasets. Its evaluation included expert review, and adding the descriptions improved query accuracy in a benchmark. Workforce field meanings, source lineage and reference dates remain untested.",
+      "sources": [
+        "https://doi.org/10.1093/jamiaopen/ooag119"
+      ]
+    },
+    {
+      "id": "analyze-interviews",
+      "grade": "C",
+      "note": "GPT-4 agreed with researchers more often on descriptive themes than on culturally implicit meanings in Japanese hospital interviews. A second study recovered many previously reported interview themes. Neither assessed how reliably an assistant finds exceptions or competing explanations in employee research.",
+      "sources": [
+        "https://doi.org/10.2196/71521",
+        "https://doi.org/10.1177/08944393231220483"
+      ]
+    },
+    {
+      "id": "write-briefs",
+      "grade": "C",
+      "note": "ChatGPT improved average writing ratings and speed in a randomized experiment. Consultants wrote reports from supplied sources, and HR professionals wrote company-wide emails. The study did not score how accurately a manager briefing conveyed uncertainty about workforce findings.",
+      "sources": [
+        "https://doi.org/10.1126/science.adh2586"
+      ]
+    },
+    {
+      "id": "validate-data",
+      "grade": "C",
+      "note": "Models matched records and detected errors in benchmark tables. A second study tested generated code for data transformations. Neither evaluation reconciled headcount or payroll totals before and after a transformation.",
+      "sources": [
+        "https://doi.org/10.14778/3574245.3574258",
+        "https://doi.org/10.1145/3650203.3663334"
+      ]
+    },
+    {
+      "id": "audit-fairness",
+      "grade": "No direct evidence",
+      "note": "Researchers varied applicants’ identities and found score differences for otherwise comparable résumés. Their audits show how hiring systems can produce disparities. The studies did not evaluate an assistant’s ability to find or report those disparities for an auditor.",
+      "sources": [
+        "https://doi.org/10.1093/pnasnexus/pgaf089",
+        "https://doi.org/10.1145/3689904.3694699"
+      ]
+    },
+    {
+      "id": "interpret-feedback",
+      "grade": "No direct evidence",
+      "note": "One employee survey found that dissatisfied respondents were more likely to comment. A second study tracked topics in job reviews with a statistical topic model. Neither evaluated a generative assistant identifying whose experience a theme represents or choosing follow-up questions.",
+      "sources": [
+        "https://doi.org/10.1177/1094428106295504",
+        "https://doi.org/10.3390/app15062912"
+      ]
+    },
+    {
+      "id": "monitor-ai",
+      "grade": "C",
+      "note": "Anthropic compared Claude’s classifications with human judgments on a small sample of conversations and used classifiers to describe task use and apparent success. The report did not verify who reviewed work at an employer or how employee effort and output quality actually changed.",
+      "sources": [
+        "https://www.anthropic.com/research/anthropic-economic-index-january-2026-report"
+      ]
+    },
+    {
+      "id": "prioritize-work",
+      "grade": "C",
+      "note": "Consultants using GPT-4 were less likely to reach the correct answer on one complex managerial case in a randomized experiment. That tests a business recommendation. The researchers did not evaluate rankings of analytics requests by decision value, data readiness and delivery cost.",
+      "sources": [
+        "https://doi.org/10.1287/orsc.2025.21838"
+      ]
+    },
+    {
+      "id": "evaluate-selection",
+      "grade": "No direct evidence",
+      "note": "Hiring as Exploration compared screening rules using eventual hiring rates and demographic representation among interviewees. Those outcomes illustrate how a practitioner can compare rules. The study did not test a generative assistant conducting that evaluation.",
+      "sources": [
+        "https://doi.org/10.1093/restud/rdaf040"
+      ]
+    },
+    {
+      "id": "forecast-demand",
+      "grade": "No direct evidence",
+      "note": "Job-SDF benchmarked time-series forecasts against skill demand in job ads. BLS analysts examined how AI might change employment. Neither source evaluated a generative assistant preparing or checking a skill-demand or staffing forecast.",
+      "sources": [
+        "https://arxiv.org/abs/2406.11920",
+        "https://www.bls.gov/opub/mlr/2025/article/incorporating-ai-impacts-in-bls-employment-projections.htm"
+      ]
+    },
+    {
+      "id": "support-adoption",
+      "grade": "C",
+      "note": "Customer-support agents resolved more issues per hour with access to AI suggestions. This field study measured how people answer follow-up questions in a service setting. It did not track managers’ interpretation of workforce findings or the action they took.",
+      "sources": [
+        "https://doi.org/10.1093/qje/qjae044"
+      ]
+    },
+    {
+      "id": "code-comments",
+      "grade": "C",
+      "note": "ChatGPT outperformed crowd workers on labeling tasks using tweets and news articles, including topic identification. The study did not measure how often an assistant misses infrequent concerns in employee comments.",
+      "sources": [
+        "https://doi.org/10.1073/pnas.2305016120"
+      ]
+    },
+    {
+      "id": "synthesize-research",
+      "grade": "C",
+      "note": "Researchers evaluated OpenScholar’s answers to scientific questions and the accuracy of its citations across four fields. The benchmark leaves open how well an assistant appraises the quality of workforce studies or their relevance to a particular employer.",
+      "sources": [
+        "https://doi.org/10.1038/s41586-025-10072-4"
+      ]
+    },
+    {
+      "id": "query-hr-data",
+      "grade": "C",
+      "note": "One agent solved 21.3% of Spider 2.0’s enterprise SQL tasks. Visier’s customer preview describes people asking workforce questions, with no published check of whether joins across HR, recruiting or payroll returned the correct totals.",
+      "sources": [
+        "https://www.visier.com/company/news/press-releases/visier-ships-vee-an-industry-first-generative-ai-digital-assistant/",
+        "https://arxiv.org/abs/2411.07763"
+      ]
+    },
+    {
+      "id": "write-analysis-code",
+      "grade": "C",
+      "note": "DS-1000 ran generated Python solutions against test cases, and a separate study evaluated R code for pharmacokinetic analyses. These tests cover code generation. Accuracy when debugging or reviewing workforce analyses remains unmeasured.",
+      "sources": [
+        "https://proceedings.mlr.press/v202/lai23b.html",
+        "https://doi.org/10.1007/s10928-023-09892-6"
+      ]
+    }
+  ]
+}

@@ -145,6 +145,11 @@ blockquote { border-left: 2px solid var(--line); margin: 10px 0; padding-inline-
 .method-grid p, .rubric dd { color: var(--muted); }
 .rubric dt { font-weight: 600; }
 .rubric dd { margin: 2px 0 9px; }
+.provenance-counts { width: 100%; border-collapse: collapse; font-size: 14px; font-variant-numeric: tabular-nums; }
+.provenance-counts caption { text-align: left; font-weight: 600; padding-bottom: 5px; }
+.provenance-counts :is(th,td) { text-align: right; padding: 5px 7px; border-bottom: 1px solid var(--line); }
+.provenance-counts th:first-child { text-align: left; }
+.provenance-counts thead th { background: var(--tint); }
 footer { border-top: 1px solid var(--line); color: var(--muted); font-size: 14px; }
 footer .wrap { padding-block: 15px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; }
 @media (max-width: 900px) {

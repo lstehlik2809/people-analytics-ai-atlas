@@ -8,6 +8,7 @@ import {createAssets, linkAssets} from './publication/assets.mjs';
 import {directoryPage, skillPage, sitemap} from './publication/pages.mjs';
 import {checklist, evidenceTable, pilotTemplate} from './publication/downloads.mjs';
 import {schema} from './publication/evidence-schema.mjs';
+import {agreementSentence, compareGrades, gradeReviewPage, gradeReviewPath} from './publication/grade-review.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const check = process.argv[2] === '--check';
@@ -30,8 +31,15 @@ function files(base, path = '') {
 function generate() {
   const compile = createAssets(root, stage);
   const index = readFileSync(join(root, 'index.html'), 'utf8');
-  write('index.html', linkAssets(index, compile));
   const css = ['fonts/fonts.css', 'scripts/publication/static.css', 'print.css'].map(compile);
+  const reviewFile = name => JSON.parse(readFileSync(join(root, gradeReviewPath, name + '.json'), 'utf8'));
+  const review = compareGrades(reviewFile('blind-packet'), reviewFile('editorial-grades'), reviewFile('blind-ratings'), reviewFile('decisions'));
+  write(gradeReviewPath + 'index.html', gradeReviewPage(review, css));
+  const marker = /<!-- grade-review-summary:start -->[\s\S]*?<!-- grade-review-summary:end -->/;
+  if (!marker.test(index)) throw new Error('Missing Methods grade review summary marker');
+  const summary = '<p><strong>Blind grade review.</strong> ' + agreementSentence(review) +
+    ' The second reviewer was an AI model. <a href="' + gradeReviewPath + '">See all ratings and decisions →</a></p>';
+  write('index.html', linkAssets(index, compile).replace(marker, '<!-- grade-review-summary:start -->' + summary + '<!-- grade-review-summary:end -->'));
   const {areas} = JSON.parse(readFileSync(join(root, 'evidence.json'), 'utf8'));
   const ids = new Set();
   const cards = [];
@@ -53,7 +61,7 @@ function generate() {
   if (renderer.error) throw renderer.error;
   if (renderer.status !== 0) throw new Error('Social image generation failed. Install Python 3 and Pillow.\n' + renderer.stderr);
   write('skills/index.html', directoryPage(areas, css));
-  write('sitemap.xml', sitemap(cards));
+  write('sitemap.xml', sitemap(cards, gradeReviewPath));
   write('downloads/evidence.csv', evidenceTable(areas));
   write('downloads/evidence.schema.json', JSON.stringify(schema, null, 2) + '\n');
 

@@ -17,11 +17,26 @@ export const schema = {
   $defs: {
     area: record({id, title: text, summary: text, skills: list(ref('skill'), 1)}),
     skill: record({id, ...fields('title description grade stance risk verdict assessment aiUse failureMode outputCheck starterPrompt evidenceSummary'),
+      gradeRationale: {...text, description: 'Editorial explanation of how the evidence supports the assigned grade for this skill.'},
       lastReviewed: {type: 'string', format: 'date'}, checklist: list(text, 1),
-      evidence: list(ref('source')), pilot: ref('pilot')}, ['pilot']),
-    source: record({...fields('title author kind role directness design independence publicationStatus finding limit'),
-      year, url, dataUrl: url, model: text, observedPeriod: text, evaluationDate: text, doi: text, provenance: text},
-      ['dataUrl', 'observedPeriod', 'evaluationDate', 'doi', 'provenance']),
+      evidence: list(ref('source')), pilot: ref('pilot')}, ['pilot', 'gradeRationale']),
+    source: {
+      description: 'Vendor authorship and developer evaluation are coded separately. Neither field certifies independence.',
+      ...record({...fields('title author kind role directness design publicationStatus finding limit'),
+        year, url, dataUrl: url, model: text, observedPeriod: text, evaluationDate: text, doi: text,
+        vendorAuthored: {
+          type: 'string', enum: ['yes', 'no', 'mixed'],
+          description: 'Classify credited byline affiliations. Use yes when all are for-profit providers of relevant AI, analytics, workforce or assessment products or services. Use mixed when both a relevant vendor and another affiliation are credited. Use no when none qualify. Sponsorship, mentorship, a field site, provision of data or use of a tool alone do not count as vendor authorship.'
+        },
+        developerEvaluated: {
+          type: 'boolean',
+          description: 'True when the study summarized by this card evaluates at least one tool, pipeline, proposed method, workflow or comparison arm developed by an author or their employing organization. In multi-arm studies, name the relevant arm in the provenance note. Other arms may be externally developed. Building a benchmark, dataset or measurement instrument alone and reporting descriptive telemetry alone do not qualify. False covers third-party evaluation and descriptive sources with no focal evaluation.'
+        },
+        provenance: {...text, description: 'Factual note explaining the byline affiliations and the relationship between the developers and the cited evaluation.'},
+        provenanceUrl: {...url, pattern: '^https?://', description: 'Primary source documenting the byline affiliations and the evaluation or descriptive finding.'}
+      }, ['dataUrl', 'observedPeriod', 'evaluationDate', 'doi']),
+      additionalProperties: false
+    },
     pilot: record(fields('question input baseline check outcome stop')),
     framework: record({title: text, year, url, note: text})
   }

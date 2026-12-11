@@ -47,10 +47,19 @@ async function start() {
   $('#frameworks').append(...frameworks.map(item => element('div', {class: 'source'},
     externalLink(item.title + ' · ' + item.year, item.url), paragraph(item.note, 'note'))));
   const records = [...index.values()].flatMap(({skill}) => skill.evidence);
-  const count = classification => records.filter(source => source.independence === classification).length;
-  $('#source-independence').textContent = 'This edition has ' + records.length + ' source placements across ' + index.size +
-    ' skills, including ' + count('Vendor-authored') + ' vendor-authored and ' + count('Mixed') +
-    ' mixed-author placements. A study can appear under more than one skill. Authorship describes the reported affiliations. Funding and conflicts require reading each paper’s disclosures.';
+  const publicationId = source => source.doi?.toLowerCase() || source.url;
+  const distinct = new Set(records.map(publicationId));
+  const developerStudies = new Set(records.filter(source => source.developerEvaluated).map(publicationId));
+  const authorship = [['yes', 'Vendor only'], ['mixed', 'Mixed'], ['no', 'No vendor']];
+  const body = $('#provenance-counts tbody');
+  for (const [code, label] of [...authorship, ['', 'All placements']]) {
+    const subset = code ? records.filter(source => source.vendorAuthored === code) : records;
+    const own = subset.filter(source => source.developerEvaluated === true).length;
+    body.append(element('tr', {}, element('th', {scope: 'row'}, label), element('td', {}, String(own)),
+      element('td', {}, String(subset.length - own)), element('td', {}, String(subset.length))));
+  }
+  $('#provenance-scope').textContent = 'All ' + records.length + ' skill–source placements are coded. The table counts a publication each time it appears under a skill. Across the ' +
+    distinct.size + ' distinct publications, ' + developerStudies.size + ' have at least one cited evaluation of the developers’ own work.';
 
   function activeSection() {
     return route.page === 'pilot' ? 'map' : route.page;

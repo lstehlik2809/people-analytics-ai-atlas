@@ -1,6 +1,7 @@
 import {element, paragraph, externalLink} from './ui.js';
 import {routeHash} from './routes.js';
 import {fetchAtlasResults} from './survey-data.js';
+import {provenanceFlags, sourceDisplayValue} from './source-metadata.js';
 
 const grades = {A: 'Strong direct', B: 'Direct evaluation', C: 'Indirect evaluation', D: 'Preliminary'};
 const gradeOrder = ['A', 'B', 'C', 'D', 'No direct evidence'];
@@ -24,7 +25,9 @@ function sourceCard(source) {
   const block = element('section', {class: 'source evidence-record'},
     paragraph([source.directness, source.design, source.publicationStatus].filter(Boolean).join(' · '), 'source-meta'),
     externalLink(source.title, source.url),
-    paragraph(source.author + ' · ' + source.year, 'byline')
+    paragraph(source.author + ' · ' + source.year, 'byline'),
+    element('dl', {class: 'source-facts'}, ...provenanceFlags.map(([key, label]) =>
+      element('div', {}, element('dt', {}, label), element('dd', {}, sourceDisplayValue(source, key)))))
   );
   if (source.evaluationDate) {
     block.append(paragraph(source.model + ' · Evaluation date · ' + source.evaluationDate, 'note'));
@@ -32,7 +35,8 @@ function sourceCard(source) {
   if (source.observedPeriod) block.append(paragraph('Observations · ' + source.observedPeriod, 'note'));
   block.append(paragraph(source.finding), paragraph(source.limit, 'note'));
   const provenance = element('details', {class: 'source-provenance'}, element('summary', {}, 'Source details and data'));
-  const fields = [['Role', source.role], ['Authorship', source.independence], ['Affiliations', source.provenance],
+  const fields = [['Role', source.role], ['Source provenance', source.provenance],
+    ['Primary documentation', externalLink('Verify authorship and evaluation', source.provenanceUrl)],
     ['Model or system', source.evaluationDate ? null : source.model],
     ['DOI', source.doi]];
   const list = element('dl', {class: 'source-facts'});
@@ -260,7 +264,10 @@ export function createMap({areas, index, navigate, api}) {
       paragraph(skill.verdict, 'skill-verdict'),
       element('div', {class: 'skill-meta'}, element('a', {href: '#methods/rubric'}, gradeLabel(skill.grade)),
         element('span', {}, skill.stance), element('span', {}, 'Main risk · ' + skill.risk),
-        element('span', {}, 'Reviewed ' + skill.lastReviewed)), actions);
+        element('span', {}, 'Reviewed ' + skill.lastReviewed)));
+    if (skill.gradeRationale) detail.append(element('p', {id: 'grade-rationale'},
+      element('strong', {}, 'Grade rationale. '), skill.gradeRationale));
+    detail.append(actions);
     if (route.page === 'pilot') detail.append(pilotPlan(skill));
     detail.append(evidence, editorial);
     if (skill.pilot && route.page !== 'pilot') detail.append(element('a', {class: 'inline-pilot', href: routeHash('pilot', skill.id, route)},

@@ -1,9 +1,11 @@
+import {provenanceFlags, sourceDisplayValue} from '../../source-metadata.js';
+
 export const SITE = 'https://lstehlik2809.github.io/people-analytics-ai-atlas/';
 const ATLAS = 'People Analytics AI Atlas';
 
 export const sourceFields = [
   ['role', 'Source role'], ['directness', 'Directness'], ['design', 'Study design'],
-  ['independence', 'Independence'], ['publicationStatus', 'Publication status'],
+  ...provenanceFlags, ['publicationStatus', 'Publication status'],
   ['model', 'Model evaluated'], ['evaluationDate', 'Evaluation date'], ['observedPeriod', 'Observation period'],
   ['provenance', 'Source provenance'], ['doi', 'DOI']
 ];
@@ -13,7 +15,7 @@ export const pilotFields = [
   ['stop', 'Apply the decision rule']
 ];
 
-function escape(value) {
+export function escape(value) {
   return String(value ?? '').replaceAll('&', '&amp;').replaceAll('<', '&lt;')
     .replaceAll('>', '&gt;').replaceAll('"', '&quot;').replaceAll("'", '&#39;');
 }
@@ -32,7 +34,7 @@ function facts(pairs) {
     `<div><dt>${escape(label)}</dt><dd>${escape(value)}</dd></div>`).join('')}</dl>`;
 }
 
-function documentPage({title, description, path, root, css, body, imageAlt}) {
+export function documentPage({title, description, path, root, css, body, imageAlt}) {
   const canonical = SITE + path;
   const image = imageAlt ? `
 <meta property="og:image" content="${canonical}share.png">
@@ -67,7 +69,8 @@ function sourceCard(source) {
   return `<article class="public-source">
 <h4>${external(source.url, source.title)}</h4>
 <p class="source-note">${[source.author, source.year, source.kind].filter(Boolean).map(escape).join(' · ')}</p>
-${facts(sourceFields.map(([key, label]) => [label, source[key]]))}
+${facts(sourceFields.map(([key, label]) => [label, sourceDisplayValue(source, key)]))}
+<p>${external(source.provenanceUrl, 'Verify authorship and evaluation')}</p>
 <p><strong>Finding.</strong> ${escape(source.finding)}</p><p><strong>Limitation.</strong> ${escape(source.limit)}</p>
 ${source.dataUrl ? external(source.dataUrl, 'Source data') : ''}
 </article>`;
@@ -102,7 +105,8 @@ export function skillPage(area, skill, css) {
 <p class="eyebrow">${link('../', 'Skill directory')} / ${escape(area.title)}</p>
 <h1>${escape(skill.title)}</h1><p class="lead">${escape(skill.description)}</p>
 <section class="decision" aria-label="Editorial verdict"><h2>Verdict</h2><p>${escape(skill.verdict)}</p>
-${facts([['Evidence grade', skill.grade], ['Recommended stance', skill.stance], ['Main risk', skill.risk], ['Last reviewed', skill.lastReviewed]])}</section>
+${facts([['Evidence grade', skill.grade], ['Recommended stance', skill.stance], ['Main risk', skill.risk], ['Last reviewed', skill.lastReviewed]])}
+${skill.gradeRationale ? `<p id="grade-rationale"><strong>Grade rationale.</strong> ${escape(skill.gradeRationale)}</p>` : ''}</section>
 <nav class="publication-actions" aria-label="Skill actions">${link(root + '#map/' + skill.id, 'Open in interactive map')}${link(root + '#survey/' + skill.id, 'Answer the survey for this skill')}${link(root + '#results/' + skill.id, 'See community results')}</nav>
 <section id="checks"><p class="eyebrow">Editorial guidance</p><h2>Using AI for this task</h2>
 ${editorial.filter(([key]) => skill[key]).map(([key, label]) => `<h3>${label}</h3><p>${escape(skill[key])}</p>`).join('\n')}
@@ -134,7 +138,7 @@ export function directoryPage(areas, css) {
   return documentPage({title: 'Skill directory', description: 'Browse evidence grades, recommendations, local checks and pilot plans for People Analytics work.', path: 'skills/', root, body, css});
 }
 
-export function sitemap(skills) {
-  const paths = ['', 'skills/', ...skills.map(skill => 'skills/' + skill.id + '/')];
+export function sitemap(skills, reviewPath) {
+  const paths = ['', 'skills/', ...skills.map(skill => 'skills/' + skill.id + '/'), reviewPath];
   return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${paths.map(path => `  <url><loc>${SITE}${path}</loc></url>`).join('\n')}\n</urlset>\n`;
 }

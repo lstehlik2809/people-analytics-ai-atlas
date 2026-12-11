@@ -1,0 +1,79 @@
+{
+  "edition": "3.1",
+  "decisions": {
+    "harmonize-jobs": {
+      "grade": "C",
+      "note": "Changed from B in Edition 3 to C before the blind assessment. JobSkape was published at the NLP4HR workshop. Its developers tested matching skill mentions in job advertisements to taxonomy entries. An employer’s internal titles, levels and role assignments were outside the evaluation. JobBERT studied a non-generative encoder and the ILO estimated exposure. Pilot first remains the recommendation.",
+      "sources": [
+        {
+          "title": "JobSkape: A Framework for Generating Synthetic Job Postings to Enhance Skill Matching",
+          "url": "https://aclanthology.org/2024.nlp4hr-1.4/"
+        },
+        {
+          "title": "JobBERT: Understanding Job Titles through Skills",
+          "url": "https://arxiv.org/abs/2109.09605"
+        },
+        {
+          "title": "Generative AI and Jobs: A Refined Global Index of Occupational Exposure",
+          "url": "https://doi.org/10.54394/HETP0387"
+        }
+      ]
+    },
+    "design-surveys": {
+      "grade": "B",
+      "note": "Retain B for drafting candidate items to be tested. Hommel, Götz and Li each evaluated generated items using human-response data. Item performance and validity varied across constructs. These were three evaluations of the respective teams’ own methods. New engagement or belonging items still require validation in the workforce that will answer them.",
+      "sources": [
+        {
+          "title": "Transformer-Based Deep Neural Language Modeling for Construct-Specific Automatic Item Generation",
+          "url": "https://doi.org/10.1007/s11336-021-09823-9"
+        },
+        {
+          "title": "Automatic item generation for personality situational judgment tests with large language models",
+          "url": "https://doi.org/10.1016/j.chbr.2026.100964"
+        },
+        {
+          "title": "Let the algorithm speak: How to use neural networks for automatic item generation in psychological scale development",
+          "url": "https://doi.org/10.1037/met0000540"
+        }
+      ]
+    },
+    "frame-decisions": {
+      "grade": "No direct evidence",
+      "note": "The P&G experiment started with an assigned product challenge. It measured ideas for solving it. The PA task is to agree with the sponsor on the decision, who can act and what evidence would change the choice. The sources do not evaluate that scoping work.",
+      "sources": [
+        {
+          "title": "The Cybernetic Teammate: A Field Experiment on Generative AI and Teamwork",
+          "url": "https://doi.org/10.1287/orsc.2025.20702"
+        }
+      ]
+    },
+    "prioritize-work": {
+      "grade": "No direct evidence",
+      "note": "The consultant experiment measured answers to one assigned managerial problem. The Insight222 survey described how PA teams set priorities. Neither study tested how well an assistant ranks competing requests when their value, data readiness and cost differ.",
+      "sources": [
+        {
+          "title": "Navigating the Jagged Technological Frontier: Field Experimental Evidence of the Effects of Artificial Intelligence on Knowledge Worker Productivity and Quality",
+          "url": "https://doi.org/10.1287/orsc.2025.21838"
+        },
+        {
+          "title": "Navigating AI and People Analytics: From Ambition to Action",
+          "url": "https://www.insight222.com/articles/insight222-people-analytics-trends-2025-26-navigating-ai-and-people-analytics-from-ambition-to-action"
+        }
+      ]
+    },
+    "monitor-ai": {
+      "grade": "C",
+      "note": "Anthropic compared machine labels for apparent task success with a human researcher’s ratings of Claude conversations. This supports a local trial of AI-assisted log review. The study did not verify accepted deliverables, analyst time or work quality in a PA team. The report does not give a task-success agreement rate for the human comparison.",
+      "sources": [
+        {
+          "title": "Anthropic Economic Index report: Economic primitives",
+          "url": "https://www.anthropic.com/research/anthropic-economic-index-january-2026-report#selecting-and-validating-the-new-measures"
+        },
+        {
+          "title": "Economic primitives methods appendix, §2.1.4: Task success",
+          "url": "https://huggingface.co/datasets/Anthropic/EconomicIndex/resolve/main/release_2026_01_15/aei_v4_appendix.pdf#page=13"
+        }
+      ]
+    }
+  }
+}
