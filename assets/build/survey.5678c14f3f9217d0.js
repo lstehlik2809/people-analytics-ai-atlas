@@ -1,0 +1,73 @@
+import {element} from './ui.1aadd3ce1eb65207.js';
+import {routeHash} from './routes.4a822bbcc394e0ac.js';
+import {pollAccepting} from './survey-data.700a73484c60c2c1.js';
+import {pollAnswers, policyBlock, questionBlock, setPollApi, statusLine} from './poll.5b1e37a8f0ec0cc3.js';
+
+// Profile bands from earlier questionnaires. Old result links that carry them still parse.
+export const profiles = {
+  teamSize: ['People Analytics team size', [['1', '1 person'], ['2-5', '2–5 people'], ['6-15', '6–15 people'], ['16+', '16+ people']]],
+  companySize: ['Organization size', [['<250', 'Under 250 employees'], ['250-999', '250–999 employees'], ['1000-9999', '1,000–9,999 employees'], ['10000+', '10,000+ employees']]],
+  hq: ['Headquarters region', [['africa', 'Africa'], ['asia', 'Asia'], ['europe', 'Europe'], ['latin-america-caribbean', 'Latin America & Caribbean'], ['north-america', 'North America'], ['oceania', 'Oceania'], ['distributed', 'Distributed / no single HQ']]]
+};
+
+export function createSurvey({container, areas, api}) {
+  setPollApi(api);
+  const total = areas.reduce((count, area) => count + area.skills.length, 0);
+  const progress = element('span', {class: 'poll-progress'});
+  const resultsLink = element('a', {class: 'button secondary'}, 'See results');
+  const body = element('div', {class: 'poll-page'});
+  container.replaceChildren(body);
+  let built = false;
+  let checking;
+
+  function updateProgress() {
+    const answered = Object.keys(pollAnswers()).length;
+    progress.textContent = answered + ' of ' + total + ' tasks answered';
+  }
+
+  function build() {
+    built = true;
+    const groups = areas.map(area => element('section', {class: 'poll-area', 'aria-labelledby': 'poll-area-' + area.id},
+      element('h3', {id: 'poll-area-' + area.id}, area.title),
+      ...area.skills.map(skill => questionBlock(skill, {title: true, id: 'rate-' + skill.id}))));
+    // The question stays pinned while the visitor scrolls through the task list.
+    body.replaceChildren(
+      element('div', {class: 'poll-pinned'}, element('strong', {}, 'The last time you did each task, did you use generative AI?'),
+        element('span', {}, 'Answer only the tasks you do. Skip the rest.')),
+      element('p', {class: 'poll-definition'}, 'Count it if you used a generative tool to draft, revise, analyze or check part of the work, even if you then corrected its output.'),
+      ...groups,
+      element('section', {class: 'poll-area poll-last', 'aria-labelledby': 'poll-workplace'},
+        element('h3', {id: 'poll-workplace'}, 'Last, about your workplace'), policyBlock()),
+      element('div', {class: 'poll-bar'}, element('div', {}, progress, statusLine()), resultsLink));
+    body.addEventListener('click', event => {
+      if (event.target.closest('.poll-choice')) updateProgress();
+    });
+  }
+
+  function reveal(id) {
+    const target = id && document.getElementById('rate-' + id);
+    if (!target) return;
+    target.focus({preventScroll: true});
+    target.scrollIntoView({block: 'center'});
+  }
+
+  async function show(id, route = {}) {
+    resultsLink.href = routeHash('results', id, route);
+    if (built) { updateProgress(); return; }
+    if (!checking) body.replaceChildren(element('p', {class: 'bench-note'}, 'Checking the poll…'));
+    checking ??= pollAccepting(api);
+    const accepting = await checking;
+    checking = undefined;
+    if (built) return;
+    if (accepting) {
+      build();
+      updateProgress();
+      if (location.hash.startsWith('#survey')) reveal(id);
+    } else {
+      body.replaceChildren(element('p', {class: 'bench-state'}, 'The quick poll is not accepting answers right now. Please try again later.'),
+        element('a', {href: routeHash('results', id, route)}, 'See the latest results →'));
+    }
+  }
+
+  return {show};
+}

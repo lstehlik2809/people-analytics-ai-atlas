@@ -22,7 +22,7 @@ export function createSurvey({container, areas, api}) {
 
   function updateProgress() {
     const answered = Object.keys(pollAnswers()).length;
-    progress.textContent = answered ? 'Answered ' + answered + ' of ' + total + ' skills' : 'Answer any skill you know and skip the rest.';
+    progress.textContent = answered + ' of ' + total + ' tasks answered';
   }
 
   function build() {
@@ -30,11 +30,14 @@ export function createSurvey({container, areas, api}) {
     const groups = areas.map(area => element('section', {class: 'poll-area', 'aria-labelledby': 'poll-area-' + area.id},
       element('h3', {id: 'poll-area-' + area.id}, area.title),
       ...area.skills.map(skill => questionBlock(skill, {title: true, id: 'rate-' + skill.id}))));
+    // The question stays pinned while the visitor scrolls through the task list.
     body.replaceChildren(
-      element('div', {class: 'survey-intro'}, element('strong', {}, 'For each task: the last time you did it, did you use generative AI?'),
-        element('p', {}, 'Count it if you used a generative tool to draft, revise, analyze or check part of the work, even if you then corrected its output.')),
-      element('section', {class: 'poll-area'}, element('h3', {}, 'Your workplace'), policyBlock()),
+      element('div', {class: 'poll-pinned'}, element('strong', {}, 'The last time you did each task, did you use generative AI?'),
+        element('span', {}, 'Answer only the tasks you do. Skip the rest.')),
+      element('p', {class: 'poll-definition'}, 'Count it if you used a generative tool to draft, revise, analyze or check part of the work, even if you then corrected its output.'),
       ...groups,
+      element('section', {class: 'poll-area poll-last', 'aria-labelledby': 'poll-workplace'},
+        element('h3', {id: 'poll-workplace'}, 'Last, about your workplace'), policyBlock()),
       element('div', {class: 'poll-bar'}, element('div', {}, progress, statusLine()), resultsLink));
     body.addEventListener('click', event => {
       if (event.target.closest('.poll-choice')) updateProgress();
