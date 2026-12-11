@@ -70,7 +70,17 @@ async function check(browser, width) {
   await page.locator('.dimension-task[data-skill="validate-dashboards"]:focus').waitFor();
   assert.equal(page.url(), selection);
   await page.locator('.dimension-intro a').click();
-  await page.locator('#method-competencies').waitFor();
+  const mapping = page.locator('#method-competencies');
+  await mapping.waitFor();
+  const model = require('../evidence.json').frameworks.find(item => item.url.includes('aihr.com/'));
+  assert.equal(await mapping.locator('#aihr-model').getAttribute('href'), model.url);
+  assert.equal(await page.locator('#methods a[href="' + model.url + '"]').count(), 1);
+  assert.equal(await mapping.locator('a[href$="#h-detailed-skills-description"]').count(), 2);
+  assert.match(await mapping.innerText(), /HR Technology & Analytics/);
+  await mapping.locator('a[href*="dimension=analytics"]').click();
+  await page.locator('#dimension-title', {hasText: 'People Analytics & Data Science'}).waitFor();
+  await page.goBack();
+  await mapping.waitFor();
   await page.locator('#context-return').click();
   await dashboard.waitFor();
   assert.equal(page.url(), selection);

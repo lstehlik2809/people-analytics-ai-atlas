@@ -8,7 +8,9 @@ Find a task by name or by a familiar phrase such as “exit interviews”. Searc
 
 ### AIHR specialist competencies
 
-The [competency view](https://lstehlik2809.github.io/people-analytics-ai-atlas/#map?view=competencies) groups the same tasks using [AIHR’s fourth T-Shaped HR Competency Model](https://www.aihr.com/hr-competency-model/#specialist_skills). It covers all ten dimensions in HR Technology & Analytics plus three from other domains. HR Tech Platforms & Strategy is shown as outside scope. The mapping reflects our reading of the work. AIHR provides the labels. The studies on the individual tasks support the evidence grades.
+The [People Analytics & Data Science view](https://lstehlik2809.github.io/people-analytics-ai-atlas/#map?view=competencies&dimension=analytics) groups tasks using the specialist dimensions in [AIHR’s fourth T-Shaped HR Competency Model](https://www.aihr.com/hr-competency-model/#specialist_skills). On AIHR, select **HR Technology & Analytics** to find the **People Analytics & Data Science** row. The specialist section opens on Awareness and Attraction. AIHR also publishes detailed skills for [People Analytics Head](https://www.aihr.com/blog/people-analytics-head/#h-detailed-skills-description) and [HR Data Scientist](https://www.aihr.com/blog/hr-data-scientist/#h-detailed-skills-description). These role profiles provide examples of what practitioners do.
+
+The atlas covers all ten dimensions in HR Technology & Analytics plus three from other domains. HR Tech Platforms & Strategy is shown as outside scope. AIHR provides the labels. The mapping reflects our reading of the work. The studies on the individual tasks support the evidence grades.
 
 Each skill’s first `competencyLinks` entry gives its primary dimension and rationale. Further entries are related dimensions. The [mapping CSV](https://lstehlik2809.github.io/people-analytics-ai-atlas/downloads/competencies.csv) includes one row per link and one scope note. Join its `skillId` to `skill_id` in the evidence table. To count each skill once, keep primary links only.
 

@@ -68,8 +68,12 @@ async function start() {
   const survey = createSurvey({container: $('#survey-content'), areas, api: surveyApi});
   const results = createResults({container: $('#results-content'), areas, api: surveyApi, navigate, onReport});
 
-  $('#frameworks').append(...frameworks.map(item => element('div', {class: 'source'},
-    externalLink(item.title + ' · ' + item.year, item.url), paragraph(item.note, 'note'))));
+  // The AIHR citation sits next to the instructions for selecting its analytics tab.
+  for (const item of frameworks) {
+    if (item.url === $('#aihr-model').href) continue;
+    $('#frameworks').append(element('div', {class: 'source'},
+      externalLink(item.title + ' · ' + item.year, item.url), paragraph(item.note, 'note')));
+  }
   const records = [...index.values()].flatMap(({skill}) => skill.evidence);
   const publicationId = source => source.doi?.toLowerCase() || source.url;
   const distinct = new Set(records.map(publicationId));
