@@ -13,7 +13,8 @@ const profiles = {
   hq: ['africa', 'asia', 'europe', 'latin-america-caribbean', 'north-america', 'oceania', 'distributed']
 };
 const maxBytes = 2500;
-const allowedFields = new Set(['submissionId', 'ratings', ...Object.keys(profiles)]);
+const reviewLevels = ['none', 'some', 'all'];
+const allowedFields = new Set(['version', 'submissionId', 'ratings', 'review', ...Object.keys(profiles)]);
 const cors = {
   'Access-Control-Allow-Origin': '*',
   'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
@@ -52,7 +53,11 @@ async function submit(request, db) {
   let ballot;
   try { ballot = JSON.parse(body + decoder.decode()); }
   catch { return response({error: 'Invalid JSON.'}, 400); }
-  if (!object(ballot) || Object.keys(ballot).some(key => !allowedFields.has(key)) ||
+  if (!object(ballot)) return response({error:'Invalid response.'}, 400);
+  const version = ballot.version === undefined ? 1 : ballot.version;
+  const review = ballot.review === '' ? null : ballot.review ?? null;
+  if (![1, 2].includes(version) || (version === 1 && Object.hasOwn(ballot, 'review')) ||
+      Object.keys(ballot).some(key => !allowedFields.has(key)) ||
       typeof ballot.submissionId !== 'string' ||
       !/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(ballot.submissionId) ||
       !validProfile(ballot) || !object(ballot.ratings) || !Object.keys(ballot.ratings).length ||
@@ -60,33 +65,54 @@ async function submit(request, db) {
         Number.isInteger(value) && value >= 1 && value <= 5)) {
     return response({error: 'Choose a valid rating and optional profile values.'}, 400);
   }
+  if (review !== null &&
+      (!reviewLevels.includes(review) || !Object.values(ballot.ratings).some(value => value > 1))) {
+    return response({error:'Review applies to AI-assisted work rated above never.'}, 400);
+  }
   const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(ballot.submissionId.toLowerCase()));
   const receipt = Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, '0')).join('');
   const ratings = JSON.stringify(Object.fromEntries(skillIds.filter(id => id in ballot.ratings).map(id => [id, ballot.ratings[id]])));
   // A replay of the same request succeeds. Reusing the receipt with different answers cannot replace a ballot.
   const row = await db.prepare(`
-    INSERT INTO responses (receipt, teamSize, companySize, hq, ratings) VALUES (?, ?, ?, ?, ?)
+    INSERT INTO responses (receipt, teamSize, companySize, hq, ratings, survey_version, review, collection_month)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?)
     ON CONFLICT(receipt) DO UPDATE SET receipt=excluded.receipt
     WHERE responses.ratings=excluded.ratings AND responses.teamSize=excluded.teamSize
-      AND responses.companySize=excluded.companySize AND responses.hq=excluded.hq RETURNING 1 AS accepted
-  `).bind(receipt, ballot.teamSize || '', ballot.companySize || '', ballot.hq || '', ratings).first();
+      AND responses.companySize=excluded.companySize AND responses.hq=excluded.hq
+      AND responses.survey_version=excluded.survey_version AND responses.review IS excluded.review
+    RETURNING 1 AS accepted
+  `).bind(receipt, ballot.teamSize || '', ballot.companySize || '', ballot.hq || '', ratings,
+    version, review, version === 2 ? new Date().toISOString().slice(0, 7) : null).first();
   return row ? response({ok:true}) : response({error:'This response has already been submitted with different answers.'}, 409);
 }
 
 async function results(params, db) {
-  const filters = Object.fromEntries(params);
-  if (Object.keys(filters).some(key => !Object.hasOwn(profiles, key)) || !validProfile(filters))
-    return response({error: 'Invalid result filter.'}, 400);
+  const {version = '1', ...filters} = Object.fromEntries(params);
+  if (!['1', '2'].includes(version) || Object.keys(filters).some(key => !Object.hasOwn(profiles, key)) || !validProfile(filters))
+    return response({error: 'Invalid survey version or result filter.'}, 400);
   const entries = Object.entries(filters).filter(([, value]) => value);
   const threshold = entries.length ? 5 : 1;
-  const where = entries.length ? 'WHERE ' + entries.map(([key]) => 'r.' + key + ' = ?').join(' AND ') : '';
-  const query = db.prepare(`
+  const conditions = ['r.survey_version = ?', ...entries.map(([key]) => 'r.' + key + ' = ?')];
+  const where = 'WHERE ' + conditions.join(' AND ');
+  const values = [Number(version), ...entries.map(([, value]) => value)];
+  const distribution = db.prepare(`
     SELECT j.key AS skill, j.value AS rating, count(*) AS votes
     FROM responses AS r, json_each(r.ratings) AS j
     ${where}
     GROUP BY j.key, j.value
-  `);
-  const {results: rows} = await (entries.length ? query.bind(...entries.map(([, value]) => value)) : query).all();
+  `).bind(...values);
+  const queries = [distribution];
+  if (version === '2') {
+    // Count each ballot once, even when the respondent rated several skills.
+    queries.push(db.prepare(`
+      SELECT count(*) AS submissions, min(collection_month) AS first, max(collection_month) AS last,
+             count(review) AS reviewed, count(*) FILTER (WHERE review = 'none') AS none,
+             count(*) FILTER (WHERE review = 'some') AS some, count(*) FILTER (WHERE review = 'all') AS all_count
+      FROM responses AS r ${where}
+    `).bind(...values));
+  }
+  const [scores, summary] = await db.batch(queries);
+  const rows = scores.results;
   const skills = {};
   for (const id of skillIds) skills[id] = {state:'empty', n:0, counts:[0,0,0,0,0]};
   for (const {skill, rating, votes} of rows) {
@@ -101,7 +127,18 @@ async function results(params, db) {
       if (item.n) { item.state = 'suppressed'; item.n = null; }
     }
   }
-  return response({threshold, skills});
+  if (version === '1') return response({threshold, skills});
+  const cohort = summary.results[0];
+  const collectionPeriod = cohort.submissions >= threshold
+    ? {first:cohort.first, last:cohort.last}
+    : {first:null, last:null};
+  let review = {state:'empty', n:0, counts:null};
+  if (cohort.reviewed >= 5) {
+    review = {state:'available', n:cohort.reviewed, counts:{none:cohort.none, some:cohort.some, all:cohort.all_count}};
+  } else if (cohort.reviewed > 0) {
+    review = {state:'suppressed', n:null, counts:null};
+  }
+  return response({version:2, threshold, skills, collectionPeriod, review});
 }
 
 export default {

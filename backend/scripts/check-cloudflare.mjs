@@ -22,23 +22,38 @@ async function request(path, options = {}) {
   return response.json();
 }
 
-const before = (await request('results')).skills[skill];
+const resultsPath = 'results?version=2';
+const before = await request(resultsPath);
+assert.equal(before.version, 2);
+assert.equal(before.threshold, 1);
+const monthPattern = /^\d{4}-(0[1-9]|1[012])$/;
+const ballot = {version:2, submissionId, ratings:{[skill]:4}, review:'some'};
+const cleanupSql = `DELETE FROM responses WHERE receipt = '${receipt}' AND survey_version = 2`;
+// Persist the exact deletion command in the deployment log for recovery after a runner interruption.
+console.log('Deployment test cleanup SQL:', cleanupSql);
 try {
-  assert.deepEqual(await request('responses', {
-    method: 'POST',
-    headers: {'Content-Type': 'application/json'},
-    body: JSON.stringify({submissionId, ratings: {[skill]: 4}})
-  }), {ok: true});
-  const after = (await request('results')).skills[skill];
-  const expected = [...(before.counts ?? [0, 0, 0, 0, 0])];
-  expected[3]++;
-  assert.equal(after.n, before.n + 1);
-  assert.deepEqual(after.counts, expected);
-  console.log('The live API accepted the test ballot and returned its updated distribution.');
+  const post = () => request('responses', {
+    method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(ballot)
+  });
+  assert.deepEqual(await post(), {ok:true});
+  assert.deepEqual(await post(), {ok:true});
+  const after = await request(resultsPath);
+  const oldCount = before.skills[skill].counts?.[3] ?? 0;
+  // Real visitors can submit concurrently with the smoke check.
+  assert.ok(after.skills[skill].counts[3] >= oldCount + 1);
+  assert.match(after.collectionPeriod.first, monthPattern);
+  assert.match(after.collectionPeriod.last, monthPattern);
+  assert.ok(['suppressed','available'].includes(after.review.state));
+  const filtered = await request(resultsPath + '&teamSize=1');
+  assert.equal(filtered.threshold, 5);
+  assert.ok(!Object.hasOwn(await request('results'), 'collectionPeriod'));
+  console.log('The live API accepted a v2 ballot and its retry, and served both instrument versions.');
 } finally {
-  execFileSync('npx', ['--yes', 'wrangler@4', 'd1', 'execute', 'DB', '--remote',
-    '--config', 'wrangler.deploy.json', '--command', `DELETE FROM responses WHERE receipt = '${receipt}'`],
-    {stdio: 'inherit'});
-  assert.deepEqual((await request('results')).skills[skill], before);
-  console.log('Removed the test ballot and verified the original distribution.');
+  // Scope cleanup to this one private retry receipt. Unrelated ballots can arrive throughout.
+  const cli = ['--yes', 'wrangler@4', 'd1', 'execute', 'DB', '--remote', '--config', 'wrangler.deploy.json'];
+  execFileSync('npx', [...cli, '--command', cleanupSql], {stdio:'inherit'});
+  const check = `SELECT count(*) AS remaining FROM responses WHERE receipt = '${receipt}' AND survey_version = 2`;
+  const result = JSON.parse(execFileSync('npx', [...cli, '--json', '--command', check], {encoding:'utf8'}));
+  assert.equal(result[0].results[0].remaining, 0);
+  console.log('Verified removal of the deployment test ballot in D1.');
 }
