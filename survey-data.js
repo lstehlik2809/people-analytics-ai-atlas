@@ -1,6 +1,27 @@
 export const surveyApi = 'https://people-analytics-ai-atlas-survey.ludek-stehlik.workers.dev/api';
 export const unfilteredThreshold = 10;
 export const pollVersion = 4;
+export const pollRefreshInterval = 30_000;
+
+// Return counts in the given key order only for a disclosed, internally consistent summary.
+export function disclosedCounts(summary, keys) {
+  if (summary?.state !== 'available' || !Number.isSafeInteger(summary.n) || summary.n < unfilteredThreshold) return null;
+  const counts = keys.map(key => summary.counts?.[key]);
+  if (!counts.every(count => Number.isSafeInteger(count) && count >= 0)) return null;
+  return counts.reduce((total, count) => total + count, 0) === summary.n ? counts : null;
+}
+
+export function useShare(cell) {
+  const counts = disclosedCounts(cell, ['yes', 'no']);
+  return counts ? counts[0] / cell.n : null;
+}
+
+// During an outage keep a more recent successful read, labelled with its original time.
+export function isOlderSnapshot(next, previous, checkedAt) {
+  if (!previous || next.source !== 'snapshot') return false;
+  const previousTime = previous.source === 'snapshot' ? Date.parse(previous.capturedAt) : checkedAt;
+  return previousTime > Date.parse(next.capturedAt);
+}
 
 async function getJson(url, signal) {
   const timeout = AbortSignal.timeout(6000);
@@ -47,7 +68,7 @@ export function pollAccepting(api) {
 
 export async function sendPoll(api, ballot) {
   const response = await fetch(api + '/responses', {
-    method: 'POST', credentials: 'omit', headers: {'Content-Type': 'application/json'},
+    method: 'POST', keepalive: true, credentials: 'omit', headers: {'Content-Type': 'application/json'},
     body: JSON.stringify(ballot), signal: AbortSignal.timeout(15000)
   });
   if (response.status === 429) return {state: 'busy'};

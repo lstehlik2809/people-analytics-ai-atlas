@@ -2,25 +2,17 @@ import {element, paragraph, externalLink} from './ui.js';
 import {mapView, routeHash} from './routes.js';
 import {createWorkflow} from './workflow.js';
 import {gradeLabel, gradeOrder, nextWorkflowStep} from './workflow-model.js';
-import {fetchAtlasResults, pollAccepting, unfilteredThreshold} from './survey-data.js';
-import {pollCard, setPollApi} from './poll.js';
-import {provenanceFlags, sourceDisplayValue} from './source-metadata.js';
+import {fetchAtlasResults, isOlderSnapshot, pollAccepting, pollRefreshInterval, unfilteredThreshold, useShare} from './survey-data.js';
+import {onPollSaved, pollCard, setPollApi} from './poll.js';
+import {evidenceCoverage, provenanceFlags, sourceDisplayValue} from './source-metadata.js';
 
 const stanceOrder = ['Use with checks', 'Pilot first', 'Avoid for now'];
 const columns = [['skill', 'Skill'], ['grade', 'Evidence grade'], ['stance', 'Recommendation'], ['risk', 'Main risk'], ['use', 'Used AI last time'], ['pilot', 'Pilot']];
-const matrixRefreshInterval = 30_000;
+export {useShare};
 const percentage = new Intl.NumberFormat('en', {style: 'percent', maximumFractionDigits: 0});
 
 function skillPage(id) { return 'skills/' + encodeURIComponent(id) + '/'; }
 function downloadLink(href, title) { return element('a', {href, download: ''}, title); }
-
-// Share of respondents who used generative AI the last time they did the task.
-export function useShare(cell) {
-  const {yes, no} = cell?.counts || {};
-  if (cell?.state !== 'available' || !Number.isSafeInteger(cell.n) || cell.n < unfilteredThreshold ||
-      ![yes, no].every(count => Number.isSafeInteger(count) && count >= 0) || yes + no !== cell.n) return null;
-  return yes / cell.n;
-}
 
 function sourceCard(source) {
   const meta = paragraph([source.directness, source.design, source.publicationStatus].filter(Boolean).join(' · '), 'source-meta');
@@ -80,7 +72,7 @@ function shareFooter(url, printable, label) {
   return box;
 }
 
-export function createMap({areas, index, navigate, api}) {
+export function createMap({areas, index, navigate, api, onReport}) {
   setPollApi(api);
   const byId = id => document.getElementById(id);
   const menu = byId('areas');
@@ -115,9 +107,9 @@ export function createMap({areas, index, navigate, api}) {
     const link = event.target.closest('a');
     const id = link?.dataset.skill || link?.closest('tr')?.dataset.id;
     if (!id || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-    const kind = link.hasAttribute('data-finding') ? 'finding' :
+    const kind = link.hasAttribute('data-search-hit') ? 'search' : link.hasAttribute('data-finding') ? 'finding' :
       link.dataset.signal ? 'signal' : link.hash.startsWith('#pilot/') ? 'pilot' : 'skill';
-    lastPick = {id, kind, view: mapView(context), top: link.getBoundingClientRect().top};
+    lastPick = {id, kind, link, view: mapView(context), top: link.getBoundingClientRect().top};
   });
 
   function expand(group, open) {
@@ -135,6 +127,17 @@ export function createMap({areas, index, navigate, api}) {
     menu.append(group);
   }
 
+  // The compact layout uses the same URL state and comparator as the column headings.
+  const compactSort = byId('matrix-sort');
+  const sortLabels = {
+    skill: ['Skill A–Z', 'Skill Z–A'], grade: ['Strongest evidence', 'Weakest evidence'],
+    stance: ['Use with checks first', 'Avoid for now first'], risk: ['Risk A–Z', 'Risk Z–A'],
+    use: ['Lowest AI use', 'Highest AI use'], pilot: ['No pilot first', 'Pilot plans first']
+  };
+  for (const [key] of columns) {
+    sortLabels[key].forEach((label, index) => compactSort.append(element('option', {value: (index ? '-' : '') + key}, label)));
+  }
+  compactSort.addEventListener('change', () => navigate('map', '', {...context, matrixSort: compactSort.value}));
   const headers = new Map();
   function effectiveSort() {
     const requested = context.matrixSort || 'grade';
@@ -181,6 +184,10 @@ export function createMap({areas, index, navigate, api}) {
     else if (!hasSurveyColumn && useHead.parentElement) useHead.remove();
     rows.closest('table').classList.toggle('has-survey-column', hasSurveyColumn);
     const sort = effectiveSort();
+    for (const option of compactSort.options) {
+      if (option.value.replace(/^-/, '') === 'use') option.hidden = option.disabled = !hasSurveyColumn;
+    }
+    compactSort.value = sort;
     const column = sort.replace(/^-/, '');
     const direction = sort.startsWith('-') ? -1 : 1;
     for (const [key, {head, indicator}] of headers) {
@@ -208,17 +215,18 @@ export function createMap({areas, index, navigate, api}) {
         // A matrix share links to the same unfiltered survey population.
         const signal = element('a', {'data-signal': skill.id, href: routeHash('results', skill.id, {...context, filters: {}})});
         updateSignal(signal);
-        surveyCells.push(element('td', {class: 'matrix-use'}, signal));
+        surveyCells.push(element('td', {class: 'matrix-use'}, element('span', {class: 'matrix-field'}, 'Used AI last time '), signal));
       }
-      const pilot = skill.pilot ? element('a', {href: routeHash('pilot', skill.id, context)}, 'Plan →') :
+      const pilot = skill.pilot ? element('a', {href: routeHash('pilot', skill.id, context)}, 'Pilot plan →') :
         element('span', {class: 'matrix-dash', 'aria-label': 'No worked pilot'}, '—');
       rows.append(element('tr', {'data-id': skill.id},
         element('th', {scope: 'row'}, skillLink(skill, 'matrix-skill'), element('small', {}, area.title)),
         element('td', {class: 'matrix-grade'}, gradeLabel(skill.grade)),
-        element('td', {}, element('details', {class: 'matrix-verdict'},
+        element('td', {class: 'matrix-stance'}, element('details', {class: 'matrix-verdict'},
           element('summary', {class: 'stance stance-' + stanceOrder.indexOf(skill.stance)}, skill.stance),
           paragraph(skill.verdict))),
-        element('td', {}, skill.risk), ...surveyCells, element('td', {}, pilot)));
+        element('td', {class: 'matrix-risk'}, element('span', {class: 'matrix-field'}, 'Risk · '), skill.risk),
+        ...surveyCells, element('td', {class: 'matrix-pilot'}, pilot)));
     }
     if (!selected.length) rows.append(element('tr', {}, element('td', {colspan: String(headerRow.cells.length), class: 'matrix-empty'},
       'No skills match this selection. ', element('a', {href: routeHash('map', '', {...context, view: 'matrix', area: '', stance: '', pilots: false})}, 'Clear filters'))));
@@ -226,14 +234,14 @@ export function createMap({areas, index, navigate, api}) {
 
   function dataNote() {
     const notes = [hasSurveyColumn
-      ? 'Used AI last time is the share of quick-poll respondents who used generative AI the last time they did the task. It is practitioner-reported and self-selected, not part of the grade.'
-      : (report ? 'No skill has a published share in these data. ' : '') + 'Each share requires at least ' + unfilteredThreshold + ' quick-poll answers.'];
+      ? '“Used AI last time” is self-reported by volunteers and does not affect the grade.'
+      : 'AI use appears after ' + unfilteredThreshold + ' Yes or No answers per skill.'];
     if (!hasSurveyColumn && context.matrixSort?.replace(/^-/, '') === 'use') notes.push('Showing evidence-grade order until a share is available.');
     if (request && !report) notes.push('Checking survey data…');
     else if (unavailable) notes.push(report ? 'Refresh failed. Showing the last available data.' : 'Survey data could not be loaded.');
     if (report?.source === 'snapshot') notes.push('Public snapshot from ' + new Date(report.capturedAt).toLocaleString('en', {timeZone: 'UTC', month: 'short', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit', timeZoneName: 'short'}) + '.');
-    if (report?.source === 'live') notes.push('Live data checked ' + new Date(lastSuccessfulRead).toLocaleString('en', {month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit', timeZoneName: 'short'}) + '.');
-    if (report || unavailable) notes.push('Checks every 30 seconds while open.');
+    if (report?.source === 'live' && (hasSurveyColumn || unavailable)) notes.push('Data checked ' + new Date(lastSuccessfulRead).toLocaleString('en', {month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit', timeZoneName: 'short'}) + '.');
+    if (hasSurveyColumn || unavailable) notes.push('Checks every 30 seconds while open.');
     const status = byId('matrix-data-status');
     const message = notes.join(' ');
     if (status.textContent !== message) status.textContent = message;
@@ -253,7 +261,7 @@ export function createMap({areas, index, navigate, api}) {
   }
 
   async function checkSignals(force = false) {
-    if (!matrixOpen || document.hidden || request || (!force && Date.now() - lastCheck < matrixRefreshInterval)) return;
+    if (!matrixOpen || document.hidden || request || (!force && Date.now() - lastCheck < pollRefreshInterval)) return;
     clearTimeout(timer);
     const current = new AbortController();
     request = current;
@@ -263,10 +271,13 @@ export function createMap({areas, index, navigate, api}) {
     try {
       const next = await fetchAtlasResults(api, current.signal);
       if (request !== current) return;
-      report = next;
-      hasSurveyColumn = entries.some(({skill}) => useShare(report.data.skills[skill.id]) !== null);
-      lastSuccessfulRead = Date.now();
-      unavailable = false;
+      unavailable = isOlderSnapshot(next, report, lastSuccessfulRead);
+      if (!unavailable) {
+        report = next;
+        hasSurveyColumn = entries.some(({skill}) => useShare(report.data.skills[skill.id]) !== null);
+        lastSuccessfulRead = Date.now();
+        onReport(report);
+      }
     } catch {
       if (request !== current) return;
       unavailable = true;
@@ -274,7 +285,7 @@ export function createMap({areas, index, navigate, api}) {
     request = undefined;
     lastCheck = Date.now();
     if (!matrixOpen || document.hidden || matrixView.closest('[hidden]')) return;
-    timer = setTimeout(() => checkSignals(true), matrixRefreshInterval);
+    timer = setTimeout(() => checkSignals(true), pollRefreshInterval);
     const reordered = effectiveSort().replace(/^-/, '') === 'use' && entries.some(({skill}) =>
       useShare(previousReport?.data.skills[skill.id]) !== useShare(report?.data.skills[skill.id]));
     if (hasSurveyColumn !== previousVisibility || reordered) {
@@ -312,6 +323,12 @@ export function createMap({areas, index, navigate, api}) {
     else checkSignals(true);
   });
 
+  onPollSaved(() => {
+    if (!matrixOpen) return;
+    pauseChecks();
+    checkSignals(true);
+  });
+
   function showOverview(route) {
     context = route;
     overview.hidden = false;
@@ -341,11 +358,15 @@ export function createMap({areas, index, navigate, api}) {
     checkSignals(entering);
   }
 
+  function fromSearch(id, route) {
+    return lastPick?.kind === 'search' && lastPick.id === id && lastPick.link.isConnected && lastPick.view === mapView(route);
+  }
+
   function restoreOverviewItem(id) {
     if (!index.has(id)) return false;
     const view = mapView(context);
     const pick = lastPick?.view === view && lastPick.id === id ? lastPick : null;
-    const group = view === 'matrix' ? rows.querySelector('tr[data-id="' + id + '"]') :
+    const group = fromSearch(id, context) ? lastPick.link.parentElement : view === 'matrix' ? rows.querySelector('tr[data-id="' + id + '"]') :
       byId(pick?.kind === 'finding' ? 'workflow-view' : 'workflow-skills');
     if (group?.hidden) return false;
     const skillItem = group?.querySelector('[data-skill="' + id + '"]' + (pick?.kind === 'finding' ? '[data-finding]' : ''));
@@ -397,14 +418,33 @@ export function createMap({areas, index, navigate, api}) {
     const mainActions = element('div', {class: 'skill-main-actions'},
       element('a', {href: resultsUrl, class: 'button secondary'}, 'Poll results'));
     const actions = element('div', {class: 'skill-actions'}, mainActions);
+    const metadata = element('div', {class: 'skill-meta'},
+      element('a', {href: routeHash('methods', 'rubric', route)}, gradeLabel(skill.grade)),
+      element('strong', {class: skill.stance === 'Avoid for now' ? 'caution' : ''}, skill.stance),
+      element('span', {}, 'Main risk · ' + skill.risk), element('span', {}, 'Reviewed ' + skill.lastReviewed));
     if (pilotPage) {
       detail.replaceChildren(paragraph(area.title + ' · Feasibility pilot', 'eyebrow skill-area'),
-        element('h2', {id: 'skill-title', tabindex: '-1'}, skill.title), pilotPlan(skill), actions, sharing);
+        element('h2', {id: 'skill-title', tabindex: '-1'}, skill.title), metadata,
+        paragraph(skill.verdict, 'skill-verdict'), pilotPlan(skill), actions, sharing);
       return;
     }
+    const coverage = evidenceCoverage(skill);
+    const sources = element('h3', {id: 'skill-sources', tabindex: '-1'}, 'Sources and limitations');
+    const review = element('button', {class: 'text-control no-print', type: 'button', 'aria-controls': sources.id},
+      'Review ' + coverage.label + ' ↓');
+    review.addEventListener('click', () => {
+      sources.focus({preventScroll: true});
+      sources.scrollIntoView({block: 'start'});
+    });
+    const back = element('button', {class: 'text-control no-print', type: 'button'}, 'Back to evidence summary ↑');
+    back.addEventListener('click', () => {
+      review.focus({preventScroll: true});
+      evidence.scrollIntoView({block: 'start'});
+    });
     const evidence = element('section', {class: 'evidence-summary'},
       element('h4', {}, skill.grade === 'No direct evidence' ? 'No direct evidence yet' : 'What the strongest evidence shows'),
-      paragraph(skill.evidenceSummary));
+      paragraph(skill.evidenceSummary),
+      element('div', {class: 'evidence-coverage'}, review, element('span', {}, coverage.scope)));
     const starter = element('details', {id: 'starter-tools'}, element('summary', {}, 'Starter prompt and checklist'),
       element('blockquote', {}, skill.starterPrompt), element('ul', {}, ...skill.checklist.map(item => element('li', {}, item))),
       downloadLink('downloads/checklists/' + skill.id + '.md', 'Download checklist ↓'));
@@ -431,11 +471,7 @@ export function createMap({areas, index, navigate, api}) {
     detail.replaceChildren(
       paragraph(area.title, 'eyebrow skill-area'),
       element('h2', {id: 'skill-title', tabindex: '-1'}, skill.title),
-      paragraph(skill.verdict, 'skill-verdict'),
-      element('div', {class: 'skill-meta'}, element('a', {href: routeHash('methods', 'rubric', route)}, gradeLabel(skill.grade)),
-        element('span', {}, skill.stance), element('span', {}, 'Main risk · ' + skill.risk),
-        element('span', {}, 'Reviewed ' + skill.lastReviewed)));
-    detail.append(actions);
+      paragraph(skill.verdict, 'skill-verdict'), metadata, actions);
     if (skill.gradeRationale) detail.append(element('p', {id: 'grade-rationale'},
       element('strong', {}, 'Grade rationale. '), skill.gradeRationale));
     // The poll appears only once the live API accepts this questionnaire.
@@ -455,12 +491,13 @@ export function createMap({areas, index, navigate, api}) {
     });
     if (skill.pilot) detail.append(element('a', {class: 'inline-pilot', href: routeHash('pilot', skill.id, route)},
       element('strong', {}, 'Feasibility pilot'), element('span', {}, skill.pilot.question + ' →')));
+    detail.append(sources);
     for (const [role, heading] of [['Assistance evidence', 'Studies of AI assistance'], ['Risk evidence', 'Evidence on risks'],
       ['Usage signal', 'Observed use'], ['Context', 'Background and exposure']]) {
       const records = skill.evidence.filter(source => source.role === role);
       if (records.length) detail.append(element('section', {class: 'source-group'}, element('h4', {}, heading), ...records.map(sourceCard)));
     }
-    detail.append(continueWorkflow(area, skill, route), sharing);
+    detail.append(back, continueWorkflow(area, skill, route), sharing);
   }
-  return {showOverview, showSkill, hideMatrix, restoreOverviewItem, focusWorkArea: workflow.focusArea, focusWorkAreaControl: workflow.focusStop};
+  return {showOverview, showSkill, hideMatrix, fromSearch, restoreOverviewItem, focusWorkArea: workflow.focusArea, focusWorkAreaControl: workflow.focusStop};
 }

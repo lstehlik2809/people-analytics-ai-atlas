@@ -19,6 +19,8 @@ h4.poll-prompt { font: 600 1rem/1.35 var(--sans); letter-spacing: 0; }
 .poll-follow-prompt { margin: 0 0 8px; font-size: 14px; font-weight: 600; }
 .poll-optional { color: var(--muted); font-weight: 400; font-size: 13px; }
 .poll-status { min-height: 1.4em; margin: 8px 0 0; color: var(--muted); font-size: 14px; }
+.poll-status[data-state=failed], .poll-status[data-state=rejected] { color: var(--caution); }
+.poll-retry { background: transparent; padding: 3px 0; border: 0; text-decoration: underline; text-underline-offset: .17em; font-weight: 600; color: var(--blue); }
 .quick-poll > .poll-status:empty { min-height: 0; margin: 0; }
 .poll-bar {
   position: sticky; bottom: 0; z-index: 2; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px 16px;
@@ -31,6 +33,10 @@ h4.poll-prompt { font: 600 1rem/1.35 var(--sans); letter-spacing: 0; }
 .poll-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; margin-bottom: 8px; }
 .poll-head h4 { margin: 0; }
 .poll-meta { color: var(--muted); font-size: 13px; }
+.quick-poll .poll-task { margin: 0 0 3px; color: var(--blue); font-size: 14px; font-weight: 600; }
+.poll-privacy { margin: 3px 0 12px; color: var(--muted); font-size: 14px; }
+.poll-privacy summary { color: var(--blue); width: fit-content; }
+.poll-privacy p { margin: 4px 0; max-width: 70ch; }
 .poll-after { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--line); }
 .poll-thanks { margin: 0 0 6px; font-weight: 600; }
 .poll-after .poll-policy { margin-top: 12px; }
@@ -64,4 +70,5 @@ h4.poll-prompt { font: 600 1rem/1.35 var(--sans); letter-spacing: 0; }
   .poll-bar .button { min-height: 36px; padding-block: 4px; flex: none; }
   .poll-bar .poll-status { font-size: 12px; }
 }
-.poll-page .poll-question { scroll-margin-block-start: calc(var(--header-offset) + 96px); }
+.quick-poll .poll-choice { scroll-margin-block-start: var(--header-offset); }
+.poll-page :is(.poll-question, .poll-choice) { scroll-margin-block: calc(var(--header-offset) + 96px) 100px; }

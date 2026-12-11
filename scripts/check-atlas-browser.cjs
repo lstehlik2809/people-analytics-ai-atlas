@@ -1,0 +1,108 @@
+// Exercise the built site entirely through local files and simulated poll responses.
+// See README for the optional playwright-core dependency and browser path.
+const assert = require('node:assert/strict');
+const path = require('node:path');
+const {chromium} = require('playwright-core');
+
+const root = path.resolve(__dirname, '..');
+const site = 'https://atlas.test/people-analytics-ai-atlas/';
+const skill = 'query-hr-data';
+const poll = require('../results-snapshot.json').data;
+
+function report(yes) {
+  const hidden = {state: 'suppressed', n: null, counts: null};
+  const available = {state: 'available', n: 10};
+  const empty = {state: 'empty', n: 0, counts: null};
+  return {
+    version: poll.version, threshold: poll.threshold, policy: empty,
+    submissions: yes === null ? hidden : available,
+    skills: {
+      [skill]: {
+        ...(yes === null ? hidden : {...available, counts: {yes, no: 10 - yes}}),
+        outcome: yes === 0 ? empty : hidden, reason: hidden, notRecent: empty
+      }
+    }
+  };
+}
+
+async function check(browser, width) {
+  const page = await browser.newPage({viewport: {width, height: 800}, serviceWorkers: 'block'});
+  const errors = [];
+  const writes = [];
+  let yes = null;
+  const delayed = Promise.withResolvers();
+  page.setDefaultTimeout(6000);
+  page.on('pageerror', error => errors.push(error.message));
+  // Every request ends here. No routes pass through to the network.
+  await page.route('**/*', async route => {
+    const request = route.request();
+    const url = new URL(request.url());
+    if (url.pathname === '/api/results' && request.method() === 'GET') return route.fulfill({json: report(yes)});
+    if (url.pathname === '/api/responses' && request.method() === 'POST') {
+      writes.push(request.postDataJSON());
+      await delayed.promise;
+      yes = 1;
+      return route.fulfill({json: {ok: true}});
+    }
+    if (!url.href.startsWith(site) || request.method() !== 'GET') return route.abort();
+    const file = path.resolve(root, url.href.slice(site.length) || 'index.html');
+    assert.ok(file.startsWith(root + path.sep));
+    return route.fulfill({path: file});
+  });
+
+  await page.clock.install();
+  await page.goto(site + '#map?view=matrix&area=data&sort=-skill');
+  const matrix = page.url();
+  const search = page.locator('#task-search');
+  await search.fill('data');
+  assert.ok(await page.locator('[data-search-hit]').count() > 6);
+  await search.fill('SQL');
+  await search.press('Enter');
+  await page.locator('#skill-title').waitFor();
+  assert.match(await page.locator('#context-return').innerText(), /Back to search results/);
+  assert.ok(!page.url().includes('SQL'));
+  await page.locator('.evidence-coverage button').click();
+  assert.equal(await page.evaluate(() => document.activeElement.id), 'skill-sources');
+  await page.locator('#context-return').click();
+  await page.locator('[data-search-hit]:focus').waitFor();
+  assert.equal(page.url(), matrix);
+  assert.equal(await search.inputValue(), 'SQL');
+  await page.keyboard.press('Escape');
+  assert.equal(await search.inputValue(), '');
+  assert.ok(await page.locator('.matrix-scroll').evaluate(el => el.scrollWidth === el.clientWidth));
+  await page.locator('#matrix-rows tr[data-id="' + skill + '"] .matrix-skill').click();
+
+  await page.locator('.quick-poll .poll-uses [data-value=yes]').first().click();
+  await page.locator('.quick-poll .poll-outcome [data-value=light-edits]').first().click();
+  await page.locator('.poll-thanks a').click();
+  await page.locator('.bench-skill .bench-state').first().waitFor();
+  assert.equal(await page.locator('.bench-headline').count(), 0);
+  delayed.resolve();
+  await page.locator('.bench-headline strong', {hasText: /^10%$/}).waitFor();
+  assert.equal(writes.length, 1);
+  assert.deepEqual(writes[0].ratings, {[skill]: {used: 'yes', outcome: 'light-edits'}});
+  assert.equal(await page.locator('#results .poll-status').getAttribute('data-state'), 'saved');
+  yes = 0;
+  await page.clock.fastForward(31000);
+  await page.locator('.bench-headline strong', {hasText: /^0%$/}).waitFor();
+  assert.deepEqual(await page.locator('.bench-skill > table tbody .bench-count').allTextContents(), ['0', '10']);
+  await page.locator('.bench-heading a').click();
+  await page.locator('.bench-point').waitFor();
+  assert.equal(await page.locator('.bench-overview-table tbody tr').count(), 1);
+  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+  assert.deepEqual(errors, []);
+  await page.close();
+  console.log('Passed search, return navigation, delayed save, refresh and disclosure at ' + width + ' px.');
+}
+
+async function run() {
+  const options = process.env.CHROME_PATH ? {executablePath: process.env.CHROME_PATH} : {channel: 'chrome'};
+  const browser = await chromium.launch(options);
+  try {
+    for (const width of [320, 1440]) await check(browser, width);
+  } finally {
+    await browser.close();
+  }
+}
+
+run().catch(error => { console.error(error); process.exitCode = 1; });

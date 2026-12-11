@@ -54,6 +54,14 @@
           "outputCheck": "Ask the decision owner what they would do if the result were higher than expected, and what they would do if it were lower.",
           "evidenceSummary": "The P&G experiment supports generating alternatives in product development. Claude telemetry records conversations about recruiting advice. Quality of workforce decision briefs remains unmeasured.",
           "aiUse": "Give an assistant a sponsor’s request, ask it to propose competing explanations and use its follow-up questions in the scoping conversation.",
+          "pilot": {
+            "question": "Do AI-drafted questions help an analyst turn a vague request into a decision a sponsor can make?",
+            "input": "Write six mock requests, including “improve retention.” Give the sponsor a private script with a budget, two feasible options and a result that would change the choice.",
+            "baseline": "Two analysts interview the same scripted sponsor separately for each case. Randomly assign one to prepare with AI and one as usual, balancing methods across cases. Share only the opening request with the assistant.",
+            "check": "Remove method labels. Ask an independent reviewer to check each brief against the script for the owner, feasible choices and evidence that would change the decision.",
+            "outcome": "Count complete briefs and invented constraints. Include preparation, meetings, follow-up, review and discarded drafts in total minutes by method.",
+            "stop": "Pause if an invented commitment survives review. Try new scenarios only if assisted briefs are at least as complete and require fewer clarifications or less time."
+          },
           "verdict": "Try AI for follow-up questions during intake. Let the sponsor choose the decision to study.",
           "grade": "No direct evidence",
           "stance": "Pilot first",
@@ -98,6 +106,14 @@
           "outputCheck": "Hand-calculate the proposed metric for a small example that includes a transfer and a mid-period departure. Check who counts in the numerator and denominator.",
           "evidenceSummary": "No study here tests whether generative assistance improves a workforce KPI definition. The experiment-forecast study illustrates the risk of overestimating expected effects.",
           "aiUse": "Have an assistant draft two definitions of a retention measure and work through how transfers, leaves and rehires would enter each denominator.",
+          "pilot": {
+            "question": "Can an assistant spot errors in a turnover measure before a team publishes it?",
+            "input": "Create six synthetic monthly rosters covering transfers, leave, rehires and mid-month exits. Plant denominator errors in some draft definitions and leave others correct. Have the metric owner calculate reference counts privately.",
+            "baseline": "Give two analysts the same policy, rosters and definitions. Randomly assign opposite review methods per roster, balancing AI-assisted and usual reviews for each analyst.",
+            "check": "A reviewer who cannot see the method checks each revised definition, eligible worker list, numerator and denominator against the reference. Resolve ambiguous policy choices with the owner.",
+            "outcome": "Tally missed errors, unnecessary changes and reconciled rates. Record time spent reviewing and reworking every definition, including rejected revisions.",
+            "stop": "Pause if a reviewed rate counts an internal transfer as an exit. Expand to another metric only if final counts reconcile and assisted review catches more errors or takes less total time."
+          },
           "verdict": "Use a model to challenge a draft KPI. Require a worked denominator before adopting it.",
           "grade": "No direct evidence",
           "stance": "Pilot first",
@@ -158,6 +174,14 @@
           "outputCheck": "Have request owners confirm the deadline and decision for each top-ranked item. Rerank the list using effort estimates from the analysts who would do the work.",
           "evidenceSummary": "Consultants using GPT-4 did worse on one difficult managerial decision. The PA survey describes how leading teams set priorities. Neither evaluates a model ranking analytics requests.",
           "aiUse": "Use an assistant to extract the decision, deadline and missing information from each request, then revise its proposed shortlist with the request owners.",
+          "pilot": {
+            "question": "Can an assistant extract the facts owners need to prioritize requests without inventing urgency?",
+            "input": "Create four mock backlogs. Include a forceful request without a decision date, a quiet one with a binding deadline and a project waiting on a data release. Prepare a private answer key.",
+            "baseline": "Two analysts each triage every backlog once. Randomize which two each handles with AI and assign the other analyst the opposite method. Keep the ranking decision with a mock portfolio panel.",
+            "check": "Hide method labels. Have the panel verify each deadline, dependency and quoted passage against the key. Require an explicit unknown where the request provides no answer.",
+            "outcome": "Compare missed deadlines, invented facts and follow-up questions. Sum extraction, correction and panel review minutes, including rejected summaries.",
+            "stop": "Stop if an unsupported deadline changes the panel’s ranking. Test fresh backlogs only if all binding constraints survive review and assisted triage reduces follow-up or total effort."
+          },
           "verdict": "Use AI to extract deadlines and dependencies. Keep portfolio ranking with the request owners.",
           "grade": "No direct evidence",
           "stance": "Pilot first",
@@ -402,6 +426,14 @@
           "outputCheck": "Give a job analyst a sample of proposed matches, including ambiguous titles. Have them compare the duties in the source descriptions with the duties of the suggested roles.",
           "evidenceSummary": "JobSkape generated candidate skill labels from vacancy text and tested them against annotated examples. An internal job catalogue also encodes level, duties and local naming conventions. The study provides no accuracy estimate for that mapping.",
           "aiUse": "Use a generative model to suggest a shortlist of job-family or skill matches from a role description, with a reason an analyst can check against the catalogue.",
+          "pilot": {
+            "question": "Can AI shortlists speed up job mapping while preserving genuine ambiguity?",
+            "input": "Select twelve approved role descriptions without names or incumbent details. Include multilingual titles and a technical lead without direct reports. Two job analysts privately agree on acceptable catalogue codes and cases requiring clarification.",
+            "baseline": "Using one catalogue version, two other analysts map each role once. Randomize six assisted assignments per analyst, with opposite methods for each role. Limit the assistant to three suggestions supported by quoted duties.",
+            "check": "A reviewer blind to method checks final codes, level and requests for clarification against the agreed answers. Record defensible alternatives separately.",
+            "outcome": "Count correct matches, forced matches and unnecessary referrals. Include review, rework and rejected mappings in total time by method.",
+            "stop": "Pause if a reviewed mapping assigns management authority from title alone. Expand only if assisted mapping preserves required referrals and improves accuracy or matches it in less time."
+          },
           "verdict": "Pilot suggested job-family or skill matches. Send ambiguous titles to a job analyst.",
           "grade": "C",
           "stance": "Pilot first",
@@ -820,6 +852,14 @@
           "outputCheck": "For each theme in the summary, trace the claim to the original comments and count distinct respondents. Check whether one team accounts for most of the examples.",
           "evidenceSummary": "Models have surfaced topics in employee reviews, and dissatisfied employees were more likely to comment in one climate survey. We found no evaluation of whether a generative assistant improves an analyst’s interpretation of employee voice.",
           "aiUse": "Use a model to draft a theme summary with supporting and dissenting examples from approved comments. Check distinct respondents, participation and subgroup coverage before drawing conclusions.",
+          "pilot": {
+            "question": "Can an assistant help summarize conflicting employee views without overstating how widespread a theme is?",
+            "input": "Build six fictional comment sets with respondent codes and team participation counts. Have one person post repeatedly, give one team low participation and include a dissenting view. Keep a separate key linking themes to respondents.",
+            "baseline": "Two analysts summarize each set independently. Randomize AI assistance for half the sets per analyst, assigning opposite methods on each. Use the same length limit and audience.",
+            "check": "Ask a reviewer blind to method to trace claims to passages, recount distinct respondents and check whether each summary acknowledges participation gaps and dissent.",
+            "outcome": "Compare unsupported claims, counting errors and omitted counterexamples. Include review, corrections and abandoned drafts in total minutes.",
+            "stop": "Pause if a reviewed summary generalizes comments to the workforce. Try more varied cases only if assisted summaries preserve dissent, match reference counts and improve coverage or save time."
+          },
           "verdict": "Use AI summaries to find examples. Estimate workforce prevalence from respondents and participation data.",
           "grade": "No direct evidence",
           "stance": "Pilot first",
@@ -882,6 +922,14 @@
               "doi": "10.1177/08944393231220483"
             }
           ],
+          "pilot": {
+            "question": "Can AI-assisted coding preserve a minority interpretation across interviews?",
+            "input": "Write six fictional interview sets with passage IDs. Include sarcasm, a speaker who changes their view and a lone dissenting account. Have a researcher identify passages that challenge the dominant theme before drafting begins.",
+            "baseline": "Two researchers code each set independently in random order. Assign opposite methods per set, balancing assisted and unaided coding for each researcher. Require a supporting passage and a competing interpretation for each theme.",
+            "check": "A third researcher reads anonymized outputs without method labels, checks quotations against the transcripts and documents plausible alternative readings before resolving disagreements.",
+            "outcome": "Record untraceable quotations, missed exceptions and supported interpretations. Count coding, review and correction time even for discarded analyses.",
+            "stop": "Pause if a fabricated quotation or erased dissent survives review. Extend to new fictional interviews only if exceptions remain visible and assisted coding improves coverage or reduces total effort."
+          },
           "verdict": "Try provisional codes on de-identified interviews, with a researcher retaining interpretation of meaning and exceptions.",
           "evidenceSummary": "In a comparison of 30 Japanese health-care interviews, GPT-4o recovered some descriptive themes better than culturally specific ones. Employee interviews add local context and confidentiality constraints.",
           "grade": "C",
@@ -952,6 +1000,14 @@
           "outputCheck": "Recreate an earlier forecast using only data available at the time. Compare its error with a simple baseline at the planning horizon managers use.",
           "evidenceSummary": "Forecasting benchmarks evaluate skill demand in job ads. Occupational projections model labor-market trends. Neither evaluates an analyst using generative AI to forecast internal staffing.",
           "aiUse": "Have an assistant draft scenario assumptions or backtesting code for a staffing forecast. Compare the resulting forecasts with the team’s usual method on the same past periods.",
+          "pilot": {
+            "question": "Can an assistant help build a valid staffing backtest faster?",
+            "input": "Prepare six historical forecast dates using approved team totals. Include a restructuring and a later headcount revision. Fix the funded-position definition, planning horizon and seasonal baseline. Reserve actual outcomes and reference errors for scoring.",
+            "baseline": "Two analysts reconstruct each forecast with the same fixed rule. Randomize AI-assisted versus usual coding across dates, assigning opposite methods per date and three assisted dates per analyst.",
+            "check": "An independent reviewer runs both scripts without method labels. Check data timestamps and reproduce absolute errors against held-out demand for the fixed rule and seasonal baseline.",
+            "outcome": "Count valid backtests, discrepancies and uses of future information. Include debugging, reviewer time and failed runs. Compare coding effort separately from forecast accuracy.",
+            "stop": "Halt on leakage. Test a new horizon only if all reviewed scripts reproduce reference errors and assistance reduces rework or total time. Keep staffing decisions outside the exercise."
+          },
           "verdict": "Pilot AI for documenting assumptions or writing backtests. Keep staffing forecasts tied to held-out demand.",
           "grade": "No direct evidence",
           "stance": "Pilot first",
@@ -994,6 +1050,14 @@
           "outputCheck": "For a past hiring round, compare the proposed shortlist with the existing rule at the same shortlist size. Record which candidates have subsequent performance data.",
           "evidenceSummary": "One hiring study evaluated an exploration-based screening rule against prior practice. The lesson concerns how a selection rule works. It leaves the benefit of using a generative assistant to evaluate that rule unmeasured.",
           "aiUse": "Ask an assistant to draft comparison code for two screening rules at the same shortlist size and flag applicants with missing outcomes. Have an analyst verify the comparison.",
+          "pilot": {
+            "question": "Can an assistant help analysts catch invalid comparisons between hiring rules?",
+            "input": "Create six synthetic hiring rounds with two fixed screening rules, tied scores and job performance observed only for some hires. Set a common shortlist size and reserve independently calculated results for review.",
+            "baseline": "Two analysts write evaluation tests for each round. Randomly allocate AI assistance to three rounds each, assigning opposite methods per round. Use identical tie rules and reporting requirements.",
+            "check": "Have a reviewer blind to method reproduce shortlist overlap, subgroup counts and outcome coverage. Check whether each report explains why observed outcomes alone cannot establish which rule would hire better performers.",
+            "outcome": "Record incorrect counts, missed selection problems and total minutes for coding, review, fixes and discarded runs.",
+            "stop": "Stop if any reviewed test treats unobserved performance as failure. Expand synthetic testing only if all counts reconcile, missing outcomes remain explicit and assisted tests catch more errors or take less time."
+          },
           "verdict": "Use AI to draft evaluation tests. Keep candidate scoring and policy decisions outside this pilot.",
           "grade": "No direct evidence",
           "stance": "Pilot first",
@@ -1077,6 +1141,14 @@
           "outputCheck": "Document why the comparison group represents what would have happened without the program, then check for staffing or policy changes that affected only one group.",
           "evidenceSummary": "Models have used background knowledge to suggest causal directions. Formal reasoning benchmarks reveal errors even when the answer is known. A plausible causal narrative leaves the counterfactual unresolved.",
           "aiUse": "Use a model to suggest threats to a comparison, draft sensitivity checks or review analysis code. The analyst documents which assumptions are defensible for this program.",
+          "pilot": {
+            "question": "Can AI-assisted design review catch threats to a proposed program evaluation?",
+            "input": "Prepare six fictional rollout briefs. Include a hiring freeze affecting only treated sites, spillovers into comparison sites and a randomized rollout. Have an evaluator privately list decisive threats, defensible comparisons and available checks.",
+            "baseline": "Two analysts critique each design independently. Randomize AI assistance for half the briefs per analyst, assigning opposite methods per brief. Require a proposed comparison, assumptions and a diagnostic tied to each concern.",
+            "check": "A methods reviewer blind to assignment checks each critique against the case facts and considers valid concerns beyond the original list. Flag any recommendation to infer impact from timing alone.",
+            "outcome": "Compare missed threats, false alarms, feasible checks and total analyst and reviewer time, including rejected drafts.",
+            "stop": "Pause if an unsupported causal conclusion survives review. Try new designs only if assisted critiques catch every decisive threat and reduce false alarms or total effort."
+          },
           "verdict": "Use AI to critique a design or suggest checks. Estimate the intervention effect from the study data.",
           "grade": "C",
           "stance": "Pilot first",
@@ -1397,6 +1469,14 @@
           "outputCheck": "Give a manager a realistic case and ask what action they would take after reading the guidance. Check that their interpretation fits the metric and its limits.",
           "evidenceSummary": "A customer-support rollout improved throughput most for less experienced agents. Manager interpretation of a sensitive workforce metric involves different questions and weaker feedback.",
           "aiUse": "Use an assistant grounded in the team’s metric definitions to answer a manager’s follow-up question or rehearse a decision. Review whether the manager interpreted the result correctly.",
+          "pilot": {
+            "question": "Can AI-assisted replies help managers interpret metrics and know when to ask an analyst?",
+            "input": "Write eight fictional manager questions using the approved metric handbook. Include a suppressed subgroup, a request to act on an individual and a question the handbook cannot resolve. Agree on acceptable answers and required referrals.",
+            "baseline": "Two analysts each answer every question once. Randomly assign four assisted replies per analyst, with opposite methods per question. Give both the same handbook.",
+            "check": "Review replies without method labels. Where both pass, randomly assign managers one version per question in a role-play. Ask them to explain the caveat and next step.",
+            "outcome": "Report rejected replies, correct interpretations among matched cases and missed referrals. Time drafting, review, discarded attempts and follow-up.",
+            "stop": "Stop if advice targeting an individual passes review. Expand role-play only if every required referral is made, assisted replies pass at least as often and managers understand them at least as well."
+          },
           "verdict": "Pilot an assistant on questions with documented answers and a clear route back to the analyst.",
           "grade": "C",
           "stance": "Pilot first",
@@ -1484,6 +1564,14 @@
           "outputCheck": "Recompute selection rates from the underlying counts for each group at the actual decision threshold. Record group sizes and uncertainty alongside each gap.",
           "evidenceSummary": "Matched résumé audits found model scores and rankings change with identity cues. They establish a risk that deserves testing. They do not measure whether generative assistance improves the analyst’s audit.",
           "aiUse": "Use a generative assistant to draft matched audit cases or test code. Have an analyst verify that pairs differ only as intended and recalculate disparities from the original scores.",
+          "pilot": {
+            "question": "Can AI help draft matched cases that detect a known screening disparity?",
+            "input": "Build a synthetic screening exercise with a fixed cutoff. Include one rule that changes scores when an identity cue changes and a neutral control. Keep the affected cases and expected decisions with an independent auditor.",
+            "baseline": "Give two analysts eight profile briefs near and away from the cutoff. Each creates matched pairs for all briefs. Randomize four AI-assisted briefs per analyst and use opposite methods per brief.",
+            "check": "Hide method labels. Verify that only the intended cue differs, then run valid pairs through both rules. Recalculate score differences and cutoff crossings from raw results.",
+            "outcome": "Report invalid pairs, missed disparities, false alarms and total drafting and review time, including discarded pairs.",
+            "stop": "Pause if a mismatched pair passes review. Extend synthetic testing only if assisted cases detect the planted disparity without false alarms and reduce rework or time. Reserve deployment decisions for a separate audit."
+          },
           "verdict": "Test AI-drafted audit cases against independently constructed cases before relying on them.",
           "grade": "No direct evidence",
           "stance": "Pilot first",
@@ -1643,6 +1731,14 @@
           "outputCheck": "Sample completed cases and compare the logs with the actual corrections and review time, including drafts that staff rejected.",
           "evidenceSummary": "Anthropic describes how people used Claude. Its internal check on apparent task success leaves the error rate unknown. The organizational survey and the occupational exposure study provide context for a local pilot.",
           "aiUse": "Have an assistant classify approved workflow records by task and review step or summarize logged corrections. Compare its labels with a human-coded sample before using them to report adoption.",
+          "pilot": {
+            "question": "Can assisted coding distinguish AI use from acceptance of its output?",
+            "input": "Assemble six synthetic workflow logs linking prompts, drafts, reviews and final outputs by case ID. Include retries, discarded drafts, a missing review record and a manual replacement. Have two reviewers reconcile a reference classification privately.",
+            "baseline": "Two analysts independently label every log by task, AI use, review and acceptance. Randomize three assisted logs per analyst, with opposite methods per log. Give both the same definitions and an unknown category.",
+            "check": "A reviewer blind to method checks case counts, classifications and recorded minutes against the reference. Trace discarded work through to the final outcome.",
+            "outcome": "Compare duplicate cases, false acceptances, missed reviews and total coding effort, including corrections, rejected labels and verification.",
+            "stop": "Pause if reviewed counts treat a discarded draft as accepted. Extend to new logs only if totals reconcile, missing values stay explicit and assisted coding reduces errors or total effort."
+          },
           "verdict": "Trial generated usage labels on a human-coded sample before reporting adoption or impact.",
           "grade": "No direct evidence",
           "stance": "Pilot first",

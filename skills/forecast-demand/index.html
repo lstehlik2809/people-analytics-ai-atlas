@@ -27,7 +27,7 @@
 <h1>Forecast workforce demand</h1><p class="lead">Estimate future skill or staffing needs and test scenarios against recent observations.</p>
 <section id="verdict" class="decision" aria-label="Editorial verdict"><h2>Verdict</h2><p>Pilot AI for documenting assumptions or writing backtests. Keep staffing forecasts tied to held-out demand.</p>
 <dl class="facts"><div><dt>Evidence grade</dt><dd>No direct evidence</dd></div><div><dt>Recommended stance</dt><dd>Pilot first</dd></div><div><dt>Main risk</dt><dd>Accuracy</dd></div><div><dt>Last reviewed</dt><dd>2026-12-11</dd></div></dl>
-<nav class="publication-actions skill-publication-actions" aria-label="Skill actions"><a href="#starter-tools">Starter prompt and checklist</a><a href="../../#results/forecast-demand">See poll results for this skill</a><a href="../../#survey/forecast-demand">Answer the quick poll for this skill</a></nav>
+<nav class="publication-actions skill-publication-actions" aria-label="Skill actions"><a href="#pilot">Pilot plan</a><a href="#evidence">Review 2 sources</a><a href="../../#results/forecast-demand">See poll results for this skill</a><a href="../../#survey/forecast-demand">Answer the quick poll for this skill</a></nav>
 
 <p class="no-print"><a href="../../reviews/2026-12-11-grades/#rating-forecast-demand">View this skill’s Edition 3.1 grade record</a></p></section>
 <section id="checks"><p class="eyebrow">Editorial guidance</p><h2>Using AI for this task</h2>
@@ -38,8 +38,11 @@
 <h3 id="starter-tools" tabindex="-1">Starter prompt and checklist</h3><blockquote>Draft backtest code for these planning horizons and a seasonal baseline. Make data availability at each forecast date explicit.</blockquote>
 <h4>Output checklist</h4><ul><li>Define demand, unit and horizon.</li><li>Check for leakage across forecast dates.</li><li>Report error against the baseline.</li></ul>
 <a href="../../downloads/checklists/forecast-demand.md" download>Download checklist (Markdown)</a></section>
-
-<section id="evidence"><h2>What the evidence covers</h2><p>Forecasting benchmarks evaluate skill demand in job ads. Occupational projections model labor-market trends. Neither evaluates an analyst using generative AI to forecast internal staffing.</p>
+<section id="pilot"><p class="eyebrow">Editorial pilot plan</p><h2>Feasibility and safety pilot</h2>
+<p class="lead">Can an assistant help build a valid staffing backtest faster?</p>
+<dl><div class="public-pilot-step"><dt>Prepare the inputs</dt><dd>Prepare six historical forecast dates using approved team totals. Include a restructuring and a later headcount revision. Fix the funded-position definition, planning horizon and seasonal baseline. Reserve actual outcomes and reference errors for scoring.</dd></div><div class="public-pilot-step"><dt>Set up the comparison</dt><dd>Two analysts reconstruct each forecast with the same fixed rule. Randomize AI-assisted versus usual coding across dates, assigning opposite methods per date and three assisted dates per analyst.</dd></div><div class="public-pilot-step"><dt>Review the work</dt><dd>An independent reviewer runs both scripts without method labels. Check data timestamps and reproduce absolute errors against held-out demand for the fixed rule and seasonal baseline.</dd></div><div class="public-pilot-step"><dt>Record outcomes and effort</dt><dd>Count valid backtests, discrepancies and uses of future information. Include debugging, reviewer time and failed runs. Compare coding effort separately from forecast accuracy.</dd></div><div class="public-pilot-step"><dt>Apply the decision rule</dt><dd>Halt on leakage. Test a new horizon only if all reviewed scripts reproduce reference errors and assistance reduces rework or total time. Keep staffing decisions outside the exercise.</dd></div></dl>
+<nav class="publication-actions" aria-label="Pilot actions"><a href="../../#pilot/forecast-demand">Open the interactive pilot</a><a href="../../downloads/pilots/forecast-demand.md" download>Download editable pilot template (Markdown)</a></nav></section>
+<section id="evidence"><h2>What the evidence covers</h2><p class="source-note">Context only</p><p>Forecasting benchmarks evaluate skill demand in job ads. Occupational projections model labor-market trends. Neither evaluates an analyst using generative AI to forecast internal staffing.</p>
 
 
 

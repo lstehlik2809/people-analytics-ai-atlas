@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import {fetchAtlasResults} from '../survey-data.js';
+import {fetchAtlasResults, isOlderSnapshot} from '../survey-data.js';
 
 const publicData = {version: 4, threshold: 10, skills: {}, submissions: {state: 'empty', n: 0}};
 const snapshot = {version: 4, capturedAt: '2026-12-11T08:00:00Z', data: publicData};
@@ -26,4 +26,15 @@ test('a snapshot from an earlier questionnaire is not shown', async t => {
     throw new TypeError('Network unavailable');
   });
   await assert.rejects(() => fetchAtlasResults('https://example.test/api'));
+});
+
+test('an outage cannot replace a known recent result with an older snapshot', () => {
+  const prior = {source: 'live', data: publicData};
+  const fallback = {...snapshot, source: 'snapshot'};
+  const captured = Date.parse(snapshot.capturedAt);
+  assert.equal(isOlderSnapshot(fallback, prior, captured + 1000), true);
+  assert.equal(isOlderSnapshot(fallback, prior, captured - 1000), false);
+  assert.equal(isOlderSnapshot(fallback, undefined, captured + 1000), false);
+  assert.equal(isOlderSnapshot(prior, fallback, captured + 1000), false);
+  assert.equal(isOlderSnapshot(fallback, {...fallback, capturedAt: '2026-12-11T09:00:00Z'}, 0), true);
 });

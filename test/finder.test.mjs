@@ -22,3 +22,33 @@ test('every query word must match, and empty or unknown queries return nothing',
   assert.deepEqual(findSkills(areas, 'survey xyzzy'), []);
   assert.ok(findSkills(areas, 'code').length <= 6);
 });
+
+test('practitioner phrases, plurals and punctuated names lead to their intended tasks', () => {
+  for (const [query, expected] of [
+    ['exit interviews', 'analyze-interviews'],
+    ['employee retention', 'design-measures'],
+    ['engagement survey', 'design-surveys'],
+    ['engagement surveys', 'design-surveys'],
+    ['engagement survey analysis', 'interpret-feedback'],
+    ['survey analysis', 'interpret-feedback'],
+    ['employee comments', 'code-comments'],
+    ['workforce forecasting', 'forecast-demand'],
+    ['HR dashboards', 'build-charts'],
+    ['headcount reporting', 'query-hr-data'],
+    ['A/B test', 'estimate-impact'],
+    ['O*NET', 'harmonize-jobs'],
+    ['data quality', 'validate-data'],
+    ['KPIs', 'design-measures'],
+    ['manager briefing', 'write-briefs']
+  ]) assert.equal(top(query), expected, query);
+  assert.deepEqual(findSkills(areas, 'O*NET unknown'), []);
+  assert.deepEqual(findSkills(areas, '*** /'), []);
+});
+
+test('every skill is found by its own name and the full UI list can include matches beyond six', () => {
+  for (const skill of areas.flatMap(area => area.skills)) assert.equal(top(skill.title), skill.id);
+  const matches = findSkills(areas, 'data', Infinity);
+  assert.ok(matches.length > 6);
+  assert.equal(new Set(matches.map(item => item.skill.id)).size, matches.length);
+  assert.deepEqual(findSkills(areas, 'data'), matches.slice(0, 6));
+});

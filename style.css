@@ -69,6 +69,8 @@ select { display: block; width: 100%; min-height: 40px; margin-top: 4px; padding
 .matrix-tools .pilots-toggle { display: flex; align-items: center; gap: 5px; min-height: 40px; font-weight: 500; }
 .pilots-toggle input { width: 17px; height: 17px; accent-color: var(--blue); }
 .matrix-tools > a { margin-left: auto; align-self: center; font-size: 14px; }
+.matrix-meta { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.matrix-field, .matrix-sort { display: none; }
 .matrix-scope { margin: 11px 1px 5px; font: 500 12px var(--mono); color: var(--muted); }
 .matrix-scroll { max-width: 100%; overflow-x: auto; background: var(--surface); border: 1px solid var(--line); border-top: 2px solid var(--blue); border-radius: 3px; }
 .skill-matrix { border-collapse: separate; border-spacing: 0; width: 100%; min-width: 850px; text-align: left; font-size: 14px; font-variant-numeric: tabular-nums; }
@@ -279,9 +281,36 @@ footer { border-top: 1px solid var(--line); color: var(--muted); font-size: 14px
 footer .wrap { padding-block: 15px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; }
 @media (max-width: 900px) {
   .wrap { width: calc(100% - 38px); }
-  .skill-matrix :is(thead th,tbody th):first-child { position: sticky; left: 0; z-index: 1; background: var(--surface); border-right: 1px solid var(--line); }
-  .skill-matrix thead th:first-child { background: var(--tint); }
-  .skill-matrix tbody th { width: 170px; min-width: 150px; }
+  .matrix-meta { align-items: center; margin: 5px 0; gap: 4px; }
+  .matrix-scope { margin: 0; }
+  .matrix-sort { display: flex; align-items: center; gap: 6px; white-space: nowrap; font-size: 13px; }
+  .matrix-sort select { margin: 0; min-height: 36px; width: auto; max-width: 44vw; font-weight: 500; }
+  .skill-matrix, .skill-matrix:not(.has-survey-column), .skill-matrix tbody { display: block; min-width: 0; }
+  .skill-matrix thead { display: none; }
+  .skill-matrix tr[data-id] {
+    display: grid; grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas: "title pilot" "grade risk" "stance stance" "use use";
+    gap: 4px 10px; align-items: baseline; padding: 12px 14px 9px;
+  }
+  .skill-matrix tr + tr { border-top: 1px solid var(--line); }
+  .skill-matrix td, .skill-matrix tbody th { border: 0; padding: 0; width: auto; min-width: 0; }
+  .skill-matrix tbody tr:hover > * { background: transparent; }
+  .skill-matrix tbody th { grid-area: title; font-size: 16px; }
+  .skill-matrix tbody th small { margin: 2px 0 3px; }
+  .matrix-risk, .matrix-grade, .matrix-use { font-size: 13px; color: var(--muted); font-weight: 400; }
+  .matrix-field { display: inline; }
+  .matrix-pilot { grid-area: pilot; text-align: right; white-space: nowrap; }
+  .matrix-pilot a { display: inline-block; padding-block: 4px; }
+  .matrix-pilot .matrix-dash { display: none; }
+  .matrix-grade { grid-area: grade; }
+  .matrix-risk { grid-area: risk; text-align: right; }
+  .matrix-stance { grid-area: stance; }
+  .matrix-verdict summary { padding: 4px 0; }
+  .matrix-verdict p { max-width: 65ch; }
+  .matrix-use { grid-area: use; }
+  .matrix-use a { color: var(--blue); margin-left: 4px; }
+  .matrix-empty { display: block; }
+
 }
 @media (max-width: 650px) {
   :root { --header-offset: 94px; }
@@ -303,12 +332,8 @@ footer .wrap { padding-block: 15px; display: flex; flex-wrap: wrap; justify-cont
   .matrix-tools > a { font-size: 13px; }
   .matrix-tools label { font-size: 13px; }
   .matrix-tools select { min-height: 37px; }
-  .matrix-scope { margin-top: 1px; }
-  .matrix-scope::after { content: ' · Swipe for more columns'; font: 12px var(--sans); color: var(--muted); }
-  .skill-matrix { min-width: 735px; }
-  .skill-matrix:not(.has-survey-column) { min-width: 625px; }
-  .skill-matrix td, .skill-matrix th { padding-inline: 8px; }
-  .skill-matrix tbody th { width: 140px; min-width: 132px; }
+  .skill-matrix tr[data-id] { padding-inline: 11px; }
+  .matrix-sort select { padding-inline: 4px; }
   .map-layout, .method-grid { display: flex; flex-direction: column; }
   .map-layout > *, .method-grid > * { width: 100%; }
   .detail { order: -1; padding: 15px; }
@@ -318,18 +343,56 @@ footer .wrap { padding-block: 15px; display: flex; flex-wrap: wrap; justify-cont
 }
 .finder { position: relative; display: grid; grid-template-columns: auto minmax(0, 26rem); justify-content: start; align-items: center; gap: 4px 12px; margin: -4px 0 16px; }
 .finder label { font-weight: 600; font-size: 14px; }
-.finder input { min-height: 40px; padding: 7px 11px; border: 1px solid var(--line); border-radius: 4px; background: var(--surface); color: var(--ink); font: 15px var(--sans); }
+.finder-field { position: relative; }
+.finder input { width: 100%; min-width: 0; min-height: 40px; padding: 7px 11px; border: 1px solid var(--line); border-radius: 4px; background: var(--surface); color: var(--ink); font: 16px var(--sans); }
+.finder input:not(:placeholder-shown) { padding-inline-end: 56px; }
+.finder input::-webkit-search-cancel-button { display: none; }
+.finder-clear { position: absolute; inset: 3px 4px 3px auto; border: 0; background: var(--surface); color: var(--blue); font-size: 14px; font-weight: 500; }
+.finder-clear:hover { text-decoration: underline; }
 .finder input:focus-visible { outline: 2px solid var(--blue); outline-offset: 1px; border-color: var(--blue); }
 .finder-count { grid-column: 2; margin: 0; color: var(--muted); font-size: 13px; }
 .finder-count:empty { display: none; }
-.finder-results { grid-column: 2; list-style: none; margin: 0; padding: 4px; border: 1px solid var(--line); border-radius: 4px; background: var(--surface); box-shadow: 0 6px 18px rgb(20 46 84 / .12); }
-.finder-results a { display: grid; gap: 1px; padding: 7px 9px; border-radius: 3px; color: var(--ink); text-decoration: none; }
+.finder-results { grid-column: 2; list-style: none; margin: 0; padding: 4px; max-height: min(21rem, 45vh); overflow-y: auto; border: 1px solid var(--line); border-radius: 4px; background: var(--surface); }
+.finder-results li + li { border-top: 1px solid var(--line); }
+.finder-results a { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px 9px; padding: 8px; border-radius: 3px; line-height: 1.3; color: var(--ink); text-decoration: none; }
 .finder-results a:hover, .finder-results a:focus-visible { background: var(--tint); outline: none; }
 .finder-results a:focus-visible { box-shadow: inset 0 0 0 2px var(--blue); }
-.finder-results strong { color: var(--blue); font-weight: 600; }
+.finder-results strong { color: var(--blue); font-size: 15px; font-weight: 600; }
 .finder-results span { color: var(--muted); font-size: 13px; }
+.finder-evidence { flex-basis: 100%; }
+.finder-evidence b { color: var(--ink); font-weight: 600; }
 .poll-jump { cursor: pointer; }
 @media (max-width: 620px) {
   .finder { grid-template-columns: minmax(0, 1fr); }
   .finder-count, .finder-results { grid-column: 1; }
 }
+
+@media (min-width: 901px) {
+  .map-title { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: start; gap: clamp(20px, 4vw, 64px); }
+  .map-title .finder { margin: 16px 0 0; justify-content: center; }
+  .map-title .map-views { margin-top: 16px; }
+  .matrix-pilot a { white-space: nowrap; }
+}
+@media (min-width: 651px) and (max-width: 900px) {
+  .map-title { display: grid; grid-template-columns: 1fr auto; gap: 12px; }
+  .map-title .finder { grid-row: 2; grid-column: 1 / -1; margin: 0; grid-template-columns: auto 1fr; }
+}
+@media (max-width: 650px) {
+  .map-title { display: grid; grid-template-columns: minmax(0, 1fr); gap: 9px; }
+  .map-title .map-views { margin: 0; grid-row: 2; justify-self: start; }
+  .map-title .finder { margin: 0; }
+}
+@media (max-width: 365px) {
+  .matrix-meta { flex-wrap: wrap; }
+  .matrix-sort { width: 100%; }
+  .matrix-sort select { flex: 1; max-width: none; }
+}
+
+.skill-meta strong { color: var(--ink); }
+.skill-meta strong.caution { color: var(--caution); }
+.evidence-summary { scroll-margin-block-start: var(--header-offset); }
+.evidence-coverage { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 14px; color: var(--muted); font-size: 13px; }
+.evidence-coverage button { font-weight: 600; }
+#skill-sources { margin-top: 24px; }
+#skill-sources + .source-group { margin-top: 14px; }
+.pilot-steps > div:last-child dt { color: var(--caution); }

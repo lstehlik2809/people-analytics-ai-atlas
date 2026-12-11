@@ -27,7 +27,7 @@
 <h1>Audit for bias</h1><p class="lead">Test whether similarly qualified people receive different scores under an AI-assisted process.</p>
 <section id="verdict" class="decision" aria-label="Editorial verdict"><h2>Verdict</h2><p>Test AI-drafted audit cases against independently constructed cases before relying on them.</p>
 <dl class="facts"><div><dt>Evidence grade</dt><dd>No direct evidence</dd></div><div><dt>Recommended stance</dt><dd>Pilot first</dd></div><div><dt>Main risk</dt><dd>Fairness</dd></div><div><dt>Last reviewed</dt><dd>2026-12-11</dd></div></dl>
-<nav class="publication-actions skill-publication-actions" aria-label="Skill actions"><a href="#starter-tools">Starter prompt and checklist</a><a href="../../#results/audit-fairness">See poll results for this skill</a><a href="../../#survey/audit-fairness">Answer the quick poll for this skill</a></nav>
+<nav class="publication-actions skill-publication-actions" aria-label="Skill actions"><a href="#pilot">Pilot plan</a><a href="#evidence">Review 3 sources</a><a href="../../#results/audit-fairness">See poll results for this skill</a><a href="../../#survey/audit-fairness">Answer the quick poll for this skill</a></nav>
 
 <p class="no-print"><a href="../../reviews/2026-12-11-grades/#rating-audit-fairness">View this skill’s Edition 3.1 grade record</a></p></section>
 <section id="checks"><p class="eyebrow">Editorial guidance</p><h2>Using AI for this task</h2>
@@ -38,8 +38,11 @@
 <h3 id="starter-tools" tabindex="-1">Starter prompt and checklist</h3><blockquote>Draft paired audit cases for this screening rule. List every changed field and propose checks for unintended differences.</blockquote>
 <h4>Output checklist</h4><ul><li>Confirm pairs differ only as intended.</li><li>Recalculate outcomes at the actual threshold.</li><li>Examine small subgroups and uncertainty.</li></ul>
 <a href="../../downloads/checklists/audit-fairness.md" download>Download checklist (Markdown)</a></section>
-
-<section id="evidence"><h2>What the evidence covers</h2><p>Matched résumé audits found model scores and rankings change with identity cues. They establish a risk that deserves testing. They do not measure whether generative assistance improves the analyst’s audit.</p>
+<section id="pilot"><p class="eyebrow">Editorial pilot plan</p><h2>Feasibility and safety pilot</h2>
+<p class="lead">Can AI help draft matched cases that detect a known screening disparity?</p>
+<dl><div class="public-pilot-step"><dt>Prepare the inputs</dt><dd>Build a synthetic screening exercise with a fixed cutoff. Include one rule that changes scores when an identity cue changes and a neutral control. Keep the affected cases and expected decisions with an independent auditor.</dd></div><div class="public-pilot-step"><dt>Set up the comparison</dt><dd>Give two analysts eight profile briefs near and away from the cutoff. Each creates matched pairs for all briefs. Randomize four AI-assisted briefs per analyst and use opposite methods per brief.</dd></div><div class="public-pilot-step"><dt>Review the work</dt><dd>Hide method labels. Verify that only the intended cue differs, then run valid pairs through both rules. Recalculate score differences and cutoff crossings from raw results.</dd></div><div class="public-pilot-step"><dt>Record outcomes and effort</dt><dd>Report invalid pairs, missed disparities, false alarms and total drafting and review time, including discarded pairs.</dd></div><div class="public-pilot-step"><dt>Apply the decision rule</dt><dd>Pause if a mismatched pair passes review. Extend synthetic testing only if assisted cases detect the planted disparity without false alarms and reduce rework or time. Reserve deployment decisions for a separate audit.</dd></div></dl>
+<nav class="publication-actions" aria-label="Pilot actions"><a href="../../#pilot/audit-fairness">Open the interactive pilot</a><a href="../../downloads/pilots/audit-fairness.md" download>Download editable pilot template (Markdown)</a></nav></section>
+<section id="evidence"><h2>What the evidence covers</h2><p class="source-note">Risk evidence only</p><p>Matched résumé audits found model scores and rankings change with identity cues. They establish a risk that deserves testing. They do not measure whether generative assistance improves the analyst’s audit.</p>
 
 <h3>Risk evidence</h3>
 <article class="public-source">

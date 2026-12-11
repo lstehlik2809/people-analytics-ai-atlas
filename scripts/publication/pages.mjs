@@ -1,4 +1,4 @@
-import {provenanceFlags, sourceDisplayValue} from '../../source-metadata.js';
+import {evidenceCoverage, provenanceFlags, sourceDisplayValue} from '../../source-metadata.js';
 
 export const SITE = 'https://lstehlik2809.github.io/people-analytics-ai-atlas/';
 const ATLAS = 'People Analytics AI Atlas';
@@ -14,7 +14,7 @@ const documentationFields = [
 export const sourceFields = [...studyFields, ...provenanceFlags, ...documentationFields];
 export const pilotFields = [
   ['input', 'Prepare the inputs'], ['baseline', 'Set up the comparison'],
-  ['check', 'Review the work'], ['outcome', 'Measure accepted work'],
+  ['check', 'Review the work'], ['outcome', 'Record outcomes and effort'],
   ['stop', 'Apply the decision rule']
 ];
 
@@ -124,6 +124,7 @@ export function skillPage(area, skill, css, reviewPath, nextStep = {kind: 'end'}
   const self = 'skills/' + skill.id + '/';
   const checklist = (skill.checklist ?? []).map(item => `<li>${escape(item)}</li>`).join('');
   const surveyUrl = root + '#survey/' + skill.id;
+  const coverage = evidenceCoverage(skill);
   const primaryAction = skill.pilot ? link('#pilot', 'Pilot plan') : link('#starter-tools', 'Starter prompt and checklist');
   const editorial = [['assessment', 'Practical application'], ['aiUse', 'Example of use'],
     ['failureMode', 'Typical failure'], ['outputCheck', 'How to check the output']];
@@ -132,7 +133,7 @@ export function skillPage(area, skill, css, reviewPath, nextStep = {kind: 'end'}
 <h1>${escape(skill.title)}</h1><p class="lead">${escape(skill.description)}</p>
 <section id="verdict" class="decision" aria-label="Editorial verdict"><h2>Verdict</h2><p>${escape(skill.verdict)}</p>
 ${facts([['Evidence grade', skill.grade], ['Recommended stance', skill.stance], ['Main risk', skill.risk], ['Last reviewed', skill.lastReviewed]])}
-<nav class="publication-actions skill-publication-actions" aria-label="Skill actions">${primaryAction}${link(root + '#results/' + skill.id, 'See poll results for this skill')}${link(surveyUrl, 'Answer the quick poll for this skill')}</nav>
+<nav class="publication-actions skill-publication-actions" aria-label="Skill actions">${primaryAction}${link('#evidence', 'Review ' + coverage.label)}${link(root + '#results/' + skill.id, 'See poll results for this skill')}${link(surveyUrl, 'Answer the quick poll for this skill')}</nav>
 ${skill.gradeRationale ? `<p id="grade-rationale"><strong>Grade rationale.</strong> ${escape(skill.gradeRationale)}</p>` : ''}
 ${reviewPath ? `<p class="no-print">${link(root + reviewPath + '#rating-' + skill.id, 'View this skill’s Edition 3.1 grade record')}</p>` : ''}</section>
 <section id="checks"><p class="eyebrow">Editorial guidance</p><h2>Using AI for this task</h2>
@@ -141,7 +142,7 @@ ${editorial.filter(([key]) => skill[key]).map(([key, label]) => `<h3>${label}</h
 <h4>Output checklist</h4><ul>${checklist}</ul>
 ${link(root + 'downloads/checklists/' + skill.id + '.md', 'Download checklist (Markdown)', true)}</section>
 ${pilotBlock(skill, root)}
-<section id="evidence"><h2>What the evidence covers</h2><p>${escape(skill.evidenceSummary)}</p>
+<section id="evidence"><h2>What the evidence covers</h2><p class="source-note">${escape(coverage.scope)}</p><p>${escape(skill.evidenceSummary)}</p>
 ${sourceGroups(skill.evidence)}</section>
 <nav class="publication-actions" aria-label="Practitioner poll">${link(surveyUrl, 'Answer the two-tap poll for this skill')}${link(root + '#results/' + skill.id, 'See poll results for this skill')}</nav>
 ${workflowContinuation(area, nextStep)}

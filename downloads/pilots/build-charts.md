@@ -2,60 +2,94 @@
 
 Can assisted chart drafting reduce authoring time while preserving accurate comparisons?
 
-Adapt the plan before starting. Keep employee information out of this worksheet.
+This is a proposed local exercise. A small pilot can expose failures and inform a larger test. It cannot establish a productivity gain or justify a live personnel decision. Keep employee information out of this worksheet.
 
-- Local owner:
-- Reviewer:
-- Start date:
-- Model, version and access date:
-- Approved data and tool:
-- Prespecified adoption or stop rule:
+## Before the first run
+
+- Owner and independent reviewer ____
+- Date and model version ____
+- Approved tool and permitted input data ____
+- Unit of work and acceptance criteria ____
+- Material failure that stops the test ____
+- Rule for a larger test, agreed in advance ____
 
 ## Prepare the inputs
 
 Choose ten approved aggregate tables with a decision, comparison group, sensitivity rule and reference values for each. Include one denominator change and one sparse subgroup.
 
-Local adaptation:
+Local adaptation ____
 
 ## Set up the comparison
 
 Two analysts each make ten charts. Balance assisted and standard authoring within each analyst, randomize order and assign opposite methods by case. Record tool, model version, date and chart code.
 
-Local adaptation:
+Local adaptation ____
 
 ## Review the work
 
 Reviewers see charts without method labels. Compare plotted values, units, sort order and axes with the reference. Ask a reader to state the intended comparison unaided.
 
-Local adaptation:
+Local adaptation ____
 
-## Measure accepted work
+## Record outcomes and effort
 
 Count accepted charts, substantive corrections and successful reader interpretations. Compare median total time per accepted chart, including fact-checking and revisions.
 
-Local adaptation:
+Local adaptation ____
 
 ## Apply the decision rule
 
 Illustrative rule for expanding the pilot: zero material chart errors survive review, at least 9 of 10 assisted charts are read correctly, and median total time falls by at least 10%. Withhold any chart with a privacy or denominator error.
 
-Local adaptation:
+Local adaptation ____
 
 ## Task log
 
-Use one row per task and method. Record corrections and reviewer time through acceptance.
+Follow the case count in your plan. This log has space for twelve pairs. Remove unused pairs or add rows as needed. Record each case under both methods, including rejections. Use anonymous codes. Include corrections in analyst and reviewer time. Keep reference answers out of the assistant’s inputs.
 
-| Task ID | Analyst code | Order | Method | Model / version | Analyst minutes | Reviewer minutes | Errors caught | Material error after review? | Accepted? |
-| --- | --- | --- | --- | --- | ---: | ---: | --- | --- | --- |
-| | | | | | | | | | |
-| | | | | | | | | | |
+| Case | Analyst | Order | Method | Analyst min | Review min | Errors caught | Material error after review? | Units attempted | Units accepted |
+| --- | --- | --- | --- | ---: | ---: | --- | --- | ---: | ---: |
+| 1 | | | Usual | | | | | | |
+| 1 | | | Assisted | | | | | | |
+| 2 | | | Usual | | | | | | |
+| 2 | | | Assisted | | | | | | |
+| 3 | | | Usual | | | | | | |
+| 3 | | | Assisted | | | | | | |
+| 4 | | | Usual | | | | | | |
+| 4 | | | Assisted | | | | | | |
+| 5 | | | Usual | | | | | | |
+| 5 | | | Assisted | | | | | | |
+| 6 | | | Usual | | | | | | |
+| 6 | | | Assisted | | | | | | |
+| 7 | | | Usual | | | | | | |
+| 7 | | | Assisted | | | | | | |
+| 8 | | | Usual | | | | | | |
+| 8 | | | Assisted | | | | | | |
+| 9 | | | Usual | | | | | | |
+| 9 | | | Assisted | | | | | | |
+| 10 | | | Usual | | | | | | |
+| 10 | | | Assisted | | | | | | |
+| 11 | | | Usual | | | | | | |
+| 11 | | | Assisted | | | | | | |
+| 12 | | | Usual | | | | | | |
+| 12 | | | Assisted | | | | | | |
 
-## Review and decision
+## Compare the two methods
 
-- Tasks attempted and accepted by method:
-- Median minutes per accepted output by method:
-- Material errors and recurrent corrections:
-- Decision against the prespecified rule:
-- Follow-up owner and date:
+Apply the stop rule first. Check coverage, missed errors and rejected work before comparing speed. Report the task-specific measures above alongside the totals.
+
+| Measure | Usual | Assisted |
+| --- | ---: | ---: |
+| Units attempted | | |
+| Units accepted | | |
+| Material errors after review | | |
+| Total analyst and reviewer minutes across all attempts | | |
+| Total minutes divided by accepted units | | |
+
+Include time spent on rejected work in the numerator. If no units were accepted, leave the time per accepted unit undefined. If the plan calls for a median, record it separately with the number of cases included.
+
+- Recurring corrections and unresolved risks ____
+- Decision against the agreed rule and supporting observations ____
+- Next step, owner and review date ____
 
 Atlas plan reviewed 2026-12-11. https://lstehlik2809.github.io/people-analytics-ai-atlas/skills/build-charts/#pilot

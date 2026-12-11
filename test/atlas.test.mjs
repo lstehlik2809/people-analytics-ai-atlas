@@ -30,7 +30,9 @@ test('every skill and worked pilot has a durable URL and the fields its view ren
       assert.equal(Object.hasOwn(source, 'independence'), false);
     }
   }
-  for (const id of ['query-hr-data', 'write-briefs']) {
+  for (const [id, {skill}] of skills) {
+    if (skill.stance === 'Pilot first') assert.ok(skill.pilot, id + ' needs a worked pilot');
+    if (!skill.pilot) continue;
     assert.equal(parse(routeHash('pilot', id)).page, 'pilot');
     const {pilot} = skills.get(id).skill;
     for (const field of ['question', 'input', 'baseline', 'check', 'outcome', 'stop']) {
@@ -71,7 +73,7 @@ test('legacy section links work and unsupported comparisons never become filters
   assert.equal(parse('#results?compareTeamSize=6-15').compareTeamSize, '');
   assert.equal(parse('#results?teamSize=2-5&compareTeamSize=2-5').compareTeamSize, '');
   assert.deepEqual(parse('#results/unknown?teamSize=123&hq=private-answer').filters, {});
-  assert.equal(parse('#pilot/evaluate-selection').page, 'map');
+  assert.equal(parse('#pilot/protect-privacy').page, 'map');
 });
 
 test('the workflow covers every work area once and legacy matrix links still open the table', () => {

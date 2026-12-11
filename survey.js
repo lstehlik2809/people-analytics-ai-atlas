@@ -1,7 +1,7 @@
 import {element} from './ui.js';
 import {routeHash} from './routes.js';
 import {pollAccepting} from './survey-data.js';
-import {pollAnswers, policyBlock, questionBlock, setPollApi, statusLine} from './poll.js';
+import {flushPendingPoll, pollAnswers, policyBlock, questionBlock, setPollApi, statusLine, useDefinition} from './poll.js';
 
 // Profile bands from earlier questionnaires. Old result links that carry them still parse.
 export const profiles = {
@@ -12,6 +12,9 @@ export const profiles = {
 
 export function createSurvey({container, areas, api}) {
   setPollApi(api);
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) flushPendingPoll();
+  });
   const total = areas.reduce((count, area) => count + area.skills.length, 0);
   const progress = element('span', {class: 'poll-progress'});
   const resultsLink = element('a', {class: 'button secondary'}, 'See results');
@@ -19,6 +22,7 @@ export function createSurvey({container, areas, api}) {
   container.replaceChildren(body);
   let built = false;
   let checking;
+  let latestRoute;
 
   function updateProgress() {
     const answered = Object.keys(pollAnswers()).length;
@@ -34,7 +38,7 @@ export function createSurvey({container, areas, api}) {
     body.replaceChildren(
       element('div', {class: 'poll-pinned'}, element('strong', {}, 'The last time you did each task, did you use generative AI?'),
         element('span', {}, 'Answer only the tasks you do. Skip the rest.')),
-      element('p', {class: 'poll-definition'}, 'Count it if you used a generative tool to draft, revise, analyze or check part of the work, even if you then corrected its output.'),
+      element('p', {class: 'poll-definition'}, useDefinition),
       ...groups,
       element('section', {class: 'poll-area poll-last', 'aria-labelledby': 'poll-workplace'},
         element('h3', {id: 'poll-workplace'}, 'Last, about your workplace'), policyBlock()),
@@ -52,11 +56,13 @@ export function createSurvey({container, areas, api}) {
   }
 
   async function show(id, route = {}) {
+    latestRoute = route;
     resultsLink.href = routeHash('results', id, route);
     if (built) { updateProgress(); return; }
-    if (!checking) body.replaceChildren(element('p', {class: 'bench-note'}, 'Checking the poll…'));
+    if (!checking) body.replaceChildren(element('p', {class: 'bench-note', role: 'status'}, 'Checking the poll…'));
     checking ??= pollAccepting(api);
     const accepting = await checking;
+    if (route !== latestRoute) return;
     checking = undefined;
     if (built) return;
     if (accepting) {
@@ -64,7 +70,10 @@ export function createSurvey({container, areas, api}) {
       updateProgress();
       if (location.hash.startsWith('#survey')) reveal(id);
     } else {
-      body.replaceChildren(element('p', {class: 'bench-state'}, 'The quick poll is not accepting answers right now. Please try again later.'),
+      const retry = element('button', {class: 'button secondary', type: 'button'}, 'Retry poll');
+      retry.addEventListener('click', () => show(id, route));
+      body.replaceChildren(element('p', {class: 'bench-state', role: 'status'}, 'The quick poll could not be reached.'),
+        retry,
         element('a', {href: routeHash('results', id, route)}, 'See the latest results →'));
     }
   }

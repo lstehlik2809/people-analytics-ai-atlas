@@ -3,7 +3,8 @@ import {createMap} from './map.js';
 import {mapView, readRoute, routeHash} from './routes.js';
 import {createSurvey, profiles} from './survey.js';
 import {createResults} from './results.js';
-import {fetchAtlasResults, surveyApi} from './survey-data.js';
+import {fetchAtlasResults, pollRefreshInterval, surveyApi, useShare} from './survey-data.js';
+import {onPollSaved} from './poll.js';
 import {createFinder} from './finder.js';
 
 const $ = selector => document.querySelector(selector);
@@ -35,19 +36,35 @@ async function start() {
     else location.hash = target;
   }
 
-  const map = createMap({areas, index, navigate, api: surveyApi});
-  const finder = createFinder({areas, href: id => routeHash('map', id, {})});
-  $('#overview .map-title').after(finder.node);
-  // The hero invites answers until the poll has published results.
+  // The hero links to results once a skill, rather than just the ballot total, can be shown.
   let heroResults = false;
-  fetchAtlasResults(surveyApi).then(({data}) => {
-    if (data.submissions?.state !== 'available') return;
-    heroResults = true;
-    $('#hero-poll').firstChild.textContent = 'Poll results ';
-    $('#hero-poll').href = routeHash('results', '', route);
-  }).catch(() => {});
+  let heroChecked = 0;
+  let heroRequest;
+  function onReport({data}) {
+    heroChecked = Date.now();
+    heroResults = [...index.keys()].some(id => useShare(data.skills[id]) !== null);
+    $('#hero-poll').firstChild.textContent = heroResults ? 'Poll results ' : 'Add your experience ';
+    $('#hero-poll').href = routeHash(heroResults ? 'results' : 'survey', '', route);
+  }
+  function updateHero() {
+    if (heroRequest || Date.now() - heroChecked < pollRefreshInterval) return;
+    const current = new AbortController();
+    heroRequest = current;
+    fetchAtlasResults(surveyApi, current.signal).then(report => {
+      if (heroRequest === current) onReport(report);
+    }).catch(() => {}).finally(() => {
+      if (heroRequest === current) heroRequest = undefined;
+    });
+  }
+  onPollSaved(() => {
+    heroChecked = 0;
+    if (route.page === 'map' && !route.skillId && mapView(route) === 'workflow') updateHero();
+  });
+  const map = createMap({areas, index, navigate, api: surveyApi, onReport});
+  const finder = createFinder({areas, href: id => routeHash('map', id, {...route, view: mapView(route)})});
+  $('#overview .map-views').before(finder.node);
   const survey = createSurvey({container: $('#survey-content'), areas, api: surveyApi});
-  const results = createResults({container: $('#results-content'), areas, api: surveyApi, navigate});
+  const results = createResults({container: $('#results-content'), areas, api: surveyApi, navigate, onReport});
 
   $('#frameworks').append(...frameworks.map(item => element('div', {class: 'source'},
     externalLink(item.title + ' · ' + item.year, item.url), paragraph(item.note, 'note'))));
@@ -103,7 +120,7 @@ async function start() {
     let label;
     if (page === 'map') {
       const area = areas.find(item => item.id === context.stage);
-      label = title || (mapView(context) === 'matrix' ? 'comparison table' : area?.title || 'skill workflow');
+      label = title || (map.fromSearch(route.skillId, context) ? 'search results' : mapView(context) === 'matrix' ? 'comparison table' : area?.title || 'skill workflow');
     } else if (page === 'pilot') label = title + ' pilot';
     else if (page === 'results') label = title ? 'poll results for ' + title : 'poll results for all skills';
     else label = title ? 'quick poll for ' + title : 'the quick poll';
@@ -141,8 +158,15 @@ async function start() {
     $('footer a').href = routeHash('methods', 'editorial', route);
     if (section !== 'results') results.hide();
     if (!inOverview) map.hideMatrix();
-    if (inOverview) map.showOverview(route);
-    else if (section === 'map') map.showSkill(route);
+    if (inOverview && mapView(route) === 'workflow') updateHero();
+    else {
+      heroRequest?.abort();
+      heroRequest = undefined;
+    }
+    if (inOverview) {
+      finder.update();
+      map.showOverview(route);
+    } else if (section === 'map') map.showSkill(route);
     else if (section === 'survey') survey.show(route.skillId, route);
     else if (section === 'results') results.show(route);
 
@@ -158,7 +182,7 @@ async function start() {
     if (section === 'results' && previous?.page === 'results' &&
         (route.skillId === previous.skillId || document.activeElement?.id === 'result-skill')) return;
     if (inOverview && previous?.page === 'map' && !previous.skillId) {
-      if (document.activeElement?.closest('.matrix-tools, #matrix-head, .map-views')) return;
+      if (document.activeElement?.closest('.matrix-tools, .matrix-sort, #matrix-head, .map-views')) return;
       if (mapView(route) === 'workflow' && !route.stage && mapView(previous) === 'workflow' && previous.stage &&
         map.focusWorkAreaControl(previous.stage)) return;
     }

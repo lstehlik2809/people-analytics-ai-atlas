@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import test from 'node:test';
+import {evidenceCoverage} from '../source-metadata.js';
+import {pilotTemplate} from '../scripts/publication/downloads.mjs';
 import {skillPage} from '../scripts/publication/pages.mjs';
 
 const {areas} = JSON.parse(await readFile(new URL('../evidence.json', import.meta.url), 'utf8'));
@@ -16,6 +18,14 @@ test('printable skill actions point to local tools before inviting survey respon
       const survey = `href="../../#survey/${skill.id}"`;
       const evidence = html.indexOf('<section id="evidence">');
       assert.ok(actions.includes(survey), skill.id);
+      assert.ok(actions.includes('href="#evidence"'), skill.id);
+      const {scope, label} = evidenceCoverage(skill);
+      assert.ok(actions.includes('Review ' + label) && html.includes(scope), skill.id);
+      if (skill.pilot) {
+        const worksheet = pilotTemplate(skill);
+        for (const step of Object.values(skill.pilot)) assert.ok(worksheet.includes(step), skill.id);
+        assert.ok(worksheet.includes('rejected work') && worksheet.includes('Units accepted'), skill.id);
+      }
       assert.ok(html.indexOf(survey) < evidence && html.lastIndexOf(survey) > evidence, skill.id);
     }
   }

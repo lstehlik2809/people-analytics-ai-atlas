@@ -1,44 +1,71 @@
 import {element} from './ui.js';
+import {gradeLabel} from './workflow-model.js';
 
-// Everyday words practitioners use that do not appear in a skill's own text.
+// Practitioner terms and phrases that should rank ahead of incidental mentions.
 const aliases = {
-  'query-hr-data': 'headcount report hris database',
-  'harmonize-jobs': 'taxonomy occupation onet esco titles',
-  'design-surveys': 'questionnaire engagement pulse',
-  'code-comments': 'verbatims qualitative text analysis sentiment themes',
-  'forecast-demand': 'workforce planning attrition turnover headcount',
-  'evaluate-selection': 'recruiting assessment validity screening',
-  'estimate-impact': 'causal program evaluation experiment a/b roi',
+  'frame-decisions': 'scoping intake stakeholder discovery problem framing',
+  'design-measures': 'employee retention rate metric definition turnover kpi',
+  'prioritize-work': 'prioritization backlog triage roadmap',
+  'synthesize-research': 'literature review papers studies evidence synthesis',
+  'query-hr-data': 'headcount reporting hr hris database sql',
+  'harmonize-jobs': 'taxonomy occupation onet esco titles job mapping architecture',
+  'validate-data': 'data cleaning validation reconciliation deduplication',
+  'document-data': 'documentation metadata glossary',
+  'design-surveys': 'questionnaire pulse employee engagement survey design',
+  'code-comments': 'employee comments survey comments verbatims qualitative text analysis sentiment themes coding',
+  'interpret-feedback': 'employee engagement survey analysis participation response rate',
+  'analyze-interviews': 'exit interview focus group qualitative analysis',
+  'forecast-demand': 'workforce forecasting planning attrition turnover headcount prediction',
+  'evaluate-selection': 'recruitment recruiting assessment validity screening resume hiring',
+  'estimate-impact': 'causal inference impact evaluation program experiment a/b testing roi',
   'write-analysis-code': 'r python script notebook debugging',
-  'build-charts': 'dashboard visualization graph plot',
-  'write-briefs': 'report summary presentation storytelling',
-  'audit-fairness': 'adverse impact discrimination equity pay gap',
-  'protect-privacy': 'gdpr anonymization pii redaction confidentiality',
-  'synthesize-research': 'literature review papers studies'
+  'build-charts': 'hr dashboard visualization visualisation graph plot',
+  'write-briefs': 'report summary presentation storytelling executive briefing',
+  'support-adoption': 'manager coaching adoption',
+  'audit-fairness': 'adverse impact discrimination equity pay gap analysis fairness',
+  'protect-privacy': 'gdpr anonymization anonymisation pii redaction confidentiality',
+  'monitor-ai': 'ai adoption monitoring usage'
 };
 
 function words(text) {
-  return text.toLowerCase().normalize('NFKD').replace(/[̀-ͯ]/g, '').match(/[a-z0-9/]+/g) || [];
+  return text.toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g, '')
+    .replace(/\bo[.* -]net\b/g, 'onet').replace(/\ba\s*\/\s*b\b/g, 'abtest')
+    .match(/[a-z0-9]+/g) || [];
+}
+
+// Keep short terms such as R and HR exact. Match plurals in either direction
+// without turning short word stems into broad matches for unrelated skills.
+function matches(word, term) {
+  if (term.length <= 2) return word === term;
+  return word.startsWith(term) || word + 's' === term ||
+    (word.endsWith('y') && word.slice(0, -1) + 'ies' === term);
 }
 
 // Rank skills whose title, description, verdict or AI use contain every query word.
 export function findSkills(areas, query, limit = 6) {
-  const terms = words(query);
+  const terms = [...new Set(words(query))];
   if (!terms.length) return [];
+  const phrase = terms.join(' ');
   const results = [];
   for (const area of areas) {
     for (const skill of area.skills) {
-      // Title words count most, then the summary and everyday aliases, then the longer text.
-      const fields = [[skill.title, 4], [[skill.verdict, skill.description, aliases[skill.id] || ''].join(' '), 2],
-        [[skill.aiUse, skill.risk, area.title].join(' '), 1]].map(([text, weight]) => [words(text), weight]);
-      const has = (list, term) => list.some(word => term.length <= 2 ? word === term : word.startsWith(term));
+      const vocabulary = words(aliases[skill.id] || '');
+      const fields = [
+        [words(skill.title), 4],
+        [vocabulary, 3],
+        [words([skill.verdict, skill.description].join(' ')), 2],
+        [words([skill.aiUse, skill.risk, area.title].join(' ')), 1]
+      ];
       let score = 0;
       for (const term of terms) {
-        const weight = fields.find(([list]) => has(list, term))?.[1];
+        const weight = fields.find(([list]) => list.some(word => matches(word, term)))?.[1];
         if (!weight) { score = 0; break; }
         score += weight;
       }
-      if (score) results.push({area, skill, score});
+      if (!score) continue;
+      // Prefer exact phrases such as “employee comments” over separate mentions.
+      if (terms.length > 1 && (' ' + vocabulary.join(' ') + ' ').includes(' ' + phrase + ' ')) score += 2;
+      results.push({area, skill, score});
     }
   }
   return results.sort((a, b) => b.score - a.score || a.skill.title.localeCompare(b.skill.title)).slice(0, limit);
@@ -47,27 +74,58 @@ export function findSkills(areas, query, limit = 6) {
 export function createFinder({areas, href}) {
   const input = element('input', {type: 'search', id: 'task-search', autocomplete: 'off', spellcheck: 'false',
     placeholder: 'e.g. SQL, survey items, attrition, bias', 'aria-describedby': 'task-search-count', 'aria-controls': 'task-search-results'});
+  const clear = element('button', {type: 'button', class: 'finder-clear', 'aria-label': 'Clear task search'}, 'Clear');
   const count = element('p', {id: 'task-search-count', class: 'finder-count', role: 'status'});
   const list = element('ul', {id: 'task-search-results', class: 'finder-results'});
   const node = element('div', {class: 'finder', role: 'search'},
-    element('label', {for: 'task-search'}, 'Find a task'), input, count, list);
+    element('label', {for: 'task-search'}, 'Find a task'),
+    element('div', {class: 'finder-field'}, input, clear), count, list);
+  let renderedQuery;
 
   function update() {
     const query = input.value.trim();
-    const matches = findSkills(areas, query);
-    list.replaceChildren(...matches.map(({area, skill}) => element('li', {},
-      element('a', {href: href(skill.id)}, element('strong', {}, skill.title), element('span', {}, area.title + ' · ' + skill.stance)))));
-    list.hidden = !matches.length;
-    count.textContent = !query ? '' : matches.length ? matches.length + (matches.length === 1 ? ' task matches.' : ' tasks match.') :
-      'No task matches. Try another word or choose a work area below.';
+    clear.hidden = !input.value;
+    if (renderedQuery === query) {
+      for (const link of list.querySelectorAll('a')) link.href = href(link.dataset.skill);
+      return;
+    }
+    renderedQuery = query;
+    const hits = findSkills(areas, query, Infinity);
+    list.replaceChildren(...hits.map(({area, skill}) => {
+      const link = element('a', {href: href(skill.id), 'data-skill': skill.id, 'data-search-hit': ''},
+        element('strong', {}, skill.title),
+        element('span', {class: 'finder-area'}, area.title),
+        element('span', {class: 'finder-evidence'}, gradeLabel(skill.grade) + ' · ',
+          element('b', {}, skill.stance)));
+      return element('li', {}, link);
+    }));
+    list.scrollTop = 0;
+    list.hidden = !hits.length;
+    count.textContent = !query ? '' : hits.length ? hits.length + (hits.length === 1 ? ' task matches.' : ' tasks match.') :
+      'No matching tasks. Try a shorter search or clear it to browse the map.';
   }
 
+  function reset() {
+    input.value = '';
+    update();
+  }
+  function clearSearch() {
+    reset();
+    input.focus();
+  }
+  clear.addEventListener('click', clearSearch);
+  node.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && !event.isComposing && input.value) {
+      event.preventDefault();
+      clearSearch();
+    }
+  });
   input.addEventListener('input', update);
   input.addEventListener('keydown', event => {
+    if (event.isComposing) return;
     const first = list.querySelector('a');
     if (event.key === 'Enter' && first) { event.preventDefault(); first.click(); }
     if (event.key === 'ArrowDown' && first) { event.preventDefault(); first.focus(); }
-    if (event.key === 'Escape') { input.value = ''; update(); }
   });
   list.addEventListener('keydown', event => {
     const links = [...list.querySelectorAll('a')];
@@ -76,5 +134,5 @@ export function createFinder({areas, href}) {
     if (event.key === 'ArrowUp') { event.preventDefault(); (index > 0 ? links[index - 1] : input).focus(); }
   });
   update();
-  return {node, reset() { input.value = ''; update(); }};
+  return {node, update, reset};
 }
