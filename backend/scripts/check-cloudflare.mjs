@@ -22,7 +22,7 @@ async function request(path, options = {}) {
   return response.json();
 }
 
-const resultsPath = 'results?version=3';
+const resultsPath = 'results?version=4';
 async function waitForDeployment() {
   // An edge can briefly serve the preceding instrument after Wrangler reports success.
   for (let attempt = 1; attempt <= 5; attempt++) {
@@ -34,12 +34,11 @@ async function waitForDeployment() {
   }
 }
 const before = await waitForDeployment();
-assert.equal(before.version,3);
+assert.equal(before.version,4);
 assert.equal(before.threshold,10);
-const answer = {cases:5, assisted:2, review:'some'};
-const ballot = {version:3, submissionId, ratings:{[skill]:answer}};
+const ballot = {version:4, submissionId, ratings:{[skill]:{used:'yes', outcome:'substantial-fixes'}}};
 const whereReceipt = `WHERE receipt = '${receipt}'`;
-const cleanupSql = 'DELETE FROM case_responses ' + whereReceipt;
+const cleanupSql = 'DELETE FROM poll_responses ' + whereReceipt;
 const cli = ['--yes', 'wrangler@4', 'd1', 'execute', 'DB', '--remote', '--config', 'wrangler.deploy.json'];
 function queryRow(sql) {
   const output = execFileSync('npx', [...cli, '--json', '--command', sql], {encoding:'utf8'});
@@ -58,29 +57,27 @@ try {
   } else {
     assert.deepEqual(await post(), {ok:true});
   }
+  // A visit resends its whole ballot, so a repeat is accepted and replaces nothing else.
   assert.deepEqual(await post(), {ok:true});
-  // Confirm only this smoke ballot. This also verifies a real write when public cohorts are withheld.
-  const stored = queryRow('SELECT ratings, collection_month FROM case_responses ' + whereReceipt);
+  const stored = queryRow('SELECT ratings, policy, collection_month FROM poll_responses ' + whereReceipt);
   assert.deepEqual(JSON.parse(stored.ratings), ballot.ratings);
+  assert.equal(stored.policy, '');
   assert.match(stored.collection_month, /^\d{4}-\d{2}$/);
   const after = await request(resultsPath);
   const observed = after.skills[skill];
   if (observed.state === 'available') {
     assert.ok(observed.n >= 10);
-    // 2/5 is in the 25% to below 50% band.
-    assert.ok(observed.counts[2] >= (before.skills[skill].counts?.[2] ?? 0) + 1);
+    assert.ok(observed.counts.yes >= (before.skills[skill].counts?.yes ?? 0) + 1);
   } else {
     assert.equal(observed.state, 'suppressed');
     assert.equal(observed.n,null);
     assert.equal(observed.counts,null);
   }
-  const filtered = await request(resultsPath + '&teamSize=1');
-  assert.equal(filtered.threshold,20);
+  assert.equal((await request('results?version=3')).version,3);
   assert.equal((await request('results?version=2')).version,2);
-  assert.ok(!Object.hasOwn(await request('results'), 'collectionPeriod'));
-  console.log('Verified the v3 cases and review answer in D1, anonymous results and both earlier questionnaire versions.');
+  console.log('Verified the quick-poll answer in D1, anonymous results and the earlier questionnaire versions.');
 } finally {
   execFileSync('npx', [...cli, '--command', cleanupSql], {stdio:'inherit'});
-  assert.equal(queryRow('SELECT count(*) AS remaining FROM case_responses ' + whereReceipt).remaining,0);
+  assert.equal(queryRow('SELECT count(*) AS remaining FROM poll_responses ' + whereReceipt).remaining,0);
   console.log('Removed this test ballot and verified its absence from D1.');
 }

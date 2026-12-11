@@ -1,4 +1,5 @@
 import {caseSkillIds, caseRatings, insertCaseBallot, caseResults} from './case-survey.js';
+import {pollRatings, pollPolicies, savePollBallot, pollResults} from './poll-survey.js';
 
 const skillIds = [
   'frame-decisions', 'design-measures', 'prioritize-work',
@@ -18,7 +19,7 @@ const profiles = {
 };
 const maxBytes = 2500;
 const reviewLevels = ['none', 'some', 'all'];
-const allowedFields = new Set(['version', 'submissionId', 'ratings', 'review', ...Object.keys(profiles)]);
+const allowedFields = new Set(['version', 'submissionId', 'ratings', 'review', 'policy', ...Object.keys(profiles)]);
 const cors = {
   'Access-Control-Allow-Origin': '*',
   'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
@@ -60,15 +61,19 @@ async function submit(request, db) {
   if (!object(ballot)) return response({error:'Invalid response.'}, 400);
   const version = ballot.version === undefined ? 1 : ballot.version;
   const review = ballot.review === '' ? null : ballot.review ?? null;
-  if (![1, 2, 3].includes(version) || (version !== 2 && Object.hasOwn(ballot, 'review')) ||
+  const profileKeys = Object.keys(profiles).filter(key => Object.hasOwn(ballot, key));
+  if (![1, 2, 3, 4].includes(version) || (version !== 2 && Object.hasOwn(ballot, 'review')) ||
+      (version === 4 ? profileKeys.length > 0 : Object.hasOwn(ballot, 'policy')) ||
+      (version === 4 && ballot.policy !== undefined && ballot.policy !== '' && !pollPolicies.includes(ballot.policy)) ||
       Object.keys(ballot).some(key => !allowedFields.has(key)) ||
       typeof ballot.submissionId !== 'string' ||
       !/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(ballot.submissionId) ||
       !validProfile(ballot) || !object(ballot.ratings) || !Object.keys(ballot.ratings).length) {
     return response({error: 'Choose a valid rating and optional profile values.'}, 400);
   }
-  const normalized = version === 3 ? caseRatings(ballot.ratings, currentSkills) : null;
-  if (version === 3 ? !normalized : !Object.entries(ballot.ratings).every(([id, value]) =>
+  const normalized = version === 3 ? caseRatings(ballot.ratings, currentSkills)
+    : version === 4 ? pollRatings(ballot.ratings, currentSkills) : null;
+  if (version >= 3 ? !normalized || !Object.keys(normalized).length : !Object.entries(ballot.ratings).every(([id, value]) =>
       skillIds.includes(id) && Number.isInteger(value) && value >= 1 && value <= 5)) {
     return response({error:'Invalid skill answer for this questionnaire.'}, 400);
   }
@@ -79,6 +84,10 @@ async function submit(request, db) {
   const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(ballot.submissionId.toLowerCase()));
   const receipt = Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, '0')).join('');
   const month = new Date().toISOString().slice(0, 7);
+  if (version === 4) {
+    const row = await savePollBallot(db, receipt, normalized, ballot.policy, month);
+    return row ? response({ok:true}) : response({error:'This receipt belongs to an earlier questionnaire.'}, 409);
+  }
   const row = version === 3
     ? await insertCaseBallot(db, receipt, ballot, normalized, month)
     : await insertLegacyBallot(db, receipt, ballot, version, review, month);
@@ -91,17 +100,22 @@ async function insertLegacyBallot(db, receipt, ballot, version, review, month) {
   return db.prepare(`
     INSERT INTO responses (receipt, teamSize, companySize, hq, ratings, survey_version, review, collection_month)
     SELECT ?, ?, ?, ?, ?, ?, ?, ? WHERE NOT EXISTS (SELECT 1 FROM case_responses WHERE receipt = ?)
+      AND NOT EXISTS (SELECT 1 FROM poll_responses WHERE receipt = ?)
     ON CONFLICT(receipt) DO UPDATE SET receipt=excluded.receipt
     WHERE responses.ratings=excluded.ratings AND responses.teamSize=excluded.teamSize
       AND responses.companySize=excluded.companySize AND responses.hq=excluded.hq
       AND responses.survey_version=excluded.survey_version AND responses.review IS excluded.review
     RETURNING 1 AS accepted
   `).bind(receipt, ballot.teamSize || '', ballot.companySize || '', ballot.hq || '', ratings,
-    version, review, version === 2 ? month : null, receipt).first();
+    version, review, version === 2 ? month : null, receipt, receipt).first();
 }
 
 async function results(params, db) {
   const {version = '1', ...filters} = Object.fromEntries(params);
+  if (version === '4') {
+    if (Object.keys(filters).length) return response({error:'The quick poll has no result filters.'}, 400);
+    return response(await pollResults(db, currentSkills));
+  }
   if (!['1', '2', '3'].includes(version) || Object.keys(filters).some(key => !Object.hasOwn(profiles, key)) || !validProfile(filters))
     return response({error: 'Invalid survey version or result filter.'}, 400);
   const entries = Object.entries(filters).filter(([, value]) => value);

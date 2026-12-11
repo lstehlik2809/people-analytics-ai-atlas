@@ -6,24 +6,24 @@
 <meta name="description" content="Compare research on generative AI across People Analytics skills. Explore worked pilots, practical checks and a self-selected community snapshot.">
 <meta name="theme-color" content="#142e54">
 <meta property="og:title" content="People Analytics AI Atlas">
-<meta property="og:description" content="Evidence, pilot plans and a community survey for People Analytics practitioners.">
+<meta property="og:description" content="Evidence, pilot plans and a practitioner poll for People Analytics teams.">
 <meta property="og:type" content="website">
 <link rel="canonical" href="https://lstehlik2809.github.io/people-analytics-ai-atlas/">
 <title>People Analytics AI Atlas</title>
 <!-- atlas-assets:start -->
 <link rel="stylesheet" href="assets/build/fonts.34578fb7feb8e6c7.css" data-atlas-source="fonts/fonts.css">
-<link rel="stylesheet" href="assets/build/style.07cbf36ca159057d.css" data-atlas-source="style.css">
-<link rel="stylesheet" href="assets/build/survey.277a0f274ac870cf.css" data-atlas-source="survey.css">
-<link rel="stylesheet" href="assets/build/results.0709bf33d179337c.css" data-atlas-source="results.css">
+<link rel="stylesheet" href="assets/build/style.f82e98fe28a03921.css" data-atlas-source="style.css">
+<link rel="stylesheet" href="assets/build/survey.7cea2fcc7adae594.css" data-atlas-source="survey.css">
+<link rel="stylesheet" href="assets/build/results.c302a5751e952bc2.css" data-atlas-source="results.css">
 <link rel="stylesheet" href="assets/build/print.3a13b67a2cf3db6d.css" media="print" data-atlas-source="print.css">
-<script type="module" src="assets/build/app.4ef61a005bb7692e.js" data-atlas-source="app.js"></script>
+<script type="module" src="assets/build/app.6e4ef75cef6e4dd4.js" data-atlas-source="app.js"></script>
 <!-- atlas-assets:end -->
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
 <header class="top"><div class="wrap top-inner">
 <a class="brand" href="#map"><span class="mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>People Analytics <strong>AI Atlas</strong></a>
-<nav aria-label="Main navigation"><a data-nav="map" href="#map">Skill map</a><a data-nav="survey" href="#survey">Take the survey</a><a data-nav="results" href="#results">Live results</a><a data-nav="methods" href="#methods">Methods</a></nav>
+<nav aria-label="Main navigation"><a data-nav="map" href="#map">Skill map</a><a data-nav="survey" href="#survey">Quick poll</a><a data-nav="results" href="#results">Poll results</a><a data-nav="methods" href="#methods">Methods</a></nav>
 <button type="button" class="theme" id="theme" aria-label="Switch to dark mode">◐ <span>Dark</span></button>
 </div></header>
 <nav id="return-nav" class="return-nav no-print" aria-label="Return navigation" hidden><div class="wrap"><a id="context-return" href="#map"><span aria-hidden="true">←</span> <span id="return-label"></span></a><a id="origin-return" hidden></a></div></nav>
@@ -31,7 +31,7 @@
 <section class="hero"><div class="wrap edition">
 <div><p class="eyebrow">Research snapshot · 11 Dec 2026</p><h1>AI in People Analytics</h1>
 <p class="intro">Find a task, weigh the evidence and choose what to try in your team.</p></div>
-<div class="edition-links"><a href="#results">Community results <span aria-hidden="true">→</span></a><a href="downloads/evidence.csv" download>Evidence table <span aria-hidden="true">↓</span><small>CSV</small></a></div>
+<div class="edition-links"><a href="#results">Poll results <span aria-hidden="true">→</span></a><a href="downloads/evidence.csv" download>Evidence table <span aria-hidden="true">↓</span><small>CSV</small></a></div>
 </div></section>
 <div class="wrap main-body">
 <section id="map" class="page-section">
@@ -45,7 +45,7 @@
   <label class="pilots-toggle"><input type="checkbox" id="overview-pilots"> With a pilot plan</label>
   <a id="matrix-rubric" href="#methods/rubric">How grades work →</a></div>
   <p id="matrix-scope" class="matrix-scope" role="status"></p>
-  <p id="matrix-data-note" class="note"><span id="matrix-data-status"></span> <a id="matrix-results" href="#results">View live survey results →</a></p>
+  <p id="matrix-data-note" class="note"><span id="matrix-data-status"></span> <a id="matrix-results" href="#results">View poll results →</a></p>
   <div class="matrix-scroll" tabindex="0" role="region" aria-label="Sortable skill matrix">
   <table class="skill-matrix"><caption class="sr-only">Detailed comparison of People Analytics skills. Choose a column heading to sort.</caption><thead><tr id="matrix-head"></tr></thead><tbody id="matrix-rows"></tbody></table>
   </div>
@@ -56,20 +56,13 @@
 </div>
 </section>
 <section id="results" class="page-section" hidden>
-<div class="section-head"><div><p class="eyebrow">Self-selected community snapshot</p><h2 tabindex="-1">Live results</h2></div><p>See how practitioners used generative AI in their own recent work. Results are open to every visitor.</p></div>
+<div class="section-head"><div><p class="eyebrow">Self-selected practitioner reports</p><h2 tabindex="-1">Poll results</h2></div><p>How practitioners say generative AI held up the last time they did each task. Results are open to every visitor.</p></div>
 <div id="results-content"></div>
 </section>
 <section id="survey" class="page-section" hidden>
-<div class="section-head"><div><p class="eyebrow">Anonymous community survey</p><h2 tabindex="-1">Your recent work</h2></div><p>Choose a skill you know. Think of the last five times you personally did that work in the past four weeks, or all the times if fewer than five.</p></div>
-<form id="survey-form" class="survey-form">
-<div class="survey-intro"><strong>What counts as using generative AI?</strong><p>Count a case if you used a generative tool to draft, revise, analyze or check part of the work. Include cases where you later corrected its output. You can answer for just one skill.</p></div>
-<fieldset id="survey-questions" class="survey-questions" aria-label="Your response">
-<div id="survey-skills"></div>
-<fieldset class="profile"><legend>About your team <span>Optional</span></legend><p class="note">These categories let readers compare groups. For region, use your organization’s headquarters.</p><div id="survey-profile" class="filters"></div></fieldset>
-</fieldset>
-<details class="survey-privacy"><summary>How are responses kept anonymous?</summary><p>The survey database stores your answers, optional broad profile categories, a collection month and a hash of a random retry code. It contains no names, email addresses, IP addresses or organization identifiers. GitHub and Cloudflare process network traffic to serve the site. Fonts are hosted with the atlas. This tab keeps your latest response and any pending retry.</p></details>
-<div class="submit-row"><button type="submit" class="button primary" id="submit">Submit response</button><span id="survey-status" role="status" tabindex="-1"></span></div>
-</form>
+<div class="section-head"><div><p class="eyebrow">Anonymous practitioner poll</p><h2 tabindex="-1">Quick poll</h2></div><p>Think of the last time you did each task. Two taps per task. Answers save as you go, and you can change them during this visit.</p></div>
+<div id="survey-content" class="survey-form"></div>
+<details class="survey-privacy"><summary>How are answers kept anonymous?</summary><p>The poll stores your answers, an optional answer about your workplace, a collection month and a hash of a random code that lets this browser tab update its own answers. It stores no names, email addresses, IP addresses, organization identifiers or profile details. GitHub and Cloudflare process network traffic to serve the site. Fonts are hosted with the atlas. The random code and your answers stay in this tab’s session storage until you close it.</p></details>
 </section>
 <section id="methods" class="page-section" hidden>
 <div class="section-head"><div><p class="eyebrow">Editorial notes · December 2026</p><h2 tabindex="-1">Methods &amp; sources</h2></div><p>A dated evidence review of how generative AI can assist a PA practitioner. A stronger model, new evaluation or correction can change a recommendation.</p></div>
@@ -87,15 +80,16 @@
 <p id="provenance-scope"></p>
 <table id="provenance-counts" class="provenance-counts"><caption>Developer evaluation by author affiliation</caption><thead><tr><th scope="col">Author affiliation</th><th scope="col">Yes</th><th scope="col">No</th><th scope="col">Total</th></tr></thead><tbody></tbody></table>
 <p>Funding and other interests are reported in the individual publications. Each card links to its authorship and evaluation record.</p></article>
-<article id="method-survey"><h3 tabindex="-1">Who the survey describes</h3><p>Version 3 recruits volunteers through this atlas. Each person reports their own last one to five cases in the previous four weeks. For a skill, a respondent with at least one eligible case contributes one observation, regardless of how many cases they recall. “No cases” and “Unsure” are recorded separately. An unanswered skill is omitted.</p>
-<p>We compute five frequency bands from each person’s assisted and total cases. “Any use” counts respondents with at least one assisted case. “At least half” counts respondents who used assistance in half or more of their cases. The median is an ordered category. The two central categories are shown when they differ.</p>
-<p>Published percentages use at least 10 eligible respondents overall and 20 in any filtered group. Human review uses only respondents who answered that optional question for the skill. Wilson intervals describe the precision of a share under a simple binomial model. They cannot correct self-selection, shared teams or errors in recall. The earlier team-level questionnaires form separate survey waves.</p></article>
+<article id="method-survey"><h3 tabindex="-1">What the quick poll measures</h3><p>Version 4 is a two-tap poll on each skill page and on one page for all skills. It asks about the last time a respondent did the task: “Did you use generative AI?” A “Yes” leads to an optional question on how the output held up. A “No” leads to an optional main reason. “Haven’t done it in the past 3 months” is recorded separately and kept out of the share. Asking about one recent occasion limits recall error and makes skills comparable, because every skill gets the same question.</p>
+<p>Answers from one visit form one anonymous ballot. A visitor can change or add answers until they close the tab. One optional question asks whether they can use generative AI with employee data at work. The poll stores no profile of the respondent or their employer, so results have no group filters.</p>
+<p>“Used AI last time” is the share of respondents who answered “Yes” or “No” and said “Yes”. Each figure needs at least 10 answers, and a follow-up distribution needs 10 answers to that follow-up. Wilson intervals describe the precision of a share under a simple binomial model. They cannot correct self-selection, repeated visits by one person or several people from one team. The poll is practitioner-reported and never changes an evidence grade. Version 3, a case-count questionnaire, received no published responses and closed with this change. Earlier questionnaires remain separate waves in the survey API.</p></article>
 <article id="method-editorial"><h3 tabindex="-1">Editorial responsibility</h3><p>The project is maintained by <a href="https://github.com/lstehlik2809">Ludek Stehlik</a>. Source summaries and grades were prepared with AI assistance. Recommendations, prompts and pilot decision rules are editorial judgments. The linked studies report the empirical findings.</p>
 <p id="interests">The source cards record commercial authorship and developer evaluation separately. The consistency check documents where a second reading of the same evidence led to a different conclusion.</p>
 <p>We aim to revisit the evidence quarterly. An automated quarterly link check flags records for follow-up. Each skill carries the date of its substantive review. Source suggestions and corrections are public GitHub issues.</p><a href="https://github.com/lstehlik2809/people-analytics-ai-atlas/issues/new?template=source.yml">Suggest a source or report a correction →</a></article>
 <article id="method-history"><h3 tabindex="-1">Downloads &amp; release history</h3><p>Download a row per source and skill, or use the versioned JSON and its schema to reproduce the map. Each skill also has a printable profile, a downloadable checklist and, where available, an editable pilot worksheet.</p>
 <div class="release-links"><a href="downloads/evidence.csv" download>Evidence table (CSV)</a><a href="https://github.com/lstehlik2809/people-analytics-ai-atlas/blob/atlas-2026-12-11-v3.2/evidence.json">Versioned evidence (JSON)</a><a href="downloads/evidence.schema.json">Data schema</a><a href="skills/">Printable skill directory</a></div>
-<dl class="rubric"><dt>11 Dec 2026 · Workflow and navigation update</dt><dd>The workflow shows the evidence grade for each skill across six work areas. Open an area for verdicts and recommendations, then follow a skill to its pilot or checklist. The comparison table adds survey shares once a skill reaches the publication threshold. Named links lead back from a survey, result, pilot or grading method to the skill that opened it.</dd>
+<dl class="rubric"><dt>11 Dec 2026 · Quick poll</dt><dd>The case-count survey became a two-tap poll on each skill page: did you use generative AI the last time you did this task, and how did it hold up? After an answer, the poll offers two or three related skills, so one visit can compare several tasks. Poll results show the share of respondents who used AI for each skill, how the output held up and the main reason for not using it. The comparison table now shows “Used AI last time”. <a href="#methods/survey">What the quick poll measures →</a></dd>
+<dt>11 Dec 2026 · Workflow and navigation update</dt><dd>The workflow shows the evidence grade for each skill across six work areas. Open an area for verdicts and recommendations, then follow a skill to its pilot or checklist. The comparison table adds survey shares once a skill reaches the publication threshold. Named links lead back from a survey, result, pilot or grading method to the skill that opened it.</dd>
 <dt>11 Dec 2026 · Edition 3.2</dt><dd><em>Measure AI use and impact</em> returned to No direct evidence. Anthropic describes its task-success classifier check without reporting how often its labels matched the researcher’s. The card now documents observed use. The Edition 3.1 consistency check now reports unweighted Cohen’s κ, the direction of disagreements and the editor’s decisions. <a href="reviews/2026-12-11-grades/#edition-3-2">Read the correction and original decision →</a></dd>
 <dt>11 Dec 2026 · Edition 3.1</dt><dd>Job mapping moved from B to C. Measuring AI use and impact moved from No direct evidence to C for classifying interaction logs. Decision framing and portfolio prioritization retained No direct evidence. All 54 source cards began distinguishing vendor authorship from developer evaluation.
 <p>This edition clarified when developer-led studies can support B. For <em>Design survey items</em>, three teams tested their generated items against answers supplied by respondents. Those answers provide evidence of item performance even though the developers ran each evaluation. The skill retained B for drafting candidate items for testing. A still requires independent corroboration. <a href="skills/design-surveys/">See the three studies →</a></p><a href="reviews/2026-12-11-grades/#decisions">Read the Edition 3.1 decisions →</a></dd>
@@ -103,5 +97,5 @@
 </div></section>
 </div></main>
 <footer><div class="wrap"><span>People Analytics AI Atlas</span><a href="#methods/editorial">Editorial notes and corrections →</a></div></footer>
-<noscript><p class="wrap"><a href="skills/">Browse the printable skill directory and sources</a>. The live survey and interactive filters require JavaScript.</p></noscript>
+<noscript><p class="wrap"><a href="skills/">Browse the printable skill directory and sources</a>. The quick poll and interactive views require JavaScript.</p></noscript>
 </body></html>

@@ -1,7 +1,7 @@
 import {element, externalLink, paragraph} from './ui.js';
 import {createMap} from './map.js';
 import {mapView, readRoute, routeHash} from './routes.js';
-import {createSurvey, profiles, scale} from './survey.js';
+import {createSurvey, profiles} from './survey.js';
 import {createResults} from './results.js';
 import {surveyApi} from './survey-data.js';
 
@@ -35,16 +35,8 @@ async function start() {
   }
 
   const map = createMap({areas, index, navigate, api: surveyApi});
-  const survey = createSurvey({
-    form: $('#survey-form'), areas, api: surveyApi,
-    onAccepted: (skillId, context) => {
-      if (route.page === 'survey') navigate('results', skillId, context);
-    }
-  });
-  const results = createResults({
-    container: $('#results-content'), areas, api: surveyApi, profiles, scale,
-    getReceipt: survey.getReceipt, navigate
-  });
+  const survey = createSurvey({container: $('#survey-content'), areas, api: surveyApi});
+  const results = createResults({container: $('#results-content'), areas, api: surveyApi, navigate});
 
   $('#frameworks').append(...frameworks.map(item => element('div', {class: 'source'},
     externalLink(item.title + ' · ' + item.year, item.url), paragraph(item.note, 'note'))));
@@ -69,7 +61,7 @@ async function start() {
 
   function routeTarget() {
     if (route.skillId && activeSection() === 'map') return $('#skill-title');
-    if (route.skillId && route.page === 'survey') return document.getElementById('rate-' + route.skillId);
+    if (route.skillId && route.page === 'survey' && document.getElementById('rate-' + route.skillId)) return document.getElementById('rate-' + route.skillId);
     if (route.page === 'methods' && route.section) return $('#method-' + route.section + ' h3');
     return document.getElementById(activeSection()).querySelector('h2');
   }
@@ -102,8 +94,8 @@ async function start() {
       const area = areas.find(item => item.id === context.stage);
       label = title || (mapView(context) === 'matrix' ? 'comparison table' : area?.title || 'skill workflow');
     } else if (page === 'pilot') label = title + ' pilot';
-    else if (page === 'results') label = title ? 'results for ' + title : 'results for all skills';
-    else label = title ? 'survey for ' + title : 'the survey';
+    else if (page === 'results') label = title ? 'poll results for ' + title : 'poll results for all skills';
+    else label = title ? 'quick poll for ' + title : 'the quick poll';
     $('#return-label').textContent = 'Back to ' + label;
     $('#context-return').href = routeHash(page, id, context);
     // A numeric cell or a pilot can send a visitor straight to another view of a skill.
@@ -144,7 +136,7 @@ async function start() {
     else if (section === 'results') results.show(route);
 
     const selected = index.get(route.skillId)?.skill.title;
-    const sectionName = {map: 'Skill map', results: 'Live results', survey: 'Your recent work', methods: 'Methods', pilot: 'Feasibility pilot'}[route.page];
+    const sectionName = {map: 'Skill map', results: 'Poll results', survey: 'Quick poll', methods: 'Methods', pilot: 'Feasibility pilot'}[route.page];
     document.title = [selected, sectionName, 'People Analytics AI Atlas'].filter(Boolean).join(' · ');
 
     // Keep an active filter or comparison control in view when the results route updates.

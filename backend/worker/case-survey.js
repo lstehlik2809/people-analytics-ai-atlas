@@ -42,12 +42,13 @@ export async function insertCaseBallot(db, receipt, ballot, ratings, month) {
   return db.prepare(`
     INSERT INTO case_responses (receipt, teamSize, companySize, hq, ratings, collection_month)
     SELECT ?, ?, ?, ?, ?, ? WHERE NOT EXISTS (SELECT 1 FROM responses WHERE receipt = ?)
+      AND NOT EXISTS (SELECT 1 FROM poll_responses WHERE receipt = ?)
     ON CONFLICT(receipt) DO UPDATE SET receipt=excluded.receipt
     WHERE case_responses.ratings=excluded.ratings AND case_responses.teamSize=excluded.teamSize
       AND case_responses.companySize=excluded.companySize AND case_responses.hq=excluded.hq
     RETURNING 1 AS accepted
   `).bind(receipt, ballot.teamSize || '', ballot.companySize || '', ballot.hq || '',
-    JSON.stringify(ratings), month, receipt).first();
+    JSON.stringify(ratings), month, receipt, receipt).first();
 }
 
 function disclosure(n, threshold) {
