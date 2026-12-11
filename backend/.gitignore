@@ -1,1 +1,4 @@
 dist/
+
+wrangler.deploy.json
+.wrangler/
