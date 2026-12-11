@@ -1,3 +1,5 @@
+import {caseSkillIds, caseRatings, insertCaseBallot, caseResults} from './case-survey.js';
+
 const skillIds = [
   'frame-decisions', 'design-measures', 'prioritize-work',
   'query-hr-data', 'harmonize-jobs', 'validate-data',
@@ -6,6 +8,8 @@ const skillIds = [
   'build-charts', 'write-briefs', 'support-adoption',
   'audit-fairness', 'protect-privacy', 'monitor-ai'
 ];
+
+const currentSkills = caseSkillIds(skillIds);
 
 const profiles = {
   teamSize: ['1', '2-5', '6-15', '16+'],
@@ -56,14 +60,17 @@ async function submit(request, db) {
   if (!object(ballot)) return response({error:'Invalid response.'}, 400);
   const version = ballot.version === undefined ? 1 : ballot.version;
   const review = ballot.review === '' ? null : ballot.review ?? null;
-  if (![1, 2].includes(version) || (version === 1 && Object.hasOwn(ballot, 'review')) ||
+  if (![1, 2, 3].includes(version) || (version !== 2 && Object.hasOwn(ballot, 'review')) ||
       Object.keys(ballot).some(key => !allowedFields.has(key)) ||
       typeof ballot.submissionId !== 'string' ||
       !/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(ballot.submissionId) ||
-      !validProfile(ballot) || !object(ballot.ratings) || !Object.keys(ballot.ratings).length ||
-      !Object.entries(ballot.ratings).every(([id, value]) => skillIds.includes(id) &&
-        Number.isInteger(value) && value >= 1 && value <= 5)) {
+      !validProfile(ballot) || !object(ballot.ratings) || !Object.keys(ballot.ratings).length) {
     return response({error: 'Choose a valid rating and optional profile values.'}, 400);
+  }
+  const normalized = version === 3 ? caseRatings(ballot.ratings, currentSkills) : null;
+  if (version === 3 ? !normalized : !Object.entries(ballot.ratings).every(([id, value]) =>
+      skillIds.includes(id) && Number.isInteger(value) && value >= 1 && value <= 5)) {
+    return response({error:'Invalid skill answer for this questionnaire.'}, 400);
   }
   if (review !== null &&
       (!reviewLevels.includes(review) || !Object.values(ballot.ratings).some(value => value > 1))) {
@@ -71,26 +78,34 @@ async function submit(request, db) {
   }
   const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(ballot.submissionId.toLowerCase()));
   const receipt = Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, '0')).join('');
+  const month = new Date().toISOString().slice(0, 7);
+  const row = version === 3
+    ? await insertCaseBallot(db, receipt, ballot, normalized, month)
+    : await insertLegacyBallot(db, receipt, ballot, version, review, month);
+  return row ? response({ok:true}) : response({error:'This response has already been submitted with different answers.'}, 409);
+}
+
+async function insertLegacyBallot(db, receipt, ballot, version, review, month) {
   const ratings = JSON.stringify(Object.fromEntries(skillIds.filter(id => id in ballot.ratings).map(id => [id, ballot.ratings[id]])));
   // A replay of the same request succeeds. Reusing the receipt with different answers cannot replace a ballot.
-  const row = await db.prepare(`
+  return db.prepare(`
     INSERT INTO responses (receipt, teamSize, companySize, hq, ratings, survey_version, review, collection_month)
-    VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+    SELECT ?, ?, ?, ?, ?, ?, ?, ? WHERE NOT EXISTS (SELECT 1 FROM case_responses WHERE receipt = ?)
     ON CONFLICT(receipt) DO UPDATE SET receipt=excluded.receipt
     WHERE responses.ratings=excluded.ratings AND responses.teamSize=excluded.teamSize
       AND responses.companySize=excluded.companySize AND responses.hq=excluded.hq
       AND responses.survey_version=excluded.survey_version AND responses.review IS excluded.review
     RETURNING 1 AS accepted
   `).bind(receipt, ballot.teamSize || '', ballot.companySize || '', ballot.hq || '', ratings,
-    version, review, version === 2 ? new Date().toISOString().slice(0, 7) : null).first();
-  return row ? response({ok:true}) : response({error:'This response has already been submitted with different answers.'}, 409);
+    version, review, version === 2 ? month : null, receipt).first();
 }
 
 async function results(params, db) {
   const {version = '1', ...filters} = Object.fromEntries(params);
-  if (!['1', '2'].includes(version) || Object.keys(filters).some(key => !Object.hasOwn(profiles, key)) || !validProfile(filters))
+  if (!['1', '2', '3'].includes(version) || Object.keys(filters).some(key => !Object.hasOwn(profiles, key)) || !validProfile(filters))
     return response({error: 'Invalid survey version or result filter.'}, 400);
   const entries = Object.entries(filters).filter(([, value]) => value);
+  if (version === '3') return response(await caseResults(db, entries, currentSkills));
   const threshold = entries.length ? 5 : 1;
   const conditions = ['r.survey_version = ?', ...entries.map(([key]) => 'r.' + key + ' = ?')];
   const where = 'WHERE ' + conditions.join(' AND ');
@@ -153,8 +168,14 @@ export default {
     try {
       if (request.method === 'GET' && url.pathname === '/api/results')
         return await results(url.searchParams, env.DB);
-      if (request.method === 'POST' && url.pathname === '/api/responses')
+      if (request.method === 'POST' && url.pathname === '/api/responses') {
+        const {success} = await env.SURVEY_WRITE_LIMIT.limit({key:'public-survey-writes'});
+        if (!success) {
+          return Response.json({error:'Too many submissions. Please retry in one minute.'},
+            {status:429, headers:{...cors, 'Retry-After':'60'}});
+        }
         return await submit(request, env.DB);
+      }
       return response({error:'Unsupported method.'}, 405);
     } catch { return response({error:'Survey storage is temporarily unavailable.'}, 503); }
   }

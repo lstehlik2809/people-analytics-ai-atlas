@@ -15,6 +15,13 @@
       "when": 1796977000000,
       "tag": "0001_survey_versions",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "6",
+      "when": 1796979600000,
+      "tag": "0002_case_responses",
+      "breakpoints": true
     }
   ]
 }

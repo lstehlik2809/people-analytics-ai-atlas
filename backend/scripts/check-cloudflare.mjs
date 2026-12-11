@@ -7,7 +7,7 @@ const deployment = await readFile(process.argv[2], 'utf8');
 const api = deployment.match(/https:\/\/people-analytics-ai-atlas-survey\.[a-z0-9-]+\.workers\.dev\b/)?.[0];
 assert.ok(api, 'Wrangler did not report a workers.dev URL.');
 const origin = 'https://lstehlik2809.github.io';
-const skill = 'frame-decisions';
+const skill = 'write-analysis-code';
 const submissionId = randomUUID();
 const receipt = createHash('sha256').update(submissionId).digest('hex');
 
@@ -22,14 +22,21 @@ async function request(path, options = {}) {
   return response.json();
 }
 
-const resultsPath = 'results?version=2';
+const resultsPath = 'results?version=3';
 const before = await request(resultsPath);
-assert.equal(before.version, 2);
-assert.equal(before.threshold, 1);
-const monthPattern = /^\d{4}-(0[1-9]|1[012])$/;
-const ballot = {version:2, submissionId, ratings:{[skill]:4}, review:'some'};
-const cleanupSql = `DELETE FROM responses WHERE receipt = '${receipt}' AND survey_version = 2`;
-// Persist the exact deletion command in the deployment log for recovery after a runner interruption.
+assert.equal(before.version,3);
+assert.equal(before.threshold,10);
+const answer = {cases:5, assisted:2, review:'some'};
+const ballot = {version:3, submissionId, ratings:{[skill]:answer}};
+const whereReceipt = `WHERE receipt = '${receipt}'`;
+const cleanupSql = 'DELETE FROM case_responses ' + whereReceipt;
+const cli = ['--yes', 'wrangler@4', 'd1', 'execute', 'DB', '--remote', '--config', 'wrangler.deploy.json'];
+function queryRow(sql) {
+  const output = execFileSync('npx', [...cli, '--json', '--command', sql], {encoding:'utf8'});
+  return JSON.parse(output)[0].results[0];
+}
+
+// Keep the one-record recovery command in the deployment log in case the runner is interrupted.
 console.log('Deployment test cleanup SQL:', cleanupSql);
 try {
   const post = () => request('responses', {
@@ -37,28 +44,33 @@ try {
   });
   if (process.env.VERIFY_PUBLISHED_FORM === 'true') {
     const {checkPagesVote} = await import('./check-pages-vote.mjs');
-    await checkPagesVote(api, ballot, before);
+    await checkPagesVote(api, ballot);
   } else {
     assert.deepEqual(await post(), {ok:true});
   }
   assert.deepEqual(await post(), {ok:true});
+  // Confirm only this smoke ballot. This also verifies a real write when public cohorts are withheld.
+  const stored = queryRow('SELECT ratings, collection_month FROM case_responses ' + whereReceipt);
+  assert.deepEqual(JSON.parse(stored.ratings), ballot.ratings);
+  assert.match(stored.collection_month, /^\d{4}-\d{2}$/);
   const after = await request(resultsPath);
-  const oldCount = before.skills[skill].counts?.[3] ?? 0;
-  // Real visitors can submit concurrently with the smoke check.
-  assert.ok(after.skills[skill].counts[3] >= oldCount + 1);
-  assert.match(after.collectionPeriod.first, monthPattern);
-  assert.match(after.collectionPeriod.last, monthPattern);
-  assert.ok(['suppressed','available'].includes(after.review.state));
+  const observed = after.skills[skill];
+  if (observed.state === 'available') {
+    assert.ok(observed.n >= 10);
+    // 2/5 is in the 25% to below 50% band.
+    assert.ok(observed.counts[2] >= (before.skills[skill].counts?.[2] ?? 0) + 1);
+  } else {
+    assert.equal(observed.state, 'suppressed');
+    assert.equal(observed.n,null);
+    assert.equal(observed.counts,null);
+  }
   const filtered = await request(resultsPath + '&teamSize=1');
-  assert.equal(filtered.threshold, 5);
+  assert.equal(filtered.threshold,20);
+  assert.equal((await request('results?version=2')).version,2);
   assert.ok(!Object.hasOwn(await request('results'), 'collectionPeriod'));
-  console.log('The live API accepted a v2 ballot and its retry, and served both instrument versions.');
+  console.log('Verified the v3 cases and review answer in D1, anonymous results and both earlier questionnaire versions.');
 } finally {
-  // Scope cleanup to this one private retry receipt. Unrelated ballots can arrive throughout.
-  const cli = ['--yes', 'wrangler@4', 'd1', 'execute', 'DB', '--remote', '--config', 'wrangler.deploy.json'];
   execFileSync('npx', [...cli, '--command', cleanupSql], {stdio:'inherit'});
-  const check = `SELECT count(*) AS remaining FROM responses WHERE receipt = '${receipt}' AND survey_version = 2`;
-  const result = JSON.parse(execFileSync('npx', [...cli, '--json', '--command', check], {encoding:'utf8'}));
-  assert.equal(result[0].results[0].remaining, 0);
-  console.log('Verified removal of the deployment test ballot in D1.');
+  assert.equal(queryRow('SELECT count(*) AS remaining FROM case_responses ' + whereReceipt).remaining,0);
+  console.log('Removed this test ballot and verified its absence from D1.');
 }

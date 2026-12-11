@@ -4,12 +4,14 @@ import {DatabaseSync} from 'node:sqlite';
 import {readFileSync} from 'node:fs';
 import worker from '../worker/index.js';
 
-function setup(seedLegacy = () => {}) {
+function setup(seedLegacy = () => {}, limiter = {limit: async () => ({success:true})}) {
   const sqlite = new DatabaseSync(':memory:');
   sqlite.exec(readFileSync(new URL('../drizzle/0000_responses.sql', import.meta.url), 'utf8'));
   seedLegacy(sqlite);
   sqlite.exec(readFileSync(new URL('../drizzle/0001_survey_versions.sql', import.meta.url), 'utf8'));
+  sqlite.exec(readFileSync(new URL('../drizzle/0002_case_responses.sql', import.meta.url), 'utf8'));
   const env = {
+    SURVEY_WRITE_LIMIT: limiter,
     DB: {
       batch: queries => Promise.all(queries.map(query => query.all())),
       prepare(sql) {
@@ -124,5 +126,119 @@ test('team-wide review denominator includes only eligible respondents who answer
   for (const version of [3,'2',null]) assert.equal((await post(mixed, {version})).status, 400);
   assert.equal((await post(mixed,{version:1,review:'all'})).status, 400);
   assert.equal((await post(mixed,{collectionMonth:'1990-01'})).status, 400);
-  assert.equal((await api('results?version=3')).status, 400);
+  assert.equal((await api('results?version=99')).status, 400);
+});
+
+test('v3 validates the last five cases and keeps per-skill statuses and reviews distinct', async () => {
+  const api = setup();
+  const id = 'analyze-interviews';
+  const base = {version:3, submissionId:crypto.randomUUID()};
+  const post = (answer, extra = {}) => api('responses', {...base, ratings:{[id]:answer}, ...extra});
+  for (const invalid of [3, {}, {status:'skip'}, {status:'unsure',cases:1}, {cases:6, assisted:0},
+    {cases:0,assisted:0}, {cases:2,assisted:3}, {cases:3,assisted:-1}, {cases:2,assisted:1.5},
+    {cases:2,assisted:1,review:'some'}, {cases:3,assisted:0,review:'none'},
+    {cases:1,assisted:1,review:'never'}, {cases:2,assisted:1,email:'anything'}]) {
+    assert.equal((await post(invalid)).status, 400);
+  }
+  assert.equal((await post({status:'no-cases'},{review:'all'})).status, 400);
+  assert.equal((await post({status:'unsure'},{version:2})).status, 400);
+  assert.equal((await post({cases:5, assisted:2, review:'some'})).status, 200);
+  assert.equal((await post({review:'some', assisted:2, cases:5})).status, 200);
+  assert.equal((await post({assisted:2,cases:5})).status, 409);
+  assert.equal((await post({status:'unsure'})).status, 409);
+  assert.equal((await api('responses', {...base, version:2, ratings:{'write-briefs':3}})).status, 409);
+  const old = {submissionId:crypto.randomUUID(), ratings:{'write-briefs':4}};
+  assert.equal((await api('responses', old)).status, 200);
+  assert.equal((await api('responses', {...old, version:3,ratings:{[id]:{status:'no-cases'}}})).status, 409);
+  assert.equal((await api('responses', {...old, version:2,ratings:{[id]:2}})).status, 400);
+  assert.equal((await post({status:'no-cases'}, {ratings:{unknown:{status:'no-cases'}}})).status, 400);
+});
+
+test('v3 releases eligible cases, participation, review and months at independent thresholds', async () => {
+  const api = setup();
+  const id = 'write-analysis-code';
+  const get = async (filters='') => (await api('results?version=3' + filters)).json();
+  const post = async answer => {
+    const res = await api('responses', {version:3,submissionId:crypto.randomUUID(),teamSize:'2-5',
+      ratings:{[id]:answer,'document-data':{status:'unsure'}}});
+    assert.equal(res.status, 200);
+  };
+  const blank = await get();
+  assert.equal(Object.keys(blank.skills).length, 22);
+  assert.deepEqual(blank.submissions, {state:'empty',n:0});
+  assert.equal(blank.skills[id].state, 'empty');
+  // Exercise all five bands and the exact 25%, 50%, and 75% cut points.
+  for (const [cases, assisted] of [[5,0],[5,1],[4,1],[4,2],[4,3]]) {
+    for (let i=0; i<2; i++) await post({cases, assisted,...(assisted ? {review:'all'} : {})});
+  }
+  const main = await get();
+  assert.deepEqual(main.skills[id].counts, [2,2,2,2,2]);
+  assert.deepEqual(main.skills[id].review, {state:'suppressed',n:null,counts:null});
+  assert.deepEqual(main.skills[id].participation.counts, {eligible:10,'no-cases':0,unsure:0});
+  assert.equal(main.submissions.n,10);
+  assert.match(main.collectionPeriod.first, /^\d{4}-\d{2}$/);
+  const small = await get('&teamSize=2-5');
+  assert.equal(small.threshold,20);
+  assert.deepEqual(small.submissions,{state:'suppressed',n:null});
+  assert.deepEqual(small.collectionPeriod,{first:null,last:null});
+  assert.equal(small.skills[id].n,null);
+  assert.equal(small.skills['document-data'].state, 'empty');
+  assert.deepEqual(small.skills['document-data'].participation,{state:'suppressed',n:null,counts:null});
+  for (let i=0; i<6; i++) await post({status:'no-cases'});
+  for (let i=0; i<4; i++) await post({status:'unsure'});
+  const cohort = await get('&teamSize=2-5');
+  assert.equal(cohort.skills[id].state,'suppressed');
+  assert.equal(cohort.skills[id].counts,null);
+  assert.deepEqual(cohort.skills[id].participation,{state:'suppressed',n:null,counts:null});
+  assert.equal(cohort.skills['document-data'].participation.counts.unsure,20);
+  assert.equal(cohort.submissions.n,20);
+  for (let i=0; i<12; i++) await post({cases:2,assisted:2,review:'some'});
+  const available = await get('&teamSize=2-5');
+  assert.deepEqual(available.skills[id].counts,[2,2,2,2,14]);
+  assert.deepEqual(available.skills[id].review,{state:'available',n:20,counts:{none:0,some:12,all:8}});
+  assert.equal((await get('&hq=asia')).skills[id].state, 'empty');
+  const legacy = await (await api('results?version=2')).json();
+  assert.equal(Object.keys(legacy.skills).length,18);
+  assert.equal(legacy.skills['frame-decisions'].state,'empty');
+});
+
+test('write bursts are limited by a shared route key without using visitor identity', async () => {
+  const keys=[];
+  const api=setup(undefined,{limit: async ({key}) => {
+    keys.push(key);
+    return {success:false};
+  }});
+  const result=await api('responses',{version:3, submissionId:crypto.randomUUID(),ratings:{'write-briefs':{status:'unsure'}}});
+  assert.equal(result.status,429);
+  assert.equal(result.headers.get('Retry-After'),'60');
+  assert.equal((await api('results?version=3')).status,200);
+  assert.deepEqual(keys,['public-survey-writes']);
+});
+
+test('participation cannot disclose a withheld usage denominator in either cohort', async () => {
+  const api = setup();
+  const id = 'write-briefs';
+  const tally = async query => (await (await api('results?version=3' + query)).json()).skills[id];
+  const add = async answer => {
+    const res = await api('responses',{version:3, submissionId:crypto.randomUUID(),teamSize:'1',ratings:{[id]:answer}});
+    assert.equal(res.status,200);
+  };
+  const hidden = {state:'suppressed',n:null,counts:null};
+  // Twenty status-only ballots can publish participation with a genuinely empty usage distribution.
+  for (let i=0; i<20; i++) await add({status:'no-cases'});
+  for (const filters of ['', '&teamSize=1']) {
+    const item = await tally(filters);
+    assert.deepEqual(item.counts,null);
+    assert.equal(item.state,'empty');
+    assert.deepEqual(item.participation,{state:'available',n:20,counts:{eligible:0,'no-cases':20,unsure:0}});
+  }
+  await add({cases:1,assisted:0});
+  for (const filters of ['', '&teamSize=1']) {
+    const item=await tally(filters);
+    assert.equal(item.state,'suppressed');
+    assert.deepEqual(item.participation,hidden);
+  }
+  for (let i=1; i<10; i++) await add({cases:1,assisted:0});
+  assert.equal((await tally('')).participation.counts.eligible,10);
+  assert.deepEqual((await tally('&teamSize=1')).participation,hidden);
 });

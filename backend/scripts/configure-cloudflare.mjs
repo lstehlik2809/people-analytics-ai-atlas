@@ -30,6 +30,11 @@ await writeFile('wrangler.deploy.json', JSON.stringify({
   compatibility_date: '2026-06-01',
   account_id: account,
   workers_dev: true,
+  ratelimits: [{
+    name: 'SURVEY_WRITE_LIMIT',
+    namespace_id: '719033',
+    simple: {limit: 30, period: 60}
+  }],
   d1_databases: [{
     binding: 'DB',
     database_name: name,
