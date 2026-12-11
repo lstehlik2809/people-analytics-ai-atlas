@@ -2,6 +2,8 @@
 
 Version 4 is the current questionnaire: a quick poll about the last time the respondent did each task. A skill answer is `{used:'yes', outcome?}`, `{used:'no', reason?}` or `{used:'not-recent'}`. An optional `policy` answer records whether the respondent can use generative AI with employee data at work. A v4 ballot goes into `poll_responses`. Unlike earlier versions, the same random code may resend a changed or extended ballot during one visit, and the newest ballot replaces the earlier one. A code already used by an earlier questionnaire yields HTTP 409. v4 ballots carry no profile fields.
 
+Edition 4.0 adds five optional skills to the same v4 poll. Existing ballots still count for the skills they answered. The new questions start empty. The JSON ratings column needs no migration. [The skill lists](worker/skills.js) keep the 18 skills in v1 and v2, the 22 in v3 and the 27 in v4 separate.
+
 `GET /api/results?version=4` takes no filters. Each skill reports the yes/no usage counts, the outcome and reason follow-ups with their own denominators, and the number of “not recent” answers. Every distribution is published at 10 answers. “Not recent” is published only beside a published usage share. The response also includes the ballot count, collection months and the workplace-policy distribution.
 
 The sections below describe version 3, which is closed to new answers in the atlas but still served by the API.
@@ -14,4 +16,6 @@ A v3 ballot goes into the D1 table `case_responses`. The table stores answers, o
 
 The production Worker asks Cloudflare’s native rate limiter before processing each POST. The binding uses a single route key shared by callers and a limit of 60 POSTs per minute at each edge location. Cloudflare’s counters are approximate and local to an edge. A rejected request receives HTTP 429 and a 60-second retry instruction. A busy location can therefore delay legitimate responses. The limiter does not identify individuals, prevent distributed repeated voting or establish unique survey participants. The Worker does not read or record IP addresses for this purpose. [Cloudflare rate limiting](https://developers.cloudflare.com/workers/runtime-apis/bindings/rate-limit/)
 
-Use Node 24 and run `npm test`. The deployment workflow applies D1 migrations before publishing the Worker with its rate-limit binding. Its smoke check submits one v4 ballot, verifies the stored answer and resend, checks public disclosure, and deletes that exact test receipt. If a runner is interrupted after the write, the logged cleanup SQL identifies only its test ballot.
+Use Node 24 and run `npm test`. The deployment workflow applies D1 migrations before publishing the Worker with its rate-limit binding. The default smoke check reads the public results for all four questionnaires and verifies the skill lists. Deploy the Worker before publishing new questions on Pages. Refresh the snapshot once the Worker and `evidence.json` agree on the skill IDs.
+
+Enabling `verify_pages` also submits one v4 ballot through the published form, verifies the stored answer and resend, checks public disclosure, and deletes that exact test receipt. If a runner is interrupted after the write, the logged cleanup SQL identifies only its test ballot.

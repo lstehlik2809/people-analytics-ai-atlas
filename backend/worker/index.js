@@ -1,16 +1,6 @@
-import {caseSkillIds, caseRatings, insertCaseBallot, caseResults} from './case-survey.js';
+import {legacySkills, caseSkills, pollSkills} from './skills.js';
+import {caseRatings, insertCaseBallot, caseResults} from './case-survey.js';
 import {pollRatings, pollPolicies, savePollBallot, pollResults} from './poll-survey.js';
-
-const skillIds = [
-  'frame-decisions', 'design-measures', 'prioritize-work',
-  'query-hr-data', 'harmonize-jobs', 'validate-data',
-  'design-surveys', 'code-comments', 'interpret-feedback',
-  'forecast-demand', 'evaluate-selection', 'estimate-impact',
-  'build-charts', 'write-briefs', 'support-adoption',
-  'audit-fairness', 'protect-privacy', 'monitor-ai'
-];
-
-const currentSkills = caseSkillIds(skillIds);
 
 const profiles = {
   teamSize: ['1', '2-5', '6-15', '16+'],
@@ -71,10 +61,10 @@ async function submit(request, db) {
       !validProfile(ballot) || !object(ballot.ratings) || !Object.keys(ballot.ratings).length) {
     return response({error: 'Choose a valid rating and optional profile values.'}, 400);
   }
-  const normalized = version === 3 ? caseRatings(ballot.ratings, currentSkills)
-    : version === 4 ? pollRatings(ballot.ratings, currentSkills) : null;
+  const normalized = version === 3 ? caseRatings(ballot.ratings, caseSkills)
+    : version === 4 ? pollRatings(ballot.ratings, pollSkills) : null;
   if (version >= 3 ? !normalized || !Object.keys(normalized).length : !Object.entries(ballot.ratings).every(([id, value]) =>
-      skillIds.includes(id) && Number.isInteger(value) && value >= 1 && value <= 5)) {
+      legacySkills.includes(id) && Number.isInteger(value) && value >= 1 && value <= 5)) {
     return response({error:'Invalid skill answer for this questionnaire.'}, 400);
   }
   if (review !== null &&
@@ -95,7 +85,7 @@ async function submit(request, db) {
 }
 
 async function insertLegacyBallot(db, receipt, ballot, version, review, month) {
-  const ratings = JSON.stringify(Object.fromEntries(skillIds.filter(id => id in ballot.ratings).map(id => [id, ballot.ratings[id]])));
+  const ratings = JSON.stringify(Object.fromEntries(legacySkills.filter(id => id in ballot.ratings).map(id => [id, ballot.ratings[id]])));
   // A replay of the same request succeeds. Reusing the receipt with different answers cannot replace a ballot.
   return db.prepare(`
     INSERT INTO responses (receipt, teamSize, companySize, hq, ratings, survey_version, review, collection_month)
@@ -114,12 +104,12 @@ async function results(params, db) {
   const {version = '1', ...filters} = Object.fromEntries(params);
   if (version === '4') {
     if (Object.keys(filters).length) return response({error:'The quick poll has no result filters.'}, 400);
-    return response(await pollResults(db, currentSkills));
+    return response(await pollResults(db, pollSkills));
   }
   if (!['1', '2', '3'].includes(version) || Object.keys(filters).some(key => !Object.hasOwn(profiles, key)) || !validProfile(filters))
     return response({error: 'Invalid survey version or result filter.'}, 400);
   const entries = Object.entries(filters).filter(([, value]) => value);
-  if (version === '3') return response(await caseResults(db, entries, currentSkills));
+  if (version === '3') return response(await caseResults(db, entries, caseSkills));
   const threshold = entries.length ? 5 : 1;
   const conditions = ['r.survey_version = ?', ...entries.map(([key]) => 'r.' + key + ' = ?')];
   const where = 'WHERE ' + conditions.join(' AND ');
@@ -143,7 +133,7 @@ async function results(params, db) {
   const [scores, summary] = await db.batch(queries);
   const rows = scores.results;
   const skills = {};
-  for (const id of skillIds) skills[id] = {state:'empty', n:0, counts:[0,0,0,0,0]};
+  for (const id of legacySkills) skills[id] = {state:'empty', n:0, counts:[0,0,0,0,0]};
   for (const {skill, rating, votes} of rows) {
     if (!Object.hasOwn(skills, skill)) continue;
     skills[skill].n += votes;

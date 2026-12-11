@@ -275,6 +275,61 @@ test('quick poll ballots grow within a visit and validate every follow-up', asyn
   assert.equal((await api('results?version=4&teamSize=2-5')).status, 400);
 });
 
+test('only v4 accepts and reports the five additional skills', async () => {
+  const api = setup();
+  const added = ['diagnose-changes', 'predict-outcomes', 'validate-dashboards', 'automate-workflows', 'monitor-systems'];
+  const ids = async version => Object.keys((await (await api('results?version=' + version)).json()).skills);
+  const previous = await ids(3);
+  assert.deepEqual((await ids(4)).sort(), [...previous, ...added].sort());
+  for (const version of [1, 2, 3]) {
+    const historical = await ids(version);
+    assert.equal(historical.length, version === 3 ? 22 : 18);
+    for (const id of added) {
+      assert.ok(!historical.includes(id));
+      const ratings = {[id]:version === 3 ? {cases:1, assisted:0} : 3};
+      assert.equal((await api('responses', {version, submissionId:crypto.randomUUID(), ratings})).status, 400);
+    }
+  }
+});
+
+test('existing v4 ballots can grow to 27 answers without resetting results or counting twice', async () => {
+  const api = setup();
+  const results = async version => (await api('results?version=' + version)).json();
+  const original = Object.keys((await results(3)).skills);
+  const all = Object.keys((await results(4)).skills);
+  const added = all.filter(id => !original.includes(id));
+  const receipts = Array.from({length:10}, () => crypto.randomUUID());
+  const save = async (submissionId, ids) => {
+    // A full ballot with the longest follow-up and workplace answer must fit the request limit.
+    const ratings = Object.fromEntries(ids.map(id => [id, {used:'yes', outcome:'substantial-fixes'}]));
+    const response = await api('responses', {version:4, submissionId, ratings, policy:'restricted'});
+    assert.equal(response.status, 200);
+  };
+  for (const receipt of receipts) await save(receipt, original);
+  const before = await results(4);
+  for (const id of added) assert.equal(before.skills[id].state, 'empty');
+  for (const receipt of receipts.slice(0, 9)) await save(receipt, all);
+  const small = await results(4);
+  for (const id of added) {
+    const skill = small.skills[id];
+    assert.equal(skill.state, 'suppressed');
+    assert.equal(skill.n, null);
+    assert.equal(skill.counts, null);
+    assert.deepEqual(skill.outcome, {state:'suppressed', n:null, counts:null});
+    assert.deepEqual(skill.notRecent, {state:'suppressed', n:null});
+  }
+  await save(receipts[9], all);
+  const after = await results(4);
+  assert.deepEqual(after.submissions, {state:'available', n:10});
+  assert.deepEqual(after.policy, before.policy);
+  assert.deepEqual(after.collectionPeriod, before.collectionPeriod);
+  for (const id of original) assert.deepEqual(after.skills[id], before.skills[id]);
+  for (const id of added) {
+    assert.deepEqual(after.skills[id].counts, {yes:10, no:0});
+    assert.equal(after.skills[id].outcome.counts['substantial-fixes'], 10);
+  }
+});
+
 test('quick poll results appear at ten answers and keep small follow-ups hidden', async () => {
   const api = setup();
   const post = data => api('responses', data);

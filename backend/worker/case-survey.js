@@ -2,10 +2,6 @@ const statuses = ['no-cases', 'unsure'];
 const reviewLevels = ['none', 'some', 'all'];
 const caseFields = ['cases', 'assisted', 'review'];
 
-export function caseSkillIds(legacySkills) {
-  return [...legacySkills, 'write-analysis-code', 'synthesize-research', 'analyze-interviews', 'document-data'];
-}
-
 // Return a canonical object so key order does not affect a retry.
 function normalizeAnswer(answer) {
   if (!answer || typeof answer !== 'object' || Array.isArray(answer)) return null;

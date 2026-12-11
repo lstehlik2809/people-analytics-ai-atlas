@@ -2,14 +2,12 @@ import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { createHash, randomUUID } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
+import { legacySkills, caseSkills, pollSkills } from '../worker/skills.js';
 
 const deployment = await readFile(process.argv[2], 'utf8');
 const api = deployment.match(/https:\/\/people-analytics-ai-atlas-survey\.[a-z0-9-]+\.workers\.dev\b/)?.[0];
 assert.ok(api, 'Wrangler did not report a workers.dev URL.');
 const origin = 'https://lstehlik2809.github.io';
-const skill = 'write-analysis-code';
-const submissionId = randomUUID();
-const receipt = createHash('sha256').update(submissionId).digest('hex');
 
 async function request(path, options = {}) {
   const response = await fetch(api + '/api/' + path, {
@@ -24,18 +22,32 @@ async function request(path, options = {}) {
 
 const resultsPath = 'results?version=4';
 async function waitForDeployment() {
-  // An edge can briefly serve the preceding instrument after Wrangler reports success.
+  // An edge may still serve the preceding skill list under the same poll version.
   for (let attempt = 1; attempt <= 5; attempt++) {
-    try { return await request(resultsPath); }
-    catch (error) {
-      if (attempt === 5 || error.actual !== 400) throw error;
-      await new Promise(resolve => setTimeout(resolve, attempt * 1200));
-    }
+    const data = await request(resultsPath);
+    if (pollSkills.every(id => Object.hasOwn(data.skills, id))) return data;
+    if (attempt === 5) throw new Error('The deployed Worker is missing quick-poll skills.');
+    await new Promise(resolve => setTimeout(resolve, attempt * 1200));
   }
 }
 const before = await waitForDeployment();
 assert.equal(before.version,4);
 assert.equal(before.threshold,10);
+assert.deepEqual(Object.keys(before.skills).sort(), [...pollSkills].sort());
+for (const [version, skills] of [[1, legacySkills], [2, legacySkills], [3, caseSkills]]) {
+  const historical = await request('results?version=' + version);
+  if (version > 1) assert.equal(historical.version, version);
+  assert.deepEqual(Object.keys(historical.skills).sort(), [...skills].sort());
+}
+console.log('Verified all ' + pollSkills.length + ' quick-poll skills and the three earlier questionnaires.');
+
+// An ordinary deployment must not add even a temporary answer to the public poll.
+if (process.env.VERIFY_PUBLISHED_FORM !== 'true') process.exit(0);
+
+const {checkPagesVote} = await import('./check-pages-vote.mjs');
+const skill = 'write-analysis-code';
+const submissionId = randomUUID();
+const receipt = createHash('sha256').update(submissionId).digest('hex');
 const ballot = {version:4, submissionId, ratings:{[skill]:{used:'yes', outcome:'substantial-fixes'}}};
 const whereReceipt = `WHERE receipt = '${receipt}'`;
 const cleanupSql = 'DELETE FROM poll_responses ' + whereReceipt;
@@ -51,12 +63,7 @@ try {
   const post = () => request('responses', {
     method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(ballot)
   });
-  if (process.env.VERIFY_PUBLISHED_FORM === 'true') {
-    const {checkPagesVote} = await import('./check-pages-vote.mjs');
-    await checkPagesVote(api, ballot);
-  } else {
-    assert.deepEqual(await post(), {ok:true});
-  }
+  await checkPagesVote(api, ballot);
   // A visit resends its whole ballot, so a repeat is accepted and replaces nothing else.
   assert.deepEqual(await post(), {ok:true});
   const stored = queryRow('SELECT ratings, policy, collection_month FROM poll_responses ' + whereReceipt);
@@ -73,9 +80,7 @@ try {
     assert.equal(observed.n,null);
     assert.equal(observed.counts,null);
   }
-  assert.equal((await request('results?version=3')).version,3);
-  assert.equal((await request('results?version=2')).version,2);
-  console.log('Verified the quick-poll answer in D1, anonymous results and the earlier questionnaire versions.');
+  console.log('Verified the quick-poll answer in D1 and anonymous results.');
 } finally {
   execFileSync('npx', [...cli, '--command', cleanupSql], {stdio:'inherit'});
   assert.equal(queryRow('SELECT count(*) AS remaining FROM poll_responses ' + whereReceipt).remaining,0);
