@@ -3,7 +3,8 @@ import {createMap} from './map.js';
 import {mapView, readRoute, routeHash} from './routes.js';
 import {createSurvey, profiles} from './survey.js';
 import {createResults} from './results.js';
-import {surveyApi} from './survey-data.js';
+import {fetchAtlasResults, surveyApi} from './survey-data.js';
+import {createFinder} from './finder.js';
 
 const $ = selector => document.querySelector(selector);
 const theme = $('#theme');
@@ -35,6 +36,16 @@ async function start() {
   }
 
   const map = createMap({areas, index, navigate, api: surveyApi});
+  const finder = createFinder({areas, href: id => routeHash('map', id, {})});
+  $('#overview .map-title').after(finder.node);
+  // The hero invites answers until the poll has published results.
+  let heroResults = false;
+  fetchAtlasResults(surveyApi).then(({data}) => {
+    if (data.submissions?.state !== 'available') return;
+    heroResults = true;
+    $('#hero-poll').firstChild.textContent = 'Poll results ';
+    $('#hero-poll').href = routeHash('results', '', route);
+  }).catch(() => {});
   const survey = createSurvey({container: $('#survey-content'), areas, api: surveyApi});
   const results = createResults({container: $('#results-content'), areas, api: surveyApi, navigate});
 
@@ -126,7 +137,7 @@ async function start() {
       const preserveSkill = destination === 'survey' || destination === 'results';
       link.href = routeHash(destination, preserveSkill ? currentSkill : '', destination === 'map' ? overviewState(currentSkill) : route);
     }
-    $('.edition-links a').href = routeHash('results', '', route);
+    $('#hero-poll').href = routeHash(heroResults ? 'results' : 'survey', '', route);
     $('footer a').href = routeHash('methods', 'editorial', route);
     if (section !== 'results') results.hide();
     if (!inOverview) map.hideMatrix();
