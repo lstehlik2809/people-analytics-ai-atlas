@@ -27,4 +27,6 @@ jobs:
       - run: npm test
       - run: node scripts/configure-cloudflare.mjs
       - run: npx --yes wrangler@4 d1 migrations apply DB --remote --config wrangler.deploy.json
-      - run: npx --yes wrangler@4 deploy --config wrangler.deploy.json
+      - run: npx --yes wrangler@4 deploy --config wrangler.deploy.json | tee deploy-output.log
+        shell: bash
+      - run: node scripts/check-cloudflare.mjs deploy-output.log
