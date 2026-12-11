@@ -1,0 +1,1 @@
+{"name":"people-analytics-ai-atlas-survey","private":true,"type":"module","scripts":{"build":"bash scripts/build.sh","test":"node --test"}}
