@@ -35,7 +35,12 @@ try {
   const post = () => request('responses', {
     method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(ballot)
   });
-  assert.deepEqual(await post(), {ok:true});
+  if (process.env.VERIFY_PUBLISHED_FORM === 'true') {
+    const {checkPagesVote} = await import('./check-pages-vote.mjs');
+    await checkPagesVote(api, ballot, before);
+  } else {
+    assert.deepEqual(await post(), {ok:true});
+  }
   assert.deepEqual(await post(), {ok:true});
   const after = await request(resultsPath);
   const oldCount = before.skills[skill].counts?.[3] ?? 0;

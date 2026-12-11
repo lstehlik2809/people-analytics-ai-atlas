@@ -9,55 +9,73 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,400;6..72,500;6..72,600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css">
-<script type="module" src="app.js"></script>
+<link rel="stylesheet" href="style.css?v=2">
+<link rel="stylesheet" href="results.css">
+<script type="module" src="app.js?v=2"></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
 <header class="top"><div class="wrap top-inner">
 <a class="brand" href="#map"><span class="mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>People Analytics <strong>AI Atlas</strong></a>
-<nav aria-label="Main navigation"><a href="#map">Skill map</a><a href="#results">Live results</a><a href="#methods">Methods</a></nav>
+<nav aria-label="Main navigation"><a data-nav="map" href="#map">Skill map</a><a data-nav="survey" href="#survey">Assess your team</a><a data-nav="results" href="#results">Live results</a><a data-nav="methods" href="#methods">Methods</a></nav>
 <button type="button" class="theme" id="theme" aria-label="Switch to dark mode">◐ <span>Dark</span></button>
 </div></header>
 <main id="main">
 <section class="hero"><div class="wrap hero-inner">
 <div class="hero-copy"><p class="eyebrow"><span class="hero-dot"></span> RESEARCH SNAPSHOT / DEC 2026</p>
 <h1>AI in People<br class="hero-break"> Analytics</h1>
-<p class="intro">Explore where AI can help across 18 skills, what the research actually measured, and how teams say they use it today.</p>
+<p class="intro">Explore evidence across 18 skills, choose a pilot for your team and compare how practitioners use generative AI.</p>
 <div class="hero-actions"><a class="button primary" href="#map">Explore the skill map <span aria-hidden="true">↓</span></a><a class="button secondary" href="#survey">Assess your team <span aria-hidden="true">→</span></a></div>
 </div>
 <div class="hero-graphic" id="hero-graphic" aria-label="Explore a work area"></div>
 </div></section>
 <div class="wrap main-body">
 <section id="map" class="page-section">
-<div class="section-head"><div><p class="eyebrow">01 / THE WORK</p><h2>Skill map</h2></div><p>Select an area and skill to see research findings, their limits, and a practical application.</p></div>
-<div class="map-layout"><div id="areas" class="map-controls" aria-label="People Analytics skill areas"></div><article id="detail" class="detail" aria-label="Skill evidence"></article></div>
+<div id="overview">
+  <div class="section-head"><div><p class="eyebrow">6 work areas · 18 skills</p><h2 tabindex="-1">Skill map</h2></div><p>Choose a pilot to run, or compare the evidence and local checks for a skill below.</p></div>
+  <div id="pilot-list" class="pilot-list" aria-label="Worked pilots"></div>
+  <div class="directory">
+    <div class="directory-head"><h3>Evidence by skill</h3><label>Work area<select id="overview-area"><option value="">All work areas</option></select></label></div>
+    <div id="directory-rows"></div>
+  </div>
+</div>
+<div id="map-explorer" hidden>
+  <a class="back-link" href="#map">← All skills and pilots</a>
+  <div class="map-layout"><div id="areas" class="map-controls" aria-label="People Analytics skill areas"></div><article id="detail" class="detail" aria-label="Skill evidence"></article></div>
+</div>
 </section>
 <section id="results" class="page-section" hidden>
-<div class="section-head"><div><p class="eyebrow">02 / COMMUNITY SURVEY</p><h2>Live results</h2></div><p>Explore the spread of ratings by skill. These are voluntary responses from visitors and describe this sample.</p></div>
-<div class="results-panel">
-<div class="results-toolbar"><label>Skill<select id="result-skill"></select></label><div class="refresh-row"><span id="live-status" role="status"></span><button class="button secondary" id="refresh" type="button">Refresh</button></div></div>
-<div id="results-filters" class="filters"></div>
-<div id="result-view" aria-live="polite"></div>
-<p class="note result-note">Filtered distributions require at least five ratings per skill. Filters combine when several are selected. Counts refer to responses for the selected skill.</p>
-</div>
-<div class="callout"><div><h3>How does your team use AI?</h3><p>Rate the skills you know. Rate at least one skill and skip any others.</p></div><a class="button primary" href="#survey">Assess your team <span aria-hidden="true">→</span></a></div>
+<div class="section-head"><div><p class="eyebrow">Community survey</p><h2 tabindex="-1">Live results</h2></div><p>See how often respondents used generative AI in the 90 days before answering. Each distribution describes visitors who rated that skill.</p></div>
+<div id="results-content"></div>
 </section>
 <section id="survey" class="page-section" hidden>
-<div class="section-head"><div><p class="eyebrow">03 / TEAM ASSESSMENT</p><h2>Assess your team</h2></div><p>Rate how your People Analytics team uses AI in its current work. Leave unfamiliar or inapplicable skills blank.</p></div>
+<div class="section-head"><div><p class="eyebrow">Anonymous survey</p><h2 tabindex="-1">Assess your team</h2></div><p>In the past 90 days, in what share of completed cases did your team use generative AI to do the work? Rate the skills you know.</p></div>
 <form id="survey-form" class="survey-form">
-<div class="privacy"><strong>Anonymous survey</strong><p>The survey stores your ratings, any profile categories you choose, and a random submission code hash to deduplicate retries. It asks for no name or email and stores no IP address in the survey database. Hosting providers may process network information to serve requests.</p></div>
-<div class="scale" id="survey-scale"></div>
+<div class="survey-intro"><strong>What counts as use?</strong><p>Count a case when someone used a generative tool to draft, revise, analyze or check part of the work, including outputs a person later corrected. If you did the work without generative AI, choose 0%. Skip skills with no eligible cases or an unknown share.</p></div>
+<fieldset id="survey-questions" class="survey-questions" aria-label="Your assessment">
 <div id="survey-skills"></div>
-<fieldset class="profile"><legend>About your team <span>Optional</span></legend><p class="note">Select broad categories to make group comparisons possible. Use the organization’s headquarters for region.</p><div id="survey-profile" class="filters"></div></fieldset>
-<div class="submit-row"><button type="submit" class="button primary" id="submit">Submit ratings</button><span id="survey-status" role="status"></span></div>
+<fieldset class="profile" id="review-question" hidden><legend>Human review <span>Optional</span></legend>
+<label>Of the AI-assisted outputs covered by your ratings, how many did a person check before use?
+<select name="review"><option value="">Skip this question</option><option value="none">None</option><option value="some">Some</option><option value="all">All</option></select></label></fieldset>
+<fieldset class="profile"><legend>About your team <span>Optional</span></legend><p class="note">These categories let readers compare groups. Use your organization’s headquarters for region.</p><div id="survey-profile" class="filters"></div></fieldset>
+</fieldset>
+<details class="survey-privacy"><summary>How are responses kept anonymous?</summary><p>We store your answers, any profile categories you choose, the submission month and a hash of a random code to recognize retries. The survey database contains no names, email addresses or IP addresses. Hosting providers may process network information to serve requests. This tab keeps your latest assessment so you can see your answers alongside the results.</p></details>
+<div class="submit-row"><button type="submit" class="button primary" id="submit">Submit ratings</button><span id="survey-status" role="status" tabindex="-1"></span></div>
 </form>
 </section>
 <section id="methods" class="page-section" hidden>
-<div class="section-head"><div><p class="eyebrow">04 / RESEARCH NOTES</p><h2>Methods & sources</h2></div><p>A curated snapshot as of 11 December 2026. Capabilities, adoption and evaluation results can change quickly.</p></div>
+<div class="section-head"><div><p class="eyebrow">Research notes</p><h2 tabindex="-1">Methods &amp; sources</h2></div><p>A curated snapshot as of 11 December 2026. Capabilities, adoption and evaluation results can change quickly.</p></div>
 <div class="method-grid">
 <article><h3>How the map was built</h3><p>The map groups recurring People Analytics work into six areas and 18 skills. Insight222’s operating model and other role and task frameworks informed the grouping.</p><div id="frameworks"></div></article>
-<article><h3>How to read the evidence</h3><p>Field studies, experiments, benchmarks, vendor reports and observed tool use answer different questions. Each citation identifies the setting and states what can be carried over to the skill. The practical application and output check are suggestions from the atlas editors.</p><p>Anthropic’s augmentation and automation shares describe sampled Claude interactions matched to O*NET tasks. O*NET describes work activities, and BLS describes occupations and employment projections. These sources use different populations and units of analysis.</p><h3>How results are calculated</h3><p>For each skill, the chart shows the share of ratings in each response category, along with counts, median and arithmetic mean. A rating of 1 means no current use. A blank rating is excluded. We withhold filtered distributions with fewer than five responses. This voluntary survey summarizes reported use and supports descriptive comparisons only. Multiple visitors can rate the same organization.</p></article>
+<article>
+<h3>How to read the evidence</h3>
+<p>Each skill summarizes the task researchers studied, the outcome they measured and how closely it matches the PA workflow. The practical applications, checks and pilot plans are editorial suggestions for local evaluation. Source cards give publication years and, where available, observation periods.</p>
+<p>ILO scores estimate technical exposure. Microsoft’s completion figure reflects a classifier’s assessment of a conversation. Anthropic’s augmentation and automation shares apply to task-matched interactions assigned to either category. Its data also record interactions with no classified collaboration pattern.</p>
+<h3>What the survey measures</h3>
+<p>The current questionnaire asks how often a team used generative AI for a named task in the preceding 90 days. The five ordered categories run from 0% of eligible cases to 75–100%. Skips are excluded. The optional review question measures human checking across the AI-assisted work a respondent rated.</p>
+<p>Counts describe voluntary responses. Several people can describe the same team. Each skill chart uses the number of people who rated that skill in that selection. The two middle categories are shown when they differ. The mean gives the average category code on the 1–5 scale. The bars show the percentage of respondents who chose each category.</p>
+<p>Overall skill distributions appear from the first rating. Filtered groups require five ratings per skill. Review distributions require five answers to that separate question. Collection periods use the months in which the cohort submitted its answers. New frequency ratings are stored separately from the original adoption questionnaire.</p>
+</article>
 </div></section>
 </div></main>
 <footer><div class="wrap"><span>People Analytics AI Atlas</span><a href="#methods">Sources and methodology →</a></div></footer>

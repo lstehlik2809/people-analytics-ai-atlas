@@ -2,6 +2,11 @@ name: Deploy survey to Cloudflare
 
 on:
   workflow_dispatch:
+    inputs:
+      verify_pages:
+        description: Check a vote through the published GitHub Pages form
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -29,4 +34,11 @@ jobs:
       - run: npx --yes wrangler@4 d1 migrations apply DB --remote --config wrangler.deploy.json
       - run: npx --yes wrangler@4 deploy --config wrangler.deploy.json | tee deploy-output.log
         shell: bash
+      - name: Install browser driver for the published form check
+        if: inputs.verify_pages
+        run: npm install --no-save --package-lock=false --ignore-scripts --no-audit --no-fund playwright-core@1.66.0
+        env:
+          CLOUDFLARE_API_TOKEN: ''
       - run: node scripts/check-cloudflare.mjs deploy-output.log
+        env:
+          VERIFY_PUBLISHED_FORM: ${{ inputs.verify_pages }}
