@@ -20,8 +20,9 @@ function gradeText(grade) {
 function evidenceFinding(areas) {
   const skills = areas.flatMap(area => area.skills);
   const direct = skills.filter(skill => skill.grade === 'A' || skill.grade === 'B');
-  const heading = 'We found direct evidence for ' + (direct.length === 1 ? 'only one' : direct.length) +
-    ' of ' + skills.length + ' skills';
+  // Match the B grade label ("Direct evaluation"): "No direct evidence" is a separate grade in the key.
+  const heading = (direct.length === 1 ? 'Only one of ' + skills.length + ' skills has' :
+    (direct.length || 'None') + ' of ' + skills.length + ' skills ' + (direct.length ? 'have' : 'has')) + ' a direct evaluation';
   const finding = paragraph('');
   if (direct.length === 1) {
     const skill = direct[0];
