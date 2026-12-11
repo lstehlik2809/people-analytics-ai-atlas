@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import test from 'node:test';
-import {compareGrades, gradeReviewPath} from '../scripts/publication/grade-review.mjs';
+import {agreementStats, compareGrades, gradeReviewPath} from '../scripts/publication/grade-review.mjs';
 import {evidenceTable} from '../scripts/publication/downloads.mjs';
 import {sourceDisplayValue} from '../source-metadata.js';
 
@@ -20,16 +20,45 @@ test('only task definitions, bibliographic records and the rubric went into the 
   }
 });
 
-test('agreement uses frozen ratings and every disagreement has a published decision', () => {
+test('the consistency check uses the paired pre-adjudication grades and the edition 3.1 decisions', () => {
   const review = compareGrades(packet, editorial, blind, resolutions);
   assert.equal(review.rows.length, 22);
-  const matches = packet.tasks.filter(task => editorial.grades[task.id] === blind.ratings.find(r => r.id === task.id).grade);
-  assert.equal(review.matches, matches.length);
+  assert.deepEqual(review.margins, [
+    {grade: 'B', editorial: 1, model: 2},
+    {grade: 'C', editorial: 13, model: 15},
+    {grade: 'No direct evidence', editorial: 8, model: 5}
+  ]);
+  assert.equal(review.matches, 18);
+  assert.equal(review.observed, 18 / 22);
+  assert.equal(review.expected, 237 / 484);
+  assert.equal(review.kappa, 159 / 247);
+  assert.deepEqual([review.differences, review.higher, review.retained], [4, 4, 3]);
+  assert.deepEqual(review.sensitivity.map(value => value.toFixed(2)), ['0.59', '0.72']);
   for (const row of review.rows) {
-    assert.equal(skills.get(row.task.id).grade, row.final);
     if (row.first !== row.second.grade) assert.ok(row.resolution?.note);
   }
   assert.throws(() => compareGrades(packet, editorial, {...blind, ratings: blind.ratings.slice(1)}, resolutions));
+});
+
+test('unweighted kappa measures improvement over marginal agreement', () => {
+  const rows = pairs => pairs.map(([first, model]) => ({first, second: {grade: model}}));
+  assert.equal(agreementStats(rows([['C', 'B'], ['B', 'B'], ['C', 'C'], ['B', 'C']])).kappa, 0);
+  assert.equal(agreementStats(rows([['C', 'C'], ['B', 'B']])).kappa, 1);
+  assert.equal(agreementStats(rows([['C', 'C'], ['C', 'C']])).kappa, null);
+});
+
+test('edition 3.2 reclassifies the monitoring evidence without replacing its edition 3.1 grade', () => {
+  const review = compareGrades(packet, editorial, blind, resolutions);
+  const changed = review.rows.filter(row => row.final !== skills.get(row.task.id).grade);
+  assert.deepEqual(changed.map(row => [row.task.id, row.final]), [['monitor-ai', 'C']]);
+  const monitoring = skills.get('monitor-ai');
+  assert.equal(monitoring.grade, 'No direct evidence');
+  assert.equal(monitoring.stance, 'Pilot first');
+  const source = monitoring.evidence.find(record => record.title.includes('Economic primitives'));
+  assert.deepEqual([source.role, source.directness, source.vendorAuthored, source.developerEvaluated],
+    ['Usage signal', 'Usage proxy', 'yes', true]);
+  assert.equal(monitoring.evidence.some(record => record.role === 'Assistance evidence'), false);
+  assert.equal(skills.get('design-surveys').grade, 'B');
 });
 
 test('vendor and self-evaluation flags remain distinct in records and exports', () => {

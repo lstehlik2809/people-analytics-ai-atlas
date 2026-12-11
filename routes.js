@@ -1,7 +1,7 @@
 const pages = new Set(['map', 'pilot', 'results', 'survey', 'methods']);
 const stances = ['Use with checks', 'Pilot first', 'Avoid for now'];
 const matrixColumns = ['skill', 'grade', 'stance', 'risk', 'use', 'pilot'];
-const methodSections = ['rubric', 'survey', 'editorial'];
+const methodSections = ['rubric', 'survey', 'editorial', 'history'];
 const comparisons = [['teamSize', 'compareTeamSize'], ['companySize', 'compareCompanySize'], ['hq', 'compareHq']];
 
 export function routeHash(page, skillId, context = {}) {

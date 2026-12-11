@@ -8,7 +8,7 @@ import {createAssets, linkAssets} from './publication/assets.mjs';
 import {directoryPage, skillPage, sitemap} from './publication/pages.mjs';
 import {checklist, evidenceTable, pilotTemplate} from './publication/downloads.mjs';
 import {schema} from './publication/evidence-schema.mjs';
-import {agreementSentence, compareGrades, gradeReviewPage, gradeReviewPath} from './publication/grade-review.mjs';
+import {adjudicationSentence, agreementSentence, checkTitle, compareGrades, gradeReviewPage, gradeReviewPath} from './publication/grade-review.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const check = process.argv[2] === '--check';
@@ -37,8 +37,8 @@ function generate() {
   write(gradeReviewPath + 'index.html', gradeReviewPage(review, css));
   const marker = /<!-- grade-review-summary:start -->[\s\S]*?<!-- grade-review-summary:end -->/;
   if (!marker.test(index)) throw new Error('Missing Methods grade review summary marker');
-  const summary = '<p><strong>Blind grade review.</strong> ' + agreementSentence(review) +
-    ' The second reviewer was an AI model. <a href="' + gradeReviewPath + '">See all ratings and decisions →</a></p>';
+  const summary = '<p><strong>' + checkTitle + ' (Edition 3.1).</strong> ' + agreementSentence(review) +
+    '</p><p>' + adjudicationSentence(review) + ' <a href="' + gradeReviewPath + '">See all ratings and decisions →</a></p>';
   write('index.html', linkAssets(index, compile).replace(marker, '<!-- grade-review-summary:start -->' + summary + '<!-- grade-review-summary:end -->'));
   const {areas} = JSON.parse(readFileSync(join(root, 'evidence.json'), 'utf8'));
   const ids = new Set();

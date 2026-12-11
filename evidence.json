@@ -1589,19 +1589,19 @@
               "author": "Anthropic",
               "year": 2026,
               "url": "https://www.anthropic.com/research/anthropic-economic-index-january-2026-report",
-              "kind": "Measurement study",
-              "finding": "On a small sample of Claude.ai feedback conversations, a simple classifier of task success matched a human researcher’s ratings better than a more complex version. Separately, just over half of classified Claude.ai conversations in the November usage sample showed augmentation.",
-              "limit": "Users chose to give feedback. First-party API checks used internal and synthetic data. Apparent success in a transcript does not establish that a team accepted the work, saved time or improved quality.",
+              "kind": "Observed AI use",
+              "finding": "In the November 2025 sample, Anthropic classified 52% of Claude.ai conversations as augmentation and 45% as automation. Automation predominated in its first-party API traffic.",
+              "limit": "Anthropic compared two classifiers of apparent task success against one researcher’s ratings on a small set of feedback transcripts. It reports which classifier performed better, without giving an agreement rate or an exact sample size. Actual workplace acceptance, quality and time saved were outside that comparison.",
               "observedPeriod": "Usage sampled 13–20 November 2025",
-              "design": "Classifier validation against human judgments",
+              "design": "Provider usage telemetry and an internal classifier comparison",
               "vendorAuthored": "yes",
               "developerEvaluated": true,
-              "provenance": "Anthropic built the classifiers and tested them against a human researcher’s judgments on Claude.ai feedback transcripts. Its augmentation figures come from a separate descriptive analysis.",
+              "provenance": "Anthropic classified use of its own platforms and evaluated its own task-success classifier. The augmentation shares come from a separate classification of how people interacted with Claude.",
               "provenanceUrl": "https://www.anthropic.com/research/anthropic-economic-index-january-2026-report#selecting-and-validating-the-new-measures",
               "publicationStatus": "Grey literature",
               "model": "Claude Sonnet 4.5 as classifier",
-              "role": "Assistance evidence",
-              "directness": "Adjacent task"
+              "role": "Usage signal",
+              "directness": "Usage proxy"
             },
             {
               "title": "Navigating AI and People Analytics: From Ambition to Action",
@@ -1641,10 +1641,10 @@
             }
           ],
           "outputCheck": "Sample completed cases and compare the logs with the actual corrections and review time, including drafts that staff rejected.",
-          "evidenceSummary": "Anthropic checked automated labels for apparent task success against a human researcher’s judgments. Whether those labels predict acceptance, time saved or the quality of a PA team’s work remains untested.",
+          "evidenceSummary": "Anthropic describes how people used Claude. Its internal check on apparent task success leaves the error rate unknown. The organizational survey and the occupational exposure study provide context for a local pilot.",
           "aiUse": "Have an assistant classify approved workflow records by task and review step or summarize logged corrections. Compare its labels with a human-coded sample before using them to report adoption.",
           "verdict": "Trial generated usage labels on a human-coded sample before reporting adoption or impact.",
-          "grade": "C",
+          "grade": "No direct evidence",
           "stance": "Pilot first",
           "risk": "Validity",
           "lastReviewed": "2026-12-11",
@@ -1655,7 +1655,7 @@
             "Check model labels against human-coded logs.",
             "Include review time and discarded drafts."
           ],
-          "gradeRationale": "Anthropic compared machine labels for apparent task success with a human researcher’s ratings of Claude conversations. This supports a local trial of AI-assisted log review. The study did not verify accepted deliverables, analyst time or work quality in a PA team."
+          "gradeRationale": "Anthropic reports that a simpler classifier agreed more often with one researcher about apparent task success. The report gives neither the agreement rate nor the number of cases compared. None of the listed studies checks whether AI-assisted monitoring captures the quality or effort of completed PA work."
         }
       ]
     }
