@@ -2,23 +2,24 @@ import {element, paragraph, externalLink} from './ui.js';
 import {mapView, routeHash} from './routes.js';
 import {createWorkflow} from './workflow.js';
 import {gradeLabel, gradeOrder, nextWorkflowStep} from './workflow-model.js';
-import {fetchAtlasResults, unfilteredThreshold} from './survey-data.js';
+import {fetchAtlasResults, pollAccepting, unfilteredThreshold} from './survey-data.js';
+import {pollCard, setPollApi} from './poll.js';
 import {provenanceFlags, sourceDisplayValue} from './source-metadata.js';
 
 const stanceOrder = ['Use with checks', 'Pilot first', 'Avoid for now'];
-const columns = [['skill', 'Skill'], ['grade', 'Evidence grade'], ['stance', 'Recommendation'], ['risk', 'Main risk'], ['use', 'Any use'], ['pilot', 'Pilot']];
+const columns = [['skill', 'Skill'], ['grade', 'Evidence grade'], ['stance', 'Recommendation'], ['risk', 'Main risk'], ['use', 'Used AI last time'], ['pilot', 'Pilot']];
 const matrixRefreshInterval = 30_000;
 const percentage = new Intl.NumberFormat('en', {style: 'percent', maximumFractionDigits: 0});
 
 function skillPage(id) { return 'skills/' + encodeURIComponent(id) + '/'; }
 function downloadLink(href, title) { return element('a', {href, download: ''}, title); }
 
+// Share of respondents who used generative AI the last time they did the task.
 export function useShare(cell) {
+  const {yes, no} = cell?.counts || {};
   if (cell?.state !== 'available' || !Number.isSafeInteger(cell.n) || cell.n < unfilteredThreshold ||
-      !Array.isArray(cell.counts) || cell.counts.length !== 5 ||
-      !cell.counts.every(count => Number.isSafeInteger(count) && count >= 0) ||
-      cell.counts.reduce((total, count) => total + count, 0) !== cell.n) return null;
-  return (cell.n - cell.counts[0]) / cell.n;
+      ![yes, no].every(count => Number.isSafeInteger(count) && count >= 0) || yes + no !== cell.n) return null;
+  return yes / cell.n;
 }
 
 function sourceCard(source) {
@@ -80,6 +81,7 @@ function shareFooter(url, printable, label) {
 }
 
 export function createMap({areas, index, navigate, api}) {
+  setPollApi(api);
   const byId = id => document.getElementById(id);
   const menu = byId('areas');
   const explorer = byId('map-explorer');
@@ -224,8 +226,8 @@ export function createMap({areas, index, navigate, api}) {
 
   function dataNote() {
     const notes = [hasSurveyColumn
-      ? 'Any use is the share of volunteers who reported using generative AI in at least one of their last one to five cases in four weeks. Figures include all survey groups.'
-      : (report ? 'No skill has a published share in these data. ' : '') + 'Each share requires at least ' + unfilteredThreshold + ' eligible responses.'];
+      ? 'Used AI last time is the share of quick-poll respondents who used generative AI the last time they did the task. It is practitioner-reported and self-selected, not part of the grade.'
+      : (report ? 'No skill has a published share in these data. ' : '') + 'Each share requires at least ' + unfilteredThreshold + ' quick-poll answers.'];
     if (!hasSurveyColumn && context.matrixSort?.replace(/^-/, '') === 'use') notes.push('Showing evidence-grade order until a share is available.');
     if (request && !report) notes.push('Checking survey data…');
     else if (unavailable) notes.push(report ? 'Refresh failed. Showing the last available data.' : 'Survey data could not be loaded.');
@@ -259,7 +261,7 @@ export function createMap({areas, index, navigate, api}) {
     const previousVisibility = hasSurveyColumn;
     dataNote();
     try {
-      const next = await fetchAtlasResults(api, {}, current.signal);
+      const next = await fetchAtlasResults(api, current.signal);
       if (request !== current) return;
       report = next;
       hasSurveyColumn = entries.some(({skill}) => useShare(report.data.skills[skill.id]) !== null);
@@ -390,12 +392,11 @@ export function createMap({areas, index, navigate, api}) {
     const pilotPage = route.page === 'pilot';
     const printable = skillPage(skill.id) + (pilotPage ? '#pilot' : '');
     const shareUrl = location.hash.includes('?') ? location.href : new URL(printable, document.baseURI).href;
-    const surveyUrl = routeHash('survey', skill.id, route);
+    const resultsUrl = routeHash('results', skill.id, route);
     const sharing = shareFooter(shareUrl, printable, pilotPage ? 'Share this pilot' : 'Share this skill');
     const mainActions = element('div', {class: 'skill-main-actions'},
-      element('a', {href: routeHash('results', skill.id, route), class: 'button secondary'}, 'View live responses'));
-    const actions = element('div', {class: 'skill-actions'},
-      mainActions, element('a', {href: surveyUrl, class: 'text-control'}, 'Report your use of AI'));
+      element('a', {href: resultsUrl, class: 'button secondary'}, 'Poll results'));
+    const actions = element('div', {class: 'skill-actions'}, mainActions);
     if (pilotPage) {
       detail.replaceChildren(paragraph(area.title + ' · Feasibility pilot', 'eyebrow skill-area'),
         element('h2', {id: 'skill-title', tabindex: '-1'}, skill.title), pilotPlan(skill), actions, sharing);
@@ -437,7 +438,13 @@ export function createMap({areas, index, navigate, api}) {
     detail.append(actions);
     if (skill.gradeRationale) detail.append(element('p', {id: 'grade-rationale'},
       element('strong', {}, 'Grade rationale. '), skill.gradeRationale));
-    detail.append(evidence, editorial);
+    // The poll appears only once the live API accepts this questionnaire.
+    const pollSlot = element('div', {class: 'poll-slot'});
+    detail.append(evidence, editorial, pollSlot);
+    pollAccepting(api).then(accepting => {
+      if (!accepting || !pollSlot.isConnected) return;
+      pollSlot.replaceWith(pollCard({skill, area, areas, resultsHref: resultsUrl, surveyHref: routeHash('survey', '', route)}));
+    });
     if (skill.pilot) detail.append(element('a', {class: 'inline-pilot', href: routeHash('pilot', skill.id, route)},
       element('strong', {}, 'Feasibility pilot'), element('span', {}, skill.pilot.question + ' →')));
     for (const [role, heading] of [['Assistance evidence', 'Studies of AI assistance'], ['Risk evidence', 'Evidence on risks'],
@@ -445,8 +452,7 @@ export function createMap({areas, index, navigate, api}) {
       const records = skill.evidence.filter(source => source.role === role);
       if (records.length) detail.append(element('section', {class: 'source-group'}, element('h4', {}, heading), ...records.map(sourceCard)));
     }
-    detail.append(element('p', {class: 'after-evidence-action no-print'}, element('a', {href: surveyUrl}, 'Report your use of AI for this skill →')),
-      continueWorkflow(area, skill, route), sharing);
+    detail.append(continueWorkflow(area, skill, route), sharing);
   }
   return {showOverview, showSkill, hideMatrix, restoreOverviewItem, focusWorkArea: workflow.focusArea, focusWorkAreaControl: workflow.focusStop};
 }

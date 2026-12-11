@@ -316,3 +316,14 @@
   .atlas-results .bench-stack > span,
   .atlas-results .bench-legend i { forced-color-adjust: none; }
 }
+
+.atlas-results .bench-view { display: grid; gap: 14px; min-width: 0; }
+.atlas-results .bench-data-status:empty { display: none; }
+.atlas-results .bench-public h3,
+.atlas-results .bench-review h3 { margin: 0 0 6px; }
+.atlas-results .bench-skill .eyebrow { margin: 0; }
+.atlas-results .bench-headline { margin: 12px 0 2px; font-size: 17px; }
+.atlas-results .bench-headline strong { margin-right: 4px; color: var(--blue); font: 600 34px/1 var(--sans); font-variant-numeric: tabular-nums; }
+.atlas-results .bench-area { display: block; color: var(--muted); font-size: 12px; font-weight: 400; }
+.atlas-results .bench-use strong { font-variant-numeric: tabular-nums; }
+.atlas-results .bench-legend > span:first-child { color: var(--ink); font-weight: 500; }

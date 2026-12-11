@@ -1,25 +1,48 @@
-#survey-form { max-width: 60rem; }
-#survey-form select, .case-actions button { min-height: 44px; }
-.case-picker-row { display: flex; flex-wrap: wrap; align-items: flex-end; gap: .55rem 1rem; margin-block: 1.2rem; }
-.case-picker { flex: 1 1 18rem; min-width: 0; max-width: 34rem; }
-.survey-results-link { min-height: 44px; }
-.case-question.skill-rating { padding: .8rem 1.15rem 1.1rem; margin: 0; }
-.case-question legend { font: 500 1.6rem/1.2 var(--serif); }
-.case-question .case-unit { margin: 0 0 1rem; color: var(--muted); }
-.case-fields { display: grid; gap: .9rem; max-width: 38rem; }
-.case-fields select { max-width: 24rem; }
-.case-example { margin-block: .9rem; font-size: .9rem; }
-.case-example summary { width: fit-content; color: var(--blue); cursor: pointer; }
-.case-example p { margin: .4rem 0; max-width: 65ch; }
-.case-actions { display: flex; flex-wrap: wrap; gap: .5rem; border-top: 1px solid var(--line); padding-top: .9rem; }
-.case-summary { margin-top: 1.25rem; }
-.case-summary h3 { font: 600 1rem var(--sans); letter-spacing: 0; }
-.case-summary ul { list-style: none; padding: 0; margin: .3rem 0 0; }
-.case-summary li { display: flex; flex-wrap: wrap; align-items: baseline; gap: .15rem 1rem; padding: .35rem 0; border-bottom: 1px solid var(--line); }
-.case-edit { color: var(--blue); background: transparent; padding: .2rem 0; border: 0; text-align: left; text-decoration: underline; text-underline-offset: .17em; }
-.case-summary li span { color: var(--muted); font-size: .875rem; }
-#survey-status { max-width: 62ch; }
+#survey-content { max-width: 60rem; }
+.survey-privacy { max-width: 60rem; margin-top: 14px; }
+.poll-page { display: grid; gap: 18px; }
+.poll-area h3 { margin: 0 0 6px; font: 600 1rem/1.3 var(--sans); letter-spacing: 0; color: var(--muted); text-transform: uppercase; font-size: 13px; }
+.poll-question { min-width: 0; padding: 12px 0; border-top: 1px solid var(--line); }
+.poll-question:focus-visible { outline: 2px solid var(--blue); outline-offset: 4px; }
+.poll-prompt { margin: 0 0 8px; font-weight: 600; }
+h4.poll-prompt { font: 600 1rem/1.35 var(--sans); letter-spacing: 0; }
+.poll-choices { display: flex; flex-wrap: wrap; gap: 8px; }
+.poll-choice {
+  min-height: 44px; padding: 8px 14px; border: 1px solid var(--line); border-radius: 22px;
+  background: var(--surface); color: var(--ink); font: 500 14px/1.3 var(--sans); text-align: left; cursor: pointer;
+}
+.poll-choice:hover { border-color: var(--blue); }
+.poll-choice:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+.poll-choice[aria-pressed=true] { border-color: var(--blue); background: var(--blue); color: var(--surface); }
+.poll-choice[aria-pressed=true]::before { content: "✓ "; }
+.poll-follow-up { margin-top: 12px; padding-left: 14px; border-left: 2px solid var(--line); }
+.poll-follow-prompt { margin: 0 0 8px; font-size: 14px; font-weight: 600; }
+.poll-optional { color: var(--muted); font-weight: 400; font-size: 13px; }
+.poll-status { min-height: 1.4em; margin: 8px 0 0; color: var(--muted); font-size: 14px; }
+.quick-poll > .poll-status:empty { min-height: 0; margin: 0; }
+.poll-bar {
+  position: sticky; bottom: 0; z-index: 2; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px 16px;
+  margin: 0 -20px -20px; padding: 10px 20px; border-top: 1px solid var(--line); background: var(--surface);
+}
+.poll-bar .poll-status { margin: 0; }
+.poll-progress { font-weight: 600; font-size: 14px; }
+.quick-poll { margin: 22px 0; padding: 16px 18px; border: 1px solid var(--line); border-top: 2px solid var(--blue); border-radius: 5px; background: var(--surface); }
+.quick-poll .poll-question { border-top: 0; padding: 0; }
+.poll-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; margin-bottom: 8px; }
+.poll-head h4 { margin: 0; }
+.poll-meta { color: var(--muted); font-size: 13px; }
+.poll-after { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--line); }
+.poll-thanks { margin: 0 0 6px; font-weight: 600; }
+.poll-after .poll-policy { margin-top: 12px; }
+.poll-related { margin-top: 14px; }
+.poll-related-head { margin: 0 0 4px; font-weight: 600; }
+.quick-poll .poll-related .poll-question { padding: 10px 0; border-top: 1px solid var(--line); }
+.poll-more { margin: 12px 0 0; font-size: 14px; }
 @media (max-width: 620px) {
-  .case-question.skill-rating { padding: .65rem .8rem .85rem; }
-  .case-summary li { display: grid; gap: 0; }
+  .poll-choice { flex: 1 1 auto; justify-content: center; }
+  .poll-bar { margin: 0 -14px -14px; padding-inline: 14px; }
+  .quick-poll { padding: 12px 14px; }
+}
+@media (forced-colors: active) {
+  .poll-choice[aria-pressed=true] { forced-color-adjust: none; background: Highlight; color: HighlightText; border-color: Highlight; }
 }

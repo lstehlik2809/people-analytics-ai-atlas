@@ -1,5 +1,6 @@
 export const surveyApi = 'https://people-analytics-ai-atlas-survey.ludek-stehlik.workers.dev/api';
 export const unfilteredThreshold = 10;
+export const pollVersion = 4;
 
 async function getJson(url, signal) {
   const timeout = AbortSignal.timeout(6000);
@@ -11,29 +12,46 @@ async function getJson(url, signal) {
   return response.json();
 }
 
-function assertWave(data, filtered) {
-  if (data?.version !== 3 || !data.skills || !data.submissions || data.threshold !== (filtered ? 20 : unfilteredThreshold)) {
+function assertWave(data) {
+  if (data?.version !== pollVersion || !data.skills || !data.submissions || data.threshold !== unfilteredThreshold) {
     throw new Error('Unexpected survey wave or disclosure threshold');
   }
 }
 
-export async function fetchAtlasResults(api, filters = {}, signal) {
-  const params = new URLSearchParams({version: '3'});
-  for (const key of ['teamSize', 'companySize', 'hq']) {
-    if (filters[key]) params.set(key, filters[key]);
-  }
-  const filtered = params.size > 1;
+// Live quick-poll results, or the dated public snapshot when the API cannot be reached.
+export async function fetchAtlasResults(api, signal) {
   try {
-    const data = await getJson(api + '/results?' + params, signal);
-    assertWave(data, filtered);
+    const data = await getJson(api + '/results?version=' + pollVersion, signal);
+    assertWave(data);
     return {data, source: 'live', capturedAt: null};
   } catch (error) {
-    if (signal?.aborted || filtered) throw error;
+    if (signal?.aborted) throw error;
     const snapshot = await getJson('results-snapshot.json', signal);
-    if (snapshot?.version !== 3 || !Number.isFinite(Date.parse(snapshot.capturedAt))) {
+    if (snapshot?.version !== pollVersion || !Number.isFinite(Date.parse(snapshot.capturedAt))) {
       throw new Error('Dated snapshot unavailable');
     }
-    assertWave(snapshot.data, false);
+    assertWave(snapshot.data);
     return {data: snapshot.data, source: 'snapshot', capturedAt: snapshot.capturedAt};
   }
+}
+
+let accepting;
+// The poll appears only once the live API confirms it accepts this questionnaire.
+// Until then a visitor sees results and evidence, never a form that cannot save.
+export function pollAccepting(api) {
+  accepting ??= getJson(api + '/results?version=' + pollVersion)
+    .then(data => { assertWave(data); return true; })
+    .catch(() => { accepting = undefined; return false; });
+  return accepting;
+}
+
+export async function sendPoll(api, ballot) {
+  const response = await fetch(api + '/responses', {
+    method: 'POST', credentials: 'omit', headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify(ballot), signal: AbortSignal.timeout(15000)
+  });
+  if (response.status === 429) return {state: 'busy'};
+  if (response.status === 409) return {state: 'conflict'};
+  if (!response.ok) return {state: response.status >= 500 ? 'failed' : 'rejected'};
+  return (await response.json()).ok === true ? {state: 'saved'} : {state: 'failed'};
 }

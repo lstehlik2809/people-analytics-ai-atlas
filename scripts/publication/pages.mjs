@@ -132,7 +132,7 @@ export function skillPage(area, skill, css, reviewPath, nextStep = {kind: 'end'}
 <h1>${escape(skill.title)}</h1><p class="lead">${escape(skill.description)}</p>
 <section id="verdict" class="decision" aria-label="Editorial verdict"><h2>Verdict</h2><p>${escape(skill.verdict)}</p>
 ${facts([['Evidence grade', skill.grade], ['Recommended stance', skill.stance], ['Main risk', skill.risk], ['Last reviewed', skill.lastReviewed]])}
-<nav class="publication-actions skill-publication-actions" aria-label="Skill actions">${primaryAction}${link(root + '#results/' + skill.id, 'See results for this skill')}${link(surveyUrl, 'Answer the survey for this skill')}</nav>
+<nav class="publication-actions skill-publication-actions" aria-label="Skill actions">${primaryAction}${link(root + '#results/' + skill.id, 'See poll results for this skill')}${link(surveyUrl, 'Answer the quick poll for this skill')}</nav>
 ${skill.gradeRationale ? `<p id="grade-rationale"><strong>Grade rationale.</strong> ${escape(skill.gradeRationale)}</p>` : ''}
 ${reviewPath ? `<p class="no-print">${link(root + reviewPath + '#rating-' + skill.id, 'View this skill’s Edition 3.1 grade record')}</p>` : ''}</section>
 <section id="checks"><p class="eyebrow">Editorial guidance</p><h2>Using AI for this task</h2>
@@ -143,7 +143,7 @@ ${link(root + 'downloads/checklists/' + skill.id + '.md', 'Download checklist (M
 ${pilotBlock(skill, root)}
 <section id="evidence"><h2>What the evidence covers</h2><p>${escape(skill.evidenceSummary)}</p>
 ${sourceGroups(skill.evidence)}</section>
-<nav class="publication-actions" aria-label="Community survey">${link(surveyUrl, 'Share your experience in the survey')}${link(root + '#results/' + skill.id, 'See results for this skill')}</nav>
+<nav class="publication-actions" aria-label="Practitioner poll">${link(surveyUrl, 'Answer the two-tap poll for this skill')}${link(root + '#results/' + skill.id, 'See poll results for this skill')}</nav>
 ${workflowContinuation(area, nextStep)}
 <p class="source-note no-print">Use your browser’s Print command to print this skill or save a PDF.</p>
 <nav class="publication-actions" aria-label="Return to the skill directory">${link('../#' + area.id, '← Back to ' + area.title + ' skills')}</nav>

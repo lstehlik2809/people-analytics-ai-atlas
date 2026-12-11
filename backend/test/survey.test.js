@@ -10,6 +10,7 @@ function setup(seedLegacy = () => {}, limiter = {limit: async () => ({success:tr
   seedLegacy(sqlite);
   sqlite.exec(readFileSync(new URL('../drizzle/0001_survey_versions.sql', import.meta.url), 'utf8'));
   sqlite.exec(readFileSync(new URL('../drizzle/0002_case_responses.sql', import.meta.url), 'utf8'));
+  sqlite.exec(readFileSync(new URL('../drizzle/0003_poll_responses.sql', import.meta.url), 'utf8'));
   const env = {
     SURVEY_WRITE_LIMIT: limiter,
     DB: {
@@ -241,4 +242,72 @@ test('participation cannot disclose a withheld usage denominator in either cohor
   for (let i=1; i<10; i++) await add({cases:1,assisted:0});
   assert.equal((await tally('')).participation.counts.eligible,10);
   assert.deepEqual((await tally('&teamSize=1')).participation,hidden);
+});
+
+test('quick poll ballots grow within a visit and validate every follow-up', async () => {
+  const api = setup();
+  const post = data => api('responses', data);
+  const submissionId = crypto.randomUUID();
+  const ok = ratings => post({version:4, submissionId, ratings});
+  assert.equal((await ok({'write-briefs':{used:'yes'}})).status, 200);
+  assert.equal((await ok({'write-briefs':{used:'yes', outcome:'light-edits'}, 'build-charts':{used:'no', reason:'not-allowed'}})).status, 200);
+  assert.equal((await post({version:4, submissionId, policy:'restricted', ratings:{'write-briefs':{outcome:'light-edits', used:'yes'}, 'build-charts':{used:'no', reason:'not-allowed'}}})).status, 200);
+  const bad = [
+    {'write-briefs':{used:'maybe'}},
+    {'write-briefs':{used:'yes', reason:'not-allowed'}},
+    {'write-briefs':{used:'no', outcome:'light-edits'}},
+    {'write-briefs':{used:'not-recent', outcome:'light-edits'}},
+    {'write-briefs':{used:'yes', outcome:'great'}},
+    {'write-briefs':'yes'},
+    {'unknown-skill':{used:'yes'}},
+    {}
+  ];
+  for (const ratings of bad) assert.equal((await post({version:4, submissionId:crypto.randomUUID(), ratings})).status, 400, JSON.stringify(ratings));
+  assert.equal((await post({version:4, submissionId:crypto.randomUUID(), policy:'sometimes', ratings:{'write-briefs':{used:'yes'}}})).status, 400);
+  assert.equal((await post({version:4, submissionId:crypto.randomUUID(), teamSize:'2-5', ratings:{'write-briefs':{used:'yes'}}})).status, 400);
+  assert.equal((await post({version:3, submissionId:crypto.randomUUID(), policy:'yes', ratings:{'write-briefs':{cases:1, assisted:0}}})).status, 400);
+  const results = await (await api('results?version=4')).json();
+  assert.equal(results.version, 4);
+  assert.equal(results.submissions.state, 'suppressed');
+  assert.equal(results.skills['write-briefs'].state, 'suppressed');
+  assert.equal(results.skills['write-briefs'].counts, null);
+  assert.equal(results.skills['frame-decisions'].state, 'empty');
+  assert.equal((await api('results?version=4&teamSize=2-5')).status, 400);
+});
+
+test('quick poll results appear at ten answers and keep small follow-ups hidden', async () => {
+  const api = setup();
+  const post = data => api('responses', data);
+  const answers = [
+    ...Array(6).fill({used:'yes', outcome:'light-edits'}),
+    {used:'yes', outcome:'error-caught'}, {used:'yes'},
+    {used:'no', reason:'not-allowed'}, {used:'no'}, {used:'not-recent'}
+  ];
+  for (const [index, answer] of answers.entries())
+    assert.equal((await post({version:4, submissionId:crypto.randomUUID(), policy:index < 10 ? 'restricted' : '', ratings:{'query-hr-data':answer}})).status, 200);
+  const results = await (await api('results?version=4')).json();
+  const skill = results.skills['query-hr-data'];
+  assert.deepEqual({state:skill.state, n:skill.n, counts:skill.counts}, {state:'available', n:10, counts:{yes:8, no:2}});
+  assert.deepEqual(skill.notRecent, {state:'available', n:1});
+  assert.equal(skill.outcome.state, 'suppressed');
+  assert.equal(skill.reason.state, 'suppressed');
+  assert.deepEqual(results.submissions, {state:'available', n:11});
+  assert.equal(results.policy.state, 'available');
+  assert.equal(results.policy.counts.restricted, 10);
+  for (let index = 0; index < 3; index += 1)
+    await post({version:4, submissionId:crypto.randomUUID(), ratings:{'query-hr-data':{used:'yes', outcome:'not-usable'}}});
+  const later = (await (await api('results?version=4')).json()).skills['query-hr-data'];
+  assert.deepEqual(later.outcome, {state:'available', n:10, counts:{'light-edits':6, 'substantial-fixes':0, 'error-caught':1, 'not-usable':3}});
+});
+
+test('a receipt from an earlier questionnaire cannot be reused by the quick poll or vice versa', async () => {
+  const api = setup();
+  const post = data => api('responses', data);
+  const submissionId = crypto.randomUUID();
+  assert.equal((await post({version:3, submissionId, ratings:{'write-briefs':{cases:1, assisted:1}}})).status, 200);
+  assert.equal((await post({version:4, submissionId, ratings:{'write-briefs':{used:'yes'}}})).status, 409);
+  const pollId = crypto.randomUUID();
+  assert.equal((await post({version:4, submissionId:pollId, ratings:{'write-briefs':{used:'yes'}}})).status, 200);
+  assert.equal((await post({version:3, submissionId:pollId, ratings:{'write-briefs':{cases:1, assisted:1}}})).status, 409);
+  assert.equal((await post({version:2, submissionId:pollId, ratings:{'write-briefs':3}})).status, 409);
 });

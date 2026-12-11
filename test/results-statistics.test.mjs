@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import {medianBands, wilsonInterval} from '../results.js';
+import {disclosedCounts, wilsonInterval} from '../results.js';
 
 test('Wilson intervals use respondent counts, including at the scale endpoints', () => {
   const [low, high] = wilsonInterval(10, 20);
@@ -11,8 +11,18 @@ test('Wilson intervals use respondent counts, including at the scale endpoints',
   assert.equal(wilsonInterval(10, 10)[1], 1);
 });
 
-test('median summary preserves both middle bands, ties and the ordinal uncertainty interval', () => {
-  assert.deepEqual(medianBands([5, 0, 0, 0, 5], 10), {middle: [0, 4], interval: [0, 4]});
-  assert.deepEqual(medianBands([0, 0, 20, 0, 0], 20), {middle: [2, 2], interval: [2, 2]});
-  assert.deepEqual(medianBands([1, 2, 10, 6, 1], 20), {middle: [2, 2], interval: [2, 3]});
+test('only disclosed, internally consistent follow-up distributions are shown', () => {
+  const keys = ['light-edits', 'substantial-fixes', 'error-caught', 'not-usable'];
+  const counts = {'light-edits': 6, 'substantial-fixes': 2, 'error-caught': 1, 'not-usable': 1};
+  assert.deepEqual(disclosedCounts({state: 'available', n: 10, counts}, keys), [6, 2, 1, 1]);
+  for (const summary of [
+    undefined,
+    {state: 'empty', n: 0, counts: null},
+    {state: 'suppressed', n: null, counts: null},
+    {state: 'suppressed', n: 10, counts},
+    {state: 'available', n: 9, counts: {...counts, 'light-edits': 5}},
+    {state: 'available', n: 11, counts},
+    {state: 'available', n: 10, counts: {...counts, 'not-usable': undefined, 'light-edits': 7}},
+    {state: 'available', n: 10, counts: {...counts, 'light-edits': 6.5, 'not-usable': 0.5}}
+  ]) assert.equal(disclosedCounts(summary, keys), null);
 });

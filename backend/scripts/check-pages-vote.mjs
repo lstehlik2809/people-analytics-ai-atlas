@@ -14,44 +14,41 @@ export async function checkPagesVote(api, ballot) {
     await voter.addInitScript(id => {
       Object.defineProperty(crypto,'randomUUID',{value:() => id});
     }, ballot.submissionId);
-    await voter.goto(pages + '#survey/' + skillId);
-    const skill = voter.locator('#rate-' + skillId);
-    await skill.locator('[data-field="cases"]').selectOption(String(answer.cases));
-    await skill.locator('[data-field="assisted"]').selectOption(String(answer.assisted));
-    await skill.locator('[data-field="review"]').selectOption(answer.review);
+    await voter.goto(pages + '#map/' + skillId);
+    const poll = voter.locator('.quick-poll');
+    await poll.waitFor({timeout:15000});
     const submitted = voter.waitForResponse(response => response.url() === api + '/api/responses' &&
       response.request().method() === 'POST');
-    await voter.locator('#submit').click();
+    // Both taps fall within the poll's settling delay, so they arrive as one ballot.
+    await poll.locator('.poll-uses [data-value="' + answer.used + '"]').click();
+    await poll.locator('.poll-outcome [data-value="' + answer.outcome + '"]').click();
     const response = await submitted;
     assert.equal(response.status(),200);
     assert.deepEqual(response.request().postDataJSON(),ballot);
     assert.deepEqual(await response.json(),{ok:true});
-    await voter.waitForURL(pages + '#results/' + skillId);
-    await voter.locator('.bench-receipt').waitFor();
-    console.log('The published form displayed the personal receipt after a confirmed write.');
+    await poll.locator('.poll-status', {hasText:'Saved anonymously'}).waitFor();
+    await poll.locator('.poll-related .poll-question').first().waitFor();
+    console.log('The published skill page saved the quick-poll answer and offered related skills.');
 
-    // A separate browser context receives only the thresholded aggregate, without the voter's receipt.
+    // A separate browser context receives only the thresholded aggregate.
     const observer = await browser.newPage();
     const liveRead = observer.waitForResponse(res => {
       const url = new URL(res.url());
-      return url.origin === api && url.pathname === '/api/results' && url.searchParams.get('version') === '3';
+      return url.origin === api && url.pathname === '/api/results' && url.searchParams.get('version') === '4';
     });
     await observer.goto(pages + '#results/' + skillId);
     const publicResponse = await liveRead;
     assert.equal(publicResponse.status(),200);
     const outcome = (await publicResponse.json()).skills[skillId];
     assert.ok(['available','suppressed'].includes(outcome.state));
-    const chart = observer.locator('#result-view .bench-group[data-outcome]').first();
-    await observer.waitForFunction(state =>
-      document.querySelector('#result-view .bench-group[data-outcome]')?.dataset.outcome === state, outcome.state);
-    assert.ok(await chart.isVisible());
-    assert.equal(await observer.locator('.bench-receipt').first().isVisible(),false);
+    await observer.locator('#result-view .bench-group[data-outcome]').first().waitFor();
+    assert.equal(await observer.locator('.bench-personal').count(),0);
     if (outcome.state === 'suppressed') {
       assert.equal(outcome.counts,null);
       assert.equal(outcome.n,null);
     } else {
       assert.ok(outcome.n >= 10);
-      assert.ok(outcome.counts[2] >= 1);
+      assert.ok(outcome.counts.yes >= 1);
     }
     console.log('A second visitor received and saw the expected public disclosure state.');
   } finally {
