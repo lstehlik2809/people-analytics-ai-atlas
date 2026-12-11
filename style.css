@@ -1,7 +1,7 @@
 :root {
   color-scheme: light;
   --bg: #f5f8fc; --surface: #fff; --line: #d7e1ee; --ink: #132340;
-  --muted: #4a5d77; --blue: #1d59b3; --tint: #eaf2fe; --navy: #142e54;
+  --muted: #4a5d77; --blue: #1d59b3; --tint: #eaf2fe; --navy: #142e54; --caution: #983d27;
   --sans: "IBM Plex Sans", system-ui, sans-serif;
   --serif: "Newsreader", Georgia, serif;
   --mono: "IBM Plex Mono", monospace;
@@ -10,7 +10,7 @@
 [data-theme=dark] {
   color-scheme: dark;
   --bg: #0e1929; --surface: #15243a; --line: #354965; --ink: #edf4ff;
-  --muted: #b6c8df; --blue: #9ac5ff; --tint: #223b59; --navy: #0a1c37;
+  --muted: #b6c8df; --blue: #9ac5ff; --tint: #223b59; --navy: #0a1c37; --caution: #ffb59d;
 }
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
@@ -111,6 +111,8 @@ select { display: block; width: 100%; min-height: 40px; margin-top: 4px; padding
 .workflow-finding h3 { font: 500 clamp(26px,2.4vw,36px)/1.08 var(--serif); letter-spacing: -.025em; text-wrap: balance; }
 .workflow-finding p { margin: 6px 0 0; font-size: 15px; line-height: 1.45; }
 .workflow-finding .workflow-implication { margin: 0; padding-left: 17px; border-left: 2px solid var(--line); color: var(--muted); font-size: 14px; }
+.workflow-implication p { margin: 0; font-size: inherit; line-height: 1.4; }
+.workflow-implication p + p { margin-top: 5px; }
 .workflow-grade-key, .workflow-grade-key ul, .workflow-grade-key li, .stop-grades, .skill-grade { display: flex; align-items: center; }
 .workflow-grade-key { flex-wrap: wrap; gap: 5px 16px; padding: 13px 0; margin-bottom: 12px; border-bottom: 1px solid var(--line); font-size: 13px; }
 .workflow-grade-key p, .workflow-grade-key ul { margin: 0; }
@@ -122,6 +124,15 @@ select { display: block; width: 100%; min-height: 40px; margin-top: 4px; padding
 .grade-mark { width: 18px; height: 18px; display: inline-grid; flex: none; place-items: center; border: 1px solid var(--blue); background: var(--tint); color: var(--blue); border-radius: 50%; font: 600 11px/1 var(--mono); letter-spacing: 0; }
 .grade-mark:is([data-grade=A],[data-grade=B]) { background: var(--blue); color: var(--surface); }
 .grade-mark[data-grade=none] { background: transparent; border: 1.5px dashed var(--muted); }
+.grade-mark.mark-caution { position: relative; margin-inline-end: 10px; }
+.caution-symbol, .mark-caution::after { display: inline-grid; place-items: center; flex: none; width: 14px; height: 14px; border-radius: 2px; background: var(--caution); color: var(--surface); font: 600 12px/1 var(--mono); }
+.mark-caution::after { content: '!'; position: absolute; left: calc(100% - 4px); top: -5px; box-shadow: 0 0 0 1px var(--surface); }
+.key-recommendation { padding-inline-start: 10px; border-inline-start: 1px solid var(--line); }
+.stop-advice { grid-column: 1/-1; color: var(--muted); font-size: 12px; line-height: 1.35; }
+.stop-advice strong { font-weight: 600; color: var(--caution); }
+@media (forced-colors: active) {
+  .caution-symbol, .mark-caution::after { forced-color-adjust: none; background: CanvasText; color: Canvas; }
+}
 .workflow-caption { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
 .workflow-caption p { margin: 0; color: var(--muted); font-size: 15px; }
 .workflow-method { font-size: 13px; white-space: nowrap; }
@@ -147,7 +158,7 @@ select { display: block; width: 100%; min-height: 40px; margin-top: 4px; padding
 .workflow-stop[aria-current] { border-color: var(--blue); box-shadow: inset 3px 0 var(--blue); background: var(--tint); }
 .workflow-oversight { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 20px; border-top: 1px dashed var(--route-line); padding: 12px 0; }
 .oversight-label { margin: 0; color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: .04em; }
-.workflow-oversight .workflow-stop { display: inline-flex; min-height: 36px; gap: 9px; padding-inline: 11px; }
+.workflow-oversight .workflow-stop { display: inline-grid; grid-template-columns: auto 1fr; min-height: 36px; gap: 5px 9px; padding-inline: 11px; max-width: 100%; }
 .oversight-description { margin: 0; color: var(--muted); font-size: 13px; }
 #workflow-skills { display: grid; grid-template-columns: minmax(200px, .7fr) minmax(0, 1.6fr); gap: clamp(20px,4vw,55px); margin: 25px 0 0; padding-block: 4px; }
 .workflow-area-intro { scroll-margin-block-start: var(--header-offset); }
@@ -160,8 +171,7 @@ select { display: block; width: 100%; min-height: 40px; margin-top: 4px; padding
 .skill-arrow { color: var(--blue); line-height: 1.3; }
 .workflow-skill-meta { grid-column: 1/-1; display: flex; flex-wrap: wrap; align-items: center; gap: 3px 8px; font-size: 12px; color: var(--muted); }
 .skill-stance { border-inline-start: 1px solid var(--line); padding-inline-start: 8px; font-weight: 600; color: var(--ink); }
-.skill-stance.caution { color: #983d27; }
-[data-theme=dark] .skill-stance.caution { color: #ffb59d; }
+.skill-stance.caution { color: var(--caution); }
 .workflow-skill-verdict { grid-column: 1/-1; font-size: 14px; line-height: 1.4; }
 .workflow-skill:hover strong, .workflow-skill:focus-visible strong { color: var(--blue); text-decoration: underline; text-underline-offset: .18em; }
 @media (max-width: 800px) {
@@ -191,10 +201,10 @@ select { display: block; width: 100%; min-height: 40px; margin-top: 4px; padding
   .workflow-finding h3 { font-size: 25px; }
   .workflow-finding p, .workflow-finding .workflow-implication { font-size: 14px; }
   .workflow-diagram > .workflow-implication { margin: 0; padding: 10px 0 12px; border-top: 1px solid var(--line); font-size: 14px; color: var(--muted); }
-  .workflow-grade-key { display: grid; grid-template-columns: 1fr auto; gap: 6px; padding: 10px 0; margin-bottom: 9px; }
+  .workflow-grade-key { display: grid; grid-template-columns: 1fr auto; gap: 6px; padding: 10px 0; margin: 0; border-top: 1px solid var(--line); border-bottom: 0; }
   .workflow-grade-key ul { grid-row: 2; grid-column: 1/-1; gap: 5px 11px; }
   .workflow-grade-key .workflow-method { grid-column: 2; grid-row: 1; }
-  .workflow-caption { flex-wrap: wrap; gap: 3px 12px; }
+  .workflow-caption { flex-wrap: wrap; gap: 3px 12px; margin-top: 9px; }
   .workflow-caption p { font-size: 14px; }
   .workflow-method { font-size: 12px; }
   .workflow-phase { grid-template-columns: minmax(107px,.65fr) minmax(0,1fr); gap: 9px; }
@@ -216,11 +226,16 @@ select { display: block; width: 100%; min-height: 40px; margin-top: 4px; padding
 .detail { padding: 21px 26px; }
 .detail h2 { font-size: clamp(32px, 3.8vw, 48px); }
 .skill-verdict { font-size: 19px; line-height: 1.38; margin: 10px 0; }
-.skill-meta, .skill-actions, .share-control, .release-links { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 15px; }
+.skill-meta, .skill-actions, .skill-main-actions, .share-control, .release-links { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 15px; }
 .skill-meta { font-size: 13px; color: var(--muted); font-weight: 500; }
-.skill-actions { gap: 7px 12px; margin-block: 15px 19px; }
+.skill-actions { gap: 5px 16px; margin-block: 15px 19px; }
+.skill-main-actions { gap: 7px 10px; }
+.share-control { margin-top: 16px; border-top: 1px solid var(--line); padding-top: 10px; }
+#skill-share-label { font-size: 13px; font-weight: 600; color: var(--muted); }
 .share-link, .text-control { border: 0; background: transparent; padding: 3px 0; font: 500 14px var(--sans); color: var(--blue); text-decoration: underline; text-underline-offset: .17em; }
+.share-control :is(button, a), .skill-actions > .text-control { display: inline-flex; align-items: center; min-height: 32px; }
 .share-status { max-width: 100%; font-size: 13px; color: var(--muted); }
+.share-status:empty { position: absolute; }
 .share-status input { max-width: 12rem; }
 #starter-tools summary { scroll-margin-block-start: var(--header-offset); }
 .after-evidence-action { margin: 16px 0; font-size: 14px; }

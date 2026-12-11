@@ -59,10 +59,12 @@ function pilotPlan(skill) {
     element('h4', {}, skill.pilot.question), steps, downloadLink('downloads/pilots/' + skill.id + '.md', 'Download editable pilot worksheet ↓'));
 }
 
-function shareControl(url) {
+function shareFooter(url, printable, label) {
   const button = element('button', {type: 'button', class: 'share-link'}, 'Copy link');
   const message = element('span', {class: 'share-status', role: 'status'});
-  const box = element('div', {class: 'share-control'}, button, message);
+  const box = element('div', {class: 'share-control no-print', role: 'group', 'aria-labelledby': 'skill-share-label'},
+    element('span', {id: 'skill-share-label'}, label),
+    button, element('a', {class: 'text-control', href: printable}, 'Printable profile'), message);
   button.addEventListener('click', async () => {
     try {
       await navigator.clipboard.writeText(url);
@@ -385,16 +387,18 @@ export function createMap({areas, index, navigate, api}) {
       else anchor.removeAttribute('aria-current');
     }
 
-    const printable = skillPage(skill.id) + (route.page === 'pilot' ? '#pilot' : '');
+    const pilotPage = route.page === 'pilot';
+    const printable = skillPage(skill.id) + (pilotPage ? '#pilot' : '');
     const shareUrl = location.hash.includes('?') ? location.href : new URL(printable, document.baseURI).href;
     const surveyUrl = routeHash('survey', skill.id, route);
+    const sharing = shareFooter(shareUrl, printable, pilotPage ? 'Share this pilot' : 'Share this skill');
+    const mainActions = element('div', {class: 'skill-main-actions'},
+      element('a', {href: routeHash('results', skill.id, route), class: 'button secondary'}, 'View live responses'));
     const actions = element('div', {class: 'skill-actions'},
-      element('a', {href: routeHash('results', skill.id, route), class: 'button secondary'}, 'View live responses'),
-      element('a', {href: surveyUrl, class: 'text-control'}, 'Report your use of AI'),
-      shareControl(shareUrl), element('a', {class: 'text-control', href: printable}, 'Printable profile'));
-    if (route.page === 'pilot') {
+      mainActions, element('a', {href: surveyUrl, class: 'text-control'}, 'Report your use of AI'));
+    if (pilotPage) {
       detail.replaceChildren(paragraph(area.title + ' · Feasibility pilot', 'eyebrow skill-area'),
-        element('h2', {id: 'skill-title', tabindex: '-1'}, skill.title), pilotPlan(skill), actions);
+        element('h2', {id: 'skill-title', tabindex: '-1'}, skill.title), pilotPlan(skill), actions, sharing);
       return;
     }
     const evidence = element('section', {class: 'evidence-summary'},
@@ -404,7 +408,7 @@ export function createMap({areas, index, navigate, api}) {
       element('blockquote', {}, skill.starterPrompt), element('ul', {}, ...skill.checklist.map(item => element('li', {}, item))),
       downloadLink('downloads/checklists/' + skill.id + '.md', 'Download checklist ↓'));
     if (skill.pilot) {
-      actions.prepend(element('a', {class: 'button primary', href: routeHash('pilot', skill.id, route)}, 'Pilot plan'));
+      mainActions.prepend(element('a', {class: 'button primary', href: routeHash('pilot', skill.id, route)}, 'Pilot plan'));
     } else {
       const openStarter = element('button', {class: 'button primary', type: 'button', 'aria-controls': starter.id, 'aria-expanded': 'false'},
         'Starter prompt and checklist');
@@ -415,7 +419,7 @@ export function createMap({areas, index, navigate, api}) {
         summary.scrollIntoView({block: 'start'});
       });
       starter.addEventListener('toggle', () => openStarter.setAttribute('aria-expanded', String(starter.open)));
-      actions.prepend(openStarter);
+      mainActions.prepend(openStarter);
     }
     const editorial = element('section', {class: 'editorial-check'}, element('h4', {}, 'Using it in practice'),
       paragraph('Editorial guidance', 'eyebrow'), paragraph(skill.assessment),
@@ -442,7 +446,7 @@ export function createMap({areas, index, navigate, api}) {
       if (records.length) detail.append(element('section', {class: 'source-group'}, element('h4', {}, heading), ...records.map(sourceCard)));
     }
     detail.append(element('p', {class: 'after-evidence-action no-print'}, element('a', {href: surveyUrl}, 'Report your use of AI for this skill →')),
-      continueWorkflow(area, skill, route));
+      continueWorkflow(area, skill, route), sharing);
   }
   return {showOverview, showSkill, hideMatrix, restoreOverviewItem, focusWorkArea: workflow.focusArea, focusWorkAreaControl: workflow.focusStop};
 }

@@ -3,9 +3,12 @@ import {routeHash} from './routes.js';
 import {gradeDistribution, gradeLabel, gradeName, oversightArea, workflowPhases} from './workflow-model.js';
 export {oversightArea, workflowPhases};
 
-function gradeMark(grade, title) {
+const avoidStance = 'Avoid for now';
+
+function gradeMark(grade, title, stance) {
   const letter = grade === 'No direct evidence' ? '' : grade;
-  return element('span', {class: 'grade-mark', 'data-grade': letter || 'none', 'aria-hidden': 'true', title}, letter);
+  const className = stance === avoidStance ? 'grade-mark mark-caution' : 'grade-mark';
+  return element('span', {class: className, 'data-grade': letter || 'none', 'aria-hidden': 'true', title}, letter);
 }
 
 function gradeText(grade) {
@@ -30,18 +33,27 @@ function evidenceFinding(areas) {
     'No skill earned grade A.');
   const story = element('div', {id: 'workflow-finding', class: 'workflow-finding'},
     element('div', {}, element('h3', {}, heading), finding));
+  const implications = element('div', {class: 'workflow-implication'});
   const dataAndReporting = areas.filter(area => ['data', 'delivery'].includes(area.id)).flatMap(area => area.skills);
   if (dataAndReporting.length) {
     const checked = dataAndReporting.filter(skill => skill.stance === 'Use with checks');
     const allIndirect = dataAndReporting.every(skill => skill.grade === 'C');
     const practical = paragraph(allIndirect ? 'All ' + dataAndReporting.length + ' data and reporting skills have indirect evidence. We rate ' +
       checked.length + ' “Use with checks”' : 'We rate ' + checked.length + ' of ' + dataAndReporting.length +
-      ' data and reporting skills “Use with checks”', 'workflow-implication');
+      ' data and reporting skills “Use with checks”');
     if (checked.some(skill => skill.id === 'query-hr-data')) practical.append(', including ',
       element('a', {'data-skill': 'query-hr-data'}, 'workforce queries'), ' you can reconcile to an approved total');
     practical.append('.');
-    story.append(practical);
+    implications.append(practical);
   }
+  const gaps = [];
+  for (const [id, label] of [['consulting', 'consulting'], [oversightArea, 'governance']]) {
+    const area = areas.find(item => item.id === id);
+    const count = area?.skills.filter(skill => skill.grade === 'No direct evidence').length;
+    if (count) gaps.push(count + ' of ' + area.skills.length + ' ' + label + ' skills');
+  }
+  if (gaps.length) implications.append(paragraph('For ' + gaps.join(' and ') + ', the sources cover use, risks or background without testing how well AI helps with the task.'));
+  if (implications.childElementCount) story.append(implications);
   return story;
 }
 
@@ -50,12 +62,20 @@ export function createWorkflow(container, areas) {
   const stops = new Map();
   function areaControl(id) {
     const area = byId.get(id);
-    const marks = area.skills.map(skill => gradeMark(skill.grade, skill.title + ' · ' + gradeLabel(skill.grade)));
+    const marks = area.skills.map(skill => gradeMark(skill.grade, [skill.title, gradeLabel(skill.grade), skill.stance].join(' · '), skill.stance));
     const summary = gradeDistribution(area.skills).map(({label, count}) => label + ' (' + count + ')').join(', ');
     const link = element('a', {class: 'workflow-stop', 'data-work-area': id, 'aria-controls': 'workflow-skills'},
       element('span', {class: 'stop-name'}, area.title),
       element('span', {class: 'stop-grades', 'aria-hidden': 'true'}, ...marks),
       element('span', {class: 'sr-only'}, '. ' + area.skills.length + ' skills. ' + summary + '.'));
+    for (const skill of area.skills.filter(skill => skill.stance === avoidStance)) {
+      const advice = element('span', {class: 'stop-advice'}, element('strong', {}, skill.stance));
+      if (skill.id === 'protect-privacy') {
+        advice.prepend(element('span', {class: 'sr-only'}, skill.title + '. '));
+        advice.append(' · AI-only approval to release employee data');
+      } else advice.append(' · ' + skill.title);
+      link.append(advice);
+    }
     stops.set(id, link);
     return link;
   }
@@ -71,10 +91,14 @@ export function createWorkflow(container, areas) {
   const findingLinks = finding.querySelectorAll('[data-skill]');
   for (const link of findingLinks) link.setAttribute('data-finding', '');
   const rubric = element('a', {class: 'workflow-method'}, 'How grades work');
-  const key = gradeDistribution(areas.flatMap(area => area.skills)).map(({grade, label, count}) =>
+  const skills = areas.flatMap(area => area.skills);
+  const key = gradeDistribution(skills).map(({grade, label, count}) =>
     element('li', {}, gradeMark(grade, label), gradeText(grade), element('span', {class: 'key-count'}, '(' + count + ')')));
+  if (skills.some(skill => skill.stance === avoidStance)) key.push(element('li', {class: 'key-recommendation'},
+    element('span', {class: 'caution-symbol', 'aria-hidden': 'true'}, '!'),
+    element('span', {class: 'sr-only'}, 'Editorial recommendation: '), avoidStance));
   const legend = element('div', {class: 'workflow-grade-key'},
-    paragraph('Each mark is one skill.'), element('ul', {'aria-label': 'Evidence grades and number of skills'}, ...key), rubric);
+    paragraph('Each mark is one skill.'), element('ul', {'aria-label': 'Evidence grades, skill counts and recommendation key'}, ...key), rubric);
   const methods = element('a', {class: 'workflow-method'}, 'About this workflow');
   const heading = element('h3', {id: 'workflow-area-title', tabindex: '-1'});
   const areaCount = paragraph('', 'eyebrow');
@@ -85,29 +109,29 @@ export function createWorkflow(container, areas) {
   const intro = element('div', {class: 'workflow-area-intro'}, areaCount, heading, description,
     element('div', {class: 'workflow-area-actions'}, chooseArea, compareArea));
   const panel = element('section', {id: 'workflow-skills', 'aria-labelledby': heading.id, hidden: ''}, intro, list);
+  const oversight = element('div', {class: 'workflow-oversight'}, paragraph('Across all stages', 'oversight-label'),
+    governance, paragraph('Fairness, privacy and AI oversight', 'oversight-description'));
   const diagram = element('div', {class: 'workflow-diagram'},
     finding, legend,
     element('div', {class: 'workflow-caption'}, paragraph('Choose a work area.'), methods),
-    sequence,
-    element('div', {class: 'workflow-oversight'}, paragraph('Across all stages', 'oversight-label'),
-      governance, paragraph('Fairness, privacy and AI oversight', 'oversight-description')));
+    sequence, oversight);
   container.append(diagram, panel);
 
-  // On phones, keep the map next to its key and the worked example directly below it.
-  // Move the existing node so keyboard order follows the layout at both sizes.
-  const example = finding.querySelector('.workflow-implication');
-  if (example) {
-    const compact = matchMedia('(max-width: 650px)');
-    const placeExample = () => {
-      const target = compact.matches ? diagram : finding;
-      if (example.parentNode === target) return;
-      const active = example.contains(document.activeElement) ? document.activeElement : null;
-      target.append(example);
-      active?.focus({preventScroll: true});
-    };
-    compact.addEventListener('change', placeExample);
-    placeExample();
+  // Keep the visual, reading and keyboard order aligned when the phone layout changes.
+  const implications = finding.querySelector('.workflow-implication');
+  const compact = matchMedia('(max-width: 650px)');
+  function placeNotes() {
+    const active = document.activeElement;
+    const beforeKey = compact.matches ? oversight : finding;
+    if (legend.previousElementSibling !== beforeKey) beforeKey.after(legend);
+    const notesParent = compact.matches ? diagram : finding;
+    if (implications && implications.parentNode !== notesParent) notesParent.append(implications);
+    if (active && active !== document.activeElement && (legend.contains(active) || implications?.contains(active))) {
+      active.focus({preventScroll: true});
+    }
   }
+  compact.addEventListener('change', placeNotes);
+  placeNotes();
 
   let selected;
   function focusStop(id) {
@@ -157,7 +181,7 @@ export function createWorkflow(container, areas) {
           element('span', {class: 'workflow-skill-meta'},
             element('span', {class: 'skill-grade'}, gradeMark(skill.grade, gradeLabel(skill.grade)),
               gradeText(skill.grade)),
-            element('span', {class: 'skill-stance' + (skill.stance === 'Avoid for now' ? ' caution' : '')},
+            element('span', {class: 'skill-stance' + (skill.stance === avoidStance ? ' caution' : '')},
               element('span', {class: 'sr-only'}, 'Recommendation: '), skill.stance)),
           element('span', {class: 'workflow-skill-verdict'}, skill.verdict));
         list.append(element('li', {}, link));

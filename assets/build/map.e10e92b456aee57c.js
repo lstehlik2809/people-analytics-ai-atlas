@@ -1,0 +1,452 @@
+import {element, paragraph, externalLink} from './ui.1aadd3ce1eb65207.js';
+import {mapView, routeHash} from './routes.4a822bbcc394e0ac.js';
+import {createWorkflow} from './workflow.5b89328f4be8f3cc.js';
+import {gradeLabel, gradeOrder, nextWorkflowStep} from './workflow-model.76efc44db94a3368.js';
+import {fetchAtlasResults, unfilteredThreshold} from './survey-data.dd240f6153e041c2.js';
+import {provenanceFlags, sourceDisplayValue} from './source-metadata.c50ae9187b3edb4b.js';
+
+const stanceOrder = ['Use with checks', 'Pilot first', 'Avoid for now'];
+const columns = [['skill', 'Skill'], ['grade', 'Evidence grade'], ['stance', 'Recommendation'], ['risk', 'Main risk'], ['use', 'Any use'], ['pilot', 'Pilot']];
+const matrixRefreshInterval = 30_000;
+const percentage = new Intl.NumberFormat('en', {style: 'percent', maximumFractionDigits: 0});
+
+function skillPage(id) { return 'skills/' + encodeURIComponent(id) + '/'; }
+function downloadLink(href, title) { return element('a', {href, download: ''}, title); }
+
+export function useShare(cell) {
+  if (cell?.state !== 'available' || !Number.isSafeInteger(cell.n) || cell.n < unfilteredThreshold ||
+      !Array.isArray(cell.counts) || cell.counts.length !== 5 ||
+      !cell.counts.every(count => Number.isSafeInteger(count) && count >= 0) ||
+      cell.counts.reduce((total, count) => total + count, 0) !== cell.n) return null;
+  return (cell.n - cell.counts[0]) / cell.n;
+}
+
+function sourceCard(source) {
+  const meta = paragraph([source.directness, source.design, source.publicationStatus].filter(Boolean).join(' · '), 'source-meta');
+  for (const [key, label] of provenanceFlags) {
+    const value = sourceDisplayValue(source, key);
+    meta.append(' · ', element('span', {class: 'source-flag'}, label + ' ',
+      element(value === 'Yes' ? 'strong' : 'span', {}, value)));
+  }
+  const block = element('section', {class: 'source evidence-record'},
+    meta,
+    externalLink(source.title, source.url),
+    paragraph(source.author + ' · ' + source.year, 'byline'));
+  if (source.evaluationDate) {
+    block.append(paragraph(source.model + ' · Evaluation date · ' + source.evaluationDate, 'note'));
+  }
+  if (source.observedPeriod) block.append(paragraph('Observations · ' + source.observedPeriod, 'note'));
+  block.append(paragraph(source.finding), paragraph(source.limit, 'note'));
+  const provenance = element('details', {class: 'source-provenance'}, element('summary', {}, 'Source details and data'));
+  const fields = [['Role', source.role], ['Source provenance', source.provenance],
+    ['Primary documentation', externalLink('Verify authorship and evaluation', source.provenanceUrl)],
+    ['Model or system', source.evaluationDate ? null : source.model],
+    ['DOI', source.doi]];
+  const list = element('dl', {class: 'source-facts'});
+  for (const [label, value] of fields) if (value) list.append(element('div', {}, element('dt', {}, label), element('dd', {}, value)));
+  provenance.append(list);
+  if (source.dataUrl) provenance.append(externalLink('Task-level data', source.dataUrl));
+  block.append(provenance);
+  return block;
+}
+
+function pilotPlan(skill) {
+  const steps = element('dl', {class: 'pilot-steps'});
+  for (const [field, label] of [['input', 'Prepare'], ['baseline', 'Run the comparison'], ['check', 'Verify'], ['outcome', 'Record'], ['stop', 'Decision rule']]) {
+    steps.append(element('div', {}, element('dt', {}, label), element('dd', {}, skill.pilot[field])));
+  }
+  return element('section', {class: 'pilot-plan'}, paragraph('Editorial feasibility and safety pilot', 'eyebrow'),
+    element('h4', {}, skill.pilot.question), steps, downloadLink('downloads/pilots/' + skill.id + '.md', 'Download editable pilot worksheet ↓'));
+}
+
+function shareFooter(url, printable, label) {
+  const button = element('button', {type: 'button', class: 'share-link'}, 'Copy link');
+  const message = element('span', {class: 'share-status', role: 'status'});
+  const box = element('div', {class: 'share-control no-print', role: 'group', 'aria-labelledby': 'skill-share-label'},
+    element('span', {id: 'skill-share-label'}, label),
+    button, element('a', {class: 'text-control', href: printable}, 'Printable profile'), message);
+  button.addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText(url);
+      message.textContent = 'Link copied';
+    } catch {
+      const field = element('input', {readonly: '', 'aria-label': 'Shareable link', value: url});
+      message.replaceChildren(field);
+      field.focus();
+      field.select();
+    }
+  });
+  return box;
+}
+
+export function createMap({areas, index, navigate, api}) {
+  const byId = id => document.getElementById(id);
+  const menu = byId('areas');
+  const explorer = byId('map-explorer');
+  const overview = byId('overview');
+  const rows = byId('matrix-rows');
+  const headerRow = byId('matrix-head');
+  const matrixView = byId('matrix-view');
+  const selectArea = byId('overview-area');
+  const selectStance = byId('overview-stance');
+  const onlyPilots = byId('overview-pilots');
+  const detail = byId('detail');
+  const workflow = createWorkflow(byId('workflow-view'), areas);
+  const entries = [...index.values()];
+  let context = {};
+  let lastPick;
+  let report;
+  let hasSurveyColumn = false;
+  let lastCheck = 0;
+  let lastSuccessfulRead = 0;
+  let matrixOpen = false;
+  let request;
+  let timer;
+  let unavailable = false;
+  byId('map-scope').textContent = areas.length + ' work areas · ' + entries.length + ' skills';
+
+  function skillLink(skill, className) {
+    return element('a', {class: className, 'data-skill': skill.id, href: routeHash('map', skill.id, context)}, skill.title);
+  }
+
+  overview.addEventListener('click', event => {
+    const link = event.target.closest('a');
+    const id = link?.dataset.skill || link?.closest('tr')?.dataset.id;
+    if (!id || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    const kind = link.hasAttribute('data-finding') ? 'finding' :
+      link.dataset.signal ? 'signal' : link.hash.startsWith('#pilot/') ? 'pilot' : 'skill';
+    lastPick = {id, kind, view: mapView(context), top: link.getBoundingClientRect().top};
+  });
+
+  function expand(group, open) {
+    group.querySelector('.area-button').setAttribute('aria-expanded', String(open));
+    group.querySelector('.skill-list').hidden = !open;
+  }
+  for (const area of areas) {
+    selectArea.append(element('option', {value: area.id}, area.title));
+    const panelId = 'skills-' + area.id;
+    const button = element('button', {class: 'area-button', type: 'button', 'aria-controls': panelId, 'aria-expanded': 'false'},
+      area.title, element('span', {'aria-hidden': 'true'}, '⌄'));
+    const list = element('div', {class: 'skill-list', id: panelId, hidden: ''}, ...area.skills.map(s => skillLink(s, 'skill-button')));
+    const group = element('section', {class: 'area-group', 'data-area': area.id}, button, list);
+    button.addEventListener('click', () => expand(group, list.hidden));
+    menu.append(group);
+  }
+
+  const headers = new Map();
+  function effectiveSort() {
+    const requested = context.matrixSort || 'grade';
+    return !hasSurveyColumn && requested.replace(/^-/, '') === 'use' ? 'grade' : requested;
+  }
+  for (const [key, title] of columns) {
+    const indicator = element('span', {'aria-hidden': 'true', class: 'sort-indicator'});
+    const button = element('button', {type: 'button', title: 'Sort by ' + title.toLowerCase()}, title, indicator);
+    button.addEventListener('click', () => {
+      const current = effectiveSort();
+      const next = current === key ? '-' + key : current === '-' + key ? key : key === 'use' || key === 'pilot' ? '-' + key : key;
+      navigate('map', '', {...context, matrixSort: next});
+    });
+    const head = element('th', {scope: 'col'}, button);
+    headers.set(key, {head, indicator});
+    if (key !== 'use') headerRow.append(head);
+  }
+
+  function changeFilters() {
+    navigate('map', '', {...context, area: selectArea.value, stance: selectStance.value, pilots: onlyPilots.checked});
+  }
+  for (const control of [selectArea, selectStance, onlyPilots]) control.addEventListener('change', changeFilters);
+
+  function columnValue(skill, column) {
+    if (column === 'grade') return gradeOrder.indexOf(skill.grade);
+    if (column === 'stance') return stanceOrder.indexOf(skill.stance);
+    if (column === 'use') return useShare(report?.data.skills[skill.id]);
+    if (column === 'pilot') return Number(Boolean(skill.pilot));
+    return column === 'skill' ? skill.title : skill.risk;
+  }
+
+  function updateSignal(link) {
+    const cell = report?.data.skills[link.dataset.signal];
+    const share = useShare(cell);
+    if (share !== null) link.textContent = percentage.format(share) + ' · n=' + cell.n;
+    else if (cell?.state === 'empty' && cell.n === 0) link.textContent = 'No responses';
+    else if (cell?.state === 'suppressed' || (cell?.state === 'available' && Number.isSafeInteger(cell.n) && cell.n > 0 && cell.n < unfilteredThreshold)) link.textContent = 'Below ' + unfilteredThreshold;
+    else link.textContent = 'Unavailable';
+  }
+
+  function renderRows() {
+    const useHead = headers.get('use').head;
+    if (hasSurveyColumn && !useHead.parentElement) headerRow.insertBefore(useHead, headers.get('pilot').head);
+    else if (!hasSurveyColumn && useHead.parentElement) useHead.remove();
+    rows.closest('table').classList.toggle('has-survey-column', hasSurveyColumn);
+    const sort = effectiveSort();
+    const column = sort.replace(/^-/, '');
+    const direction = sort.startsWith('-') ? -1 : 1;
+    for (const [key, {head, indicator}] of headers) {
+      if (key === column) head.setAttribute('aria-sort', direction === 1 ? 'ascending' : 'descending');
+      else head.removeAttribute('aria-sort');
+      indicator.textContent = key === column ? (direction === 1 ? '↑' : '↓') : '';
+    }
+    const selected = entries.filter(({area, skill}) => (!context.area || area.id === context.area) &&
+      (!context.stance || skill.stance === context.stance) && (!context.pilots || skill.pilot));
+    selected.sort(({skill: a}, {skill: b}) => {
+      const left = columnValue(a, column);
+      const right = columnValue(b, column);
+      if (left === null && right !== null) return 1;
+      if (right === null && left !== null) return -1;
+      const comparison = typeof left === 'string' ? left.localeCompare(right) : left - right;
+      return direction * comparison || a.title.localeCompare(b.title);
+    });
+    const scope = byId('matrix-scope');
+    const label = selected.length + ' of ' + entries.length + ' skills';
+    if (scope.textContent !== label) scope.textContent = label;
+    rows.replaceChildren();
+    for (const {area, skill} of selected) {
+      const surveyCells = [];
+      if (hasSurveyColumn) {
+        // A matrix share links to the same unfiltered survey population.
+        const signal = element('a', {'data-signal': skill.id, href: routeHash('results', skill.id, {...context, filters: {}})});
+        updateSignal(signal);
+        surveyCells.push(element('td', {class: 'matrix-use'}, signal));
+      }
+      const pilot = skill.pilot ? element('a', {href: routeHash('pilot', skill.id, context)}, 'Plan →') :
+        element('span', {class: 'matrix-dash', 'aria-label': 'No worked pilot'}, '—');
+      rows.append(element('tr', {'data-id': skill.id},
+        element('th', {scope: 'row'}, skillLink(skill, 'matrix-skill'), element('small', {}, area.title)),
+        element('td', {class: 'matrix-grade'}, gradeLabel(skill.grade)),
+        element('td', {}, element('details', {class: 'matrix-verdict'},
+          element('summary', {class: 'stance stance-' + stanceOrder.indexOf(skill.stance)}, skill.stance),
+          paragraph(skill.verdict))),
+        element('td', {}, skill.risk), ...surveyCells, element('td', {}, pilot)));
+    }
+    if (!selected.length) rows.append(element('tr', {}, element('td', {colspan: String(headerRow.cells.length), class: 'matrix-empty'},
+      'No skills match this selection. ', element('a', {href: routeHash('map', '', {...context, view: 'matrix', area: '', stance: '', pilots: false})}, 'Clear filters'))));
+  }
+
+  function dataNote() {
+    const notes = [hasSurveyColumn
+      ? 'Any use is the share of volunteers who reported using generative AI in at least one of their last one to five cases in four weeks. Figures include all survey groups.'
+      : (report ? 'No skill has a published share in these data. ' : '') + 'Each share requires at least ' + unfilteredThreshold + ' eligible responses.'];
+    if (!hasSurveyColumn && context.matrixSort?.replace(/^-/, '') === 'use') notes.push('Showing evidence-grade order until a share is available.');
+    if (request && !report) notes.push('Checking survey data…');
+    else if (unavailable) notes.push(report ? 'Refresh failed. Showing the last available data.' : 'Survey data could not be loaded.');
+    if (report?.source === 'snapshot') notes.push('Public snapshot from ' + new Date(report.capturedAt).toLocaleString('en', {timeZone: 'UTC', month: 'short', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit', timeZoneName: 'short'}) + '.');
+    if (report?.source === 'live') notes.push('Live data checked ' + new Date(lastSuccessfulRead).toLocaleString('en', {month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit', timeZoneName: 'short'}) + '.');
+    if (report || unavailable) notes.push('Checks every 30 seconds while open.');
+    const status = byId('matrix-data-status');
+    const message = notes.join(' ');
+    if (status.textContent !== message) status.textContent = message;
+    byId('matrix-results').href = routeHash('results', '', {...context, filters: {}});
+  }
+
+  function pauseChecks() {
+    clearTimeout(timer);
+    const previous = request;
+    request = undefined;
+    previous?.abort();
+  }
+
+  function hideMatrix() {
+    matrixOpen = false;
+    pauseChecks();
+  }
+
+  async function checkSignals(force = false) {
+    if (!matrixOpen || document.hidden || request || (!force && Date.now() - lastCheck < matrixRefreshInterval)) return;
+    clearTimeout(timer);
+    const current = new AbortController();
+    request = current;
+    const previousReport = report;
+    const previousVisibility = hasSurveyColumn;
+    dataNote();
+    try {
+      const next = await fetchAtlasResults(api, {}, current.signal);
+      if (request !== current) return;
+      report = next;
+      hasSurveyColumn = entries.some(({skill}) => useShare(report.data.skills[skill.id]) !== null);
+      lastSuccessfulRead = Date.now();
+      unavailable = false;
+    } catch {
+      if (request !== current) return;
+      unavailable = true;
+    }
+    request = undefined;
+    lastCheck = Date.now();
+    if (!matrixOpen || document.hidden || matrixView.closest('[hidden]')) return;
+    timer = setTimeout(() => checkSignals(true), matrixRefreshInterval);
+    const reordered = effectiveSort().replace(/^-/, '') === 'use' && entries.some(({skill}) =>
+      useShare(previousReport?.data.skills[skill.id]) !== useShare(report?.data.skills[skill.id]));
+    if (hasSurveyColumn !== previousVisibility || reordered) {
+      const active = rows.contains(document.activeElement) ? document.activeElement : null;
+      const id = active?.closest('tr')?.dataset.id;
+      const activeHeader = headers.get('use').head.contains(document.activeElement);
+      const target = active?.matches('summary') ? 'summary' : active?.dataset.signal ? '[data-signal]' :
+        active?.hash?.startsWith('#pilot/') ? 'a[href^="#pilot/"]' : '[data-skill]';
+      const position = active?.getBoundingClientRect();
+      const expanded = [...rows.querySelectorAll('details[open]')].map(item => item.closest('tr').dataset.id);
+      renderRows();
+      dataNote();
+      for (const id of expanded) {
+        const cell = rows.querySelector('tr[data-id="' + id + '"] details');
+        if (cell) cell.open = true;
+      }
+      const row = id && rows.querySelector('tr[data-id="' + id + '"]');
+      const item = row ? row.querySelector(target) || row.querySelector('[data-skill]') : active && rows.querySelector('.matrix-empty a');
+      if (item) {
+        item.focus({preventScroll: true});
+        if (position.top >= document.querySelector('.top').offsetHeight && position.bottom <= innerHeight) {
+          window.scrollBy(0, item.getBoundingClientRect().top - position.top);
+        }
+      }
+      if (activeHeader && !hasSurveyColumn) headers.get('grade').head.querySelector('button').focus({preventScroll: true});
+    } else {
+      for (const link of rows.querySelectorAll('[data-signal]')) updateSignal(link);
+      dataNote();
+    }
+  }
+
+  document.addEventListener('visibilitychange', () => {
+    if (!matrixOpen) return;
+    if (document.hidden) pauseChecks();
+    else checkSignals(true);
+  });
+
+  function showOverview(route) {
+    context = route;
+    overview.hidden = false;
+    explorer.hidden = true;
+    const matrix = mapView(route) === 'matrix';
+    matrixView.hidden = !matrix;
+    byId('workflow-view').hidden = matrix;
+    for (const view of ['workflow', 'matrix']) {
+      const link = byId('view-' + view);
+      link.href = routeHash('map', '', {...route, view});
+      if (view === mapView(route)) link.setAttribute('aria-current', 'page');
+      else link.removeAttribute('aria-current');
+    }
+    if (!matrix) {
+      hideMatrix();
+      workflow.show(route);
+      return;
+    }
+    const entering = !matrixOpen;
+    matrixOpen = true;
+    byId('matrix-rubric').href = routeHash('methods', 'rubric', route);
+    selectArea.value = route.area;
+    selectStance.value = route.stance || '';
+    onlyPilots.checked = Boolean(route.pilots);
+    renderRows();
+    dataNote();
+    checkSignals(entering);
+  }
+
+  function restoreOverviewItem(id) {
+    if (!index.has(id)) return false;
+    const view = mapView(context);
+    const pick = lastPick?.view === view && lastPick.id === id ? lastPick : null;
+    const group = view === 'matrix' ? rows.querySelector('tr[data-id="' + id + '"]') :
+      byId(pick?.kind === 'finding' ? 'workflow-view' : 'workflow-skills');
+    if (group?.hidden) return false;
+    const skillItem = group?.querySelector('[data-skill="' + id + '"]' + (pick?.kind === 'finding' ? '[data-finding]' : ''));
+    const item = pick?.kind === 'signal' ? group?.querySelector('[data-signal]') || skillItem :
+      pick?.kind === 'pilot' ? group?.querySelector('a[href^="#pilot/"]') || skillItem : skillItem;
+    if (!item) return false;
+    item.focus({preventScroll: true});
+    if (pick) {
+      const top = Math.max(document.querySelector('.top').offsetHeight + 10, Math.min(pick.top, innerHeight - item.offsetHeight - 10));
+      window.scrollBy(0, item.getBoundingClientRect().top - top);
+    } else item.scrollIntoView({block: 'center'});
+    return true;
+  }
+
+  function continueWorkflow(area, skill, route) {
+    const step = nextWorkflowStep(areas, area, skill);
+    const links = element('div', {class: 'workflow-next-links'});
+    let heading;
+    if (step.kind === 'skill') {
+      heading = 'Next skill in ' + area.title;
+      links.append(element('a', {href: routeHash('map', step.skill.id, route)}, step.skill.title + ' →'));
+    } else if (step.kind === 'stage') {
+      heading = 'Next stage · ' + step.title;
+      for (const nextArea of step.areas) links.append(element('a', {href: routeHash('map', '', {...route, view: 'workflow', stage: nextArea.id})}, nextArea.title + ' →'));
+    } else {
+      heading = 'Explore another work area';
+      links.append(element('a', {href: routeHash('map', '', {...route, view: 'workflow', stage: ''})}, 'Back to the skill workflow →'));
+    }
+    return element('nav', {class: 'workflow-next no-print', 'aria-label': 'Continue through the workflow'}, element('h3', {}, heading), links);
+  }
+
+  function showSkill(route) {
+    const {area, skill} = index.get(route.skillId);
+    context = route;
+    overview.hidden = true;
+    explorer.hidden = false;
+    for (const group of menu.querySelectorAll('.area-group')) expand(group, group.dataset.area === area.id);
+    for (const anchor of menu.querySelectorAll('[data-skill]')) {
+      anchor.href = routeHash('map', anchor.dataset.skill, route);
+      if (anchor.dataset.skill === skill.id) anchor.setAttribute('aria-current', 'page');
+      else anchor.removeAttribute('aria-current');
+    }
+
+    const pilotPage = route.page === 'pilot';
+    const printable = skillPage(skill.id) + (pilotPage ? '#pilot' : '');
+    const shareUrl = location.hash.includes('?') ? location.href : new URL(printable, document.baseURI).href;
+    const surveyUrl = routeHash('survey', skill.id, route);
+    const sharing = shareFooter(shareUrl, printable, pilotPage ? 'Share this pilot' : 'Share this skill');
+    const mainActions = element('div', {class: 'skill-main-actions'},
+      element('a', {href: routeHash('results', skill.id, route), class: 'button secondary'}, 'View live responses'));
+    const actions = element('div', {class: 'skill-actions'},
+      mainActions, element('a', {href: surveyUrl, class: 'text-control'}, 'Report your use of AI'));
+    if (pilotPage) {
+      detail.replaceChildren(paragraph(area.title + ' · Feasibility pilot', 'eyebrow skill-area'),
+        element('h2', {id: 'skill-title', tabindex: '-1'}, skill.title), pilotPlan(skill), actions, sharing);
+      return;
+    }
+    const evidence = element('section', {class: 'evidence-summary'},
+      element('h4', {}, skill.grade === 'No direct evidence' ? 'No direct evidence yet' : 'What the strongest evidence shows'),
+      paragraph(skill.evidenceSummary));
+    const starter = element('details', {id: 'starter-tools'}, element('summary', {}, 'Starter prompt and checklist'),
+      element('blockquote', {}, skill.starterPrompt), element('ul', {}, ...skill.checklist.map(item => element('li', {}, item))),
+      downloadLink('downloads/checklists/' + skill.id + '.md', 'Download checklist ↓'));
+    if (skill.pilot) {
+      mainActions.prepend(element('a', {class: 'button primary', href: routeHash('pilot', skill.id, route)}, 'Pilot plan'));
+    } else {
+      const openStarter = element('button', {class: 'button primary', type: 'button', 'aria-controls': starter.id, 'aria-expanded': 'false'},
+        'Starter prompt and checklist');
+      openStarter.addEventListener('click', () => {
+        starter.open = true;
+        const summary = starter.querySelector('summary');
+        summary.focus({preventScroll: true});
+        summary.scrollIntoView({block: 'start'});
+      });
+      starter.addEventListener('toggle', () => openStarter.setAttribute('aria-expanded', String(starter.open)));
+      mainActions.prepend(openStarter);
+    }
+    const editorial = element('section', {class: 'editorial-check'}, element('h4', {}, 'Using it in practice'),
+      paragraph('Editorial guidance', 'eyebrow'), paragraph(skill.assessment),
+      element('dl', {class: 'source-facts'},
+        element('div', {}, element('dt', {}, 'Failure to watch'), element('dd', {}, skill.failureMode)),
+        element('div', {}, element('dt', {}, 'Local check'), element('dd', {}, skill.outputCheck))),
+      starter);
+    detail.replaceChildren(
+      paragraph(area.title, 'eyebrow skill-area'),
+      element('h2', {id: 'skill-title', tabindex: '-1'}, skill.title),
+      paragraph(skill.verdict, 'skill-verdict'),
+      element('div', {class: 'skill-meta'}, element('a', {href: routeHash('methods', 'rubric', route)}, gradeLabel(skill.grade)),
+        element('span', {}, skill.stance), element('span', {}, 'Main risk · ' + skill.risk),
+        element('span', {}, 'Reviewed ' + skill.lastReviewed)));
+    detail.append(actions);
+    if (skill.gradeRationale) detail.append(element('p', {id: 'grade-rationale'},
+      element('strong', {}, 'Grade rationale. '), skill.gradeRationale));
+    detail.append(evidence, editorial);
+    if (skill.pilot) detail.append(element('a', {class: 'inline-pilot', href: routeHash('pilot', skill.id, route)},
+      element('strong', {}, 'Feasibility pilot'), element('span', {}, skill.pilot.question + ' →')));
+    for (const [role, heading] of [['Assistance evidence', 'Studies of AI assistance'], ['Risk evidence', 'Evidence on risks'],
+      ['Usage signal', 'Observed use'], ['Context', 'Background and exposure']]) {
+      const records = skill.evidence.filter(source => source.role === role);
+      if (records.length) detail.append(element('section', {class: 'source-group'}, element('h4', {}, heading), ...records.map(sourceCard)));
+    }
+    detail.append(element('p', {class: 'after-evidence-action no-print'}, element('a', {href: surveyUrl}, 'Report your use of AI for this skill →')),
+      continueWorkflow(area, skill, route), sharing);
+  }
+  return {showOverview, showSkill, hideMatrix, restoreOverviewItem, focusWorkArea: workflow.focusArea, focusWorkAreaControl: workflow.focusStop};
+}
