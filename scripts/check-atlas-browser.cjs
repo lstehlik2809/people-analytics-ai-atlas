@@ -70,10 +70,14 @@ async function check(browser, width) {
   await page.locator('.dimension-task[data-skill="validate-dashboards"]:focus').waitFor();
   assert.equal(page.url(), selection);
   await page.locator('.dimension-intro a').click();
-  const mapping = page.locator('#method-competencies');
-  await mapping.waitFor();
-  const model = require('../evidence.json').frameworks.find(item => item.url.includes('aihr.com/'));
-  assert.equal(await mapping.locator('#aihr-model').getAttribute('href'), model.url);
+  const sources = page.locator('#method-workflow #frameworks');
+  const mapping = sources.locator('#method-competencies');
+  await mapping.locator('a').first().waitFor();
+  assert.ok(await mapping.evaluate(node => node === document.activeElement));
+  assert.equal(await page.locator('#methods a[href*="/blog/people-analytics/#Starting"]').count(), 1);
+  assert.match(await sources.locator('.source').filter({has: page.locator('a[href*="/blog/people-analytics/#Starting"]')}).innerText(), /global and cultural awareness/);
+  const model = require('../evidence.json').frameworks.find(item => item.url.includes('/hr-competency-model/'));
+  assert.equal(await mapping.locator('a').first().getAttribute('href'), model.url);
   assert.equal(await page.locator('#methods a[href="' + model.url + '"]').count(), 1);
   assert.equal(await mapping.locator('a[href$="#h-detailed-skills-description"]').count(), 2);
   assert.match(await mapping.innerText(), /HR Technology & Analytics/);

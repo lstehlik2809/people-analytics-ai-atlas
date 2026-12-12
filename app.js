@@ -68,11 +68,11 @@ async function start() {
   const survey = createSurvey({container: $('#survey-content'), areas, api: surveyApi});
   const results = createResults({container: $('#results-content'), areas, api: surveyApi, navigate, onReport});
 
-  // The AIHR citation sits next to the instructions for selecting its analytics tab.
+  const mapping = $('#method-competencies');
   for (const item of frameworks) {
-    if (item.url === $('#aihr-model').href) continue;
-    $('#frameworks').append(element('div', {class: 'source'},
-      externalLink(item.title + ' · ' + item.year, item.url), paragraph(item.note, 'note')));
+    const source = item.url === mapping.dataset.framework ? mapping : element('div', {class: 'source'});
+    source.prepend(externalLink(item.title + ' · ' + item.year, item.url), paragraph(item.note, 'note'));
+    $('#frameworks').append(source);
   }
   const records = [...index.values()].flatMap(({skill}) => skill.evidence);
   const publicationId = source => source.doi?.toLowerCase() || source.url;
@@ -96,7 +96,10 @@ async function start() {
   function routeTarget() {
     if (route.skillId && activeSection() === 'map') return $('#skill-title');
     if (route.skillId && route.page === 'survey' && document.getElementById('rate-' + route.skillId)) return document.getElementById('rate-' + route.skillId);
-    if (route.page === 'methods' && route.section) return $('#method-' + route.section + ' h3');
+    if (route.page === 'methods' && route.section) {
+      const section = $('#method-' + route.section);
+      return section.querySelector('h3') || section;
+    }
     return document.getElementById(activeSection()).querySelector('h2');
   }
 

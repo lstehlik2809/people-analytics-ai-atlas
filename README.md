@@ -8,7 +8,7 @@ Find a task by name or by a familiar phrase such as “exit interviews”. Searc
 
 ### AIHR specialist competencies
 
-Erik van Vulpen’s People Analytics guide lists business acumen, communication and consultation, HR expertise, data analysis, and global and cultural awareness. The Methods page illustrates each with a PA task. [AIHR’s guide, updated May 2026](https://www.aihr.com/blog/people-analytics/#Starting)
+Erik van Vulpen’s People Analytics guide lists business acumen, communication and consultation, HR expertise, data analysis, and global and cultural awareness. The atlas uses these five skills to check its coverage of practitioner work. [AIHR’s guide, updated May 2026](https://www.aihr.com/blog/people-analytics/#Starting)
 
 The [People Analytics & Data Science view](https://lstehlik2809.github.io/people-analytics-ai-atlas/#map?view=competencies&dimension=analytics) groups tasks using the specialist dimensions in [AIHR’s fourth T-Shaped HR Competency Model](https://www.aihr.com/hr-competency-model/#specialist_skills). On AIHR, select **HR Technology & Analytics** to find the **People Analytics & Data Science** row. The specialist section opens on Awareness and Attraction. AIHR also publishes detailed skills for [People Analytics Head](https://www.aihr.com/blog/people-analytics-head/#h-detailed-skills-description) and [HR Data Scientist](https://www.aihr.com/blog/hr-data-scientist/#h-detailed-skills-description). These role profiles provide examples of what practitioners do.
 

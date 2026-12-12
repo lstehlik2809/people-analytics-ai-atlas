@@ -2884,10 +2884,16 @@
       "note": "The operating model draws on data from over 270 companies and interviews in 20 organizations. Consulting, data science and research, listening, analytics at scale and adoption inform this map. The six areas are an independent grouping of work."
     },
     {
+      "title": "AIHR · Build your people analytics skills",
+      "year": 2026,
+      "url": "https://www.aihr.com/blog/people-analytics/#Starting",
+      "note": "We checked whether the atlas covers all five skills in Erik van Vulpen’s People Analytics guide (updated May 2026). These are business acumen, communication and consultation, HR expertise, data analysis, and global and cultural awareness."
+    },
+    {
       "title": "AIHR · T-Shaped HR Competency Model, fourth iteration",
       "year": 2026,
       "url": "https://www.aihr.com/hr-competency-model/#specialist_skills",
-      "note": "Select HR Technology & Analytics under Specialist Competencies. AIHR lists People Analytics & Data Science alongside nine other dimensions. This atlas uses those names and three dimensions from other domains. The choice of tasks, links between tasks and dimensions, and evidence grades are independent editorial judgments."
+      "note": "On AIHR’s site, select HR Technology & Analytics to find People Analytics & Data Science. We use all ten dimensions in that domain and three from other domains. We assign each task a primary dimension based on its output. The studies cited for each task determine its evidence grade."
     },
     {
       "title": "O*NET OnLine · Industrial-Organizational Psychologists",
