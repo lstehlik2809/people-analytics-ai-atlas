@@ -20,7 +20,7 @@ test('only disclosed, internally consistent follow-up distributions are shown', 
     {state: 'empty', n: 0, counts: null},
     {state: 'suppressed', n: null, counts: null},
     {state: 'suppressed', n: 10, counts},
-    {state: 'available', n: 9, counts: {...counts, 'light-edits': 5}},
+    {state: 'available', n: 4, counts: {...counts, 'light-edits': 0}},
     {state: 'available', n: 11, counts},
     {state: 'available', n: 10, counts: {...counts, 'not-usable': undefined, 'light-edits': 7}},
     {state: 'available', n: 10, counts: {...counts, 'light-edits': 6.5, 'not-usable': 0.5}}

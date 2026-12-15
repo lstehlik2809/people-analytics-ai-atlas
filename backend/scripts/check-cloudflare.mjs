@@ -25,14 +25,14 @@ async function waitForDeployment() {
   // An edge may still serve the preceding skill list under the same poll version.
   for (let attempt = 1; attempt <= 5; attempt++) {
     const data = await request(resultsPath);
-    if (pollSkills.every(id => Object.hasOwn(data.skills, id))) return data;
-    if (attempt === 5) throw new Error('The deployed Worker is missing quick-poll skills.');
+    if (data.threshold === 5 && pollSkills.every(id => Object.hasOwn(data.skills, id))) return data;
+    if (attempt === 5) throw new Error('The deployed Worker has the wrong quick-poll threshold or is missing skills.');
     await new Promise(resolve => setTimeout(resolve, attempt * 1200));
   }
 }
 const before = await waitForDeployment();
 assert.equal(before.version,4);
-assert.equal(before.threshold,10);
+assert.equal(before.threshold,5);
 assert.deepEqual(Object.keys(before.skills).sort(), [...pollSkills].sort());
 for (const [version, skills] of [[1, legacySkills], [2, legacySkills], [3, caseSkills]]) {
   const historical = await request('results?version=' + version);
@@ -73,11 +73,11 @@ try {
   const after = await request(resultsPath);
   const observed = after.skills[skill];
   if (observed.state === 'available') {
-    assert.ok(observed.n >= 10);
+    assert.ok(observed.n >= 5);
     assert.ok(observed.counts.yes >= (before.skills[skill].counts?.yes ?? 0) + 1);
   } else {
     assert.equal(observed.state, 'suppressed');
-    assert.equal(observed.n,null);
+    assert.ok(observed.n > 0 && observed.n < 5);
     assert.equal(observed.counts,null);
   }
   console.log('Verified the quick-poll answer in D1 and anonymous results.');

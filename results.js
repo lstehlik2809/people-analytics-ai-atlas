@@ -1,6 +1,6 @@
 import {element} from './ui.js';
 import {routeHash} from './routes.js';
-import {disclosedCounts, fetchAtlasResults, isOlderSnapshot, pollRefreshInterval, unfilteredThreshold} from './survey-data.js';
+import {disclosedCounts, fetchAtlasResults, isOlderSnapshot, pollRefreshInterval, pendingCount, unfilteredThreshold} from './survey-data.js';
 import {answerFor, flushPendingPoll, onPollSaved, statusLine, outcomeChoices, policyChoices, policyPrompt, reasonChoices, useChoices} from './poll.js';
 
 const percent = new Intl.NumberFormat('en', {style: 'percent', maximumFractionDigits: 0});
@@ -35,7 +35,13 @@ function collectionPeriod(period) {
   return first === last ? first : first + ' – ' + last;
 }
 
+function progress(n) {
+  const remaining = unfilteredThreshold - n;
+  return n + (n === 1 ? ' answer' : ' answers') + ' so far. ' + remaining + ' more to show the breakdown.';
+}
+
 function withheld(summary) {
+  if (pendingCount(summary)) return progress(summary.n);
   if (summary?.state === 'empty') return 'No answers yet';
   if (summary?.state === 'suppressed') return 'Fewer than ' + unfilteredThreshold + ' answers';
   return 'Unavailable';
@@ -150,12 +156,14 @@ export function createResults({container, areas, api, navigate, onReport}) {
           ' not done this task in the past 3 months and ' + (one ? 'is' : 'are') + ' excluded from the share.'));
       }
     } else {
-      card.append(element('p', {class: 'bench-state'}, withheld(data) + ' for recent use. A share appears after ' + unfilteredThreshold +
-        ' Yes or No answers to this task.'));
+      card.append(element('p', {class: 'bench-state'}, pendingCount(data) ? progress(data.n) :
+        withheld(data) + ' for recent use. A share appears after ' + unfilteredThreshold + ' Yes or No answers to this task.'));
     }
-    card.append(element('div', {class: 'bench-cards bench-compare'},
-      followUpGroup('How the AI output held up', 'Among those who used AI', data?.outcome, outcomeKeys, outcomeChoices, use?.yes),
-      followUpGroup('Main reason for not using AI', 'Among those who did not use AI', data?.reason, reasonKeys, reasonChoices, use ? use.n - use.yes : null)));
+    if (use) {
+      card.append(element('div', {class: 'bench-cards bench-compare'},
+        followUpGroup('How the AI output held up', 'Among those who used AI', data.outcome, outcomeKeys, outcomeChoices, use.yes),
+        followUpGroup('Main reason for not using AI', 'Among those who did not use AI', data.reason, reasonKeys, reasonChoices, use.n - use.yes)));
+    }
     card.append(note('Each optional follow-up needs ' + unfilteredThreshold + ' answers of its own. Only people who did the task in the past 3 months count toward the share.'));
     const own = ownAnswer(id);
     if (own) card.append(element('p', {class: 'bench-personal'}, element('strong', {}, 'Your selection in this tab · '), own));
@@ -168,12 +176,20 @@ export function createResults({container, areas, api, navigate, onReport}) {
 
   function overview() {
     const rows = [];
+    const pending = [];
     let hasOutcomes = false;
     for (const area of areas) {
       for (const skill of area.skills) {
         const data = report?.data.skills[skill.id];
         const use = useCell(data);
-        if (!use) continue;
+        if (!use) {
+          if (pendingCount(data)) {
+            pending.push(element('li', {},
+              element('a', {href: routeHash('results', skill.id, route), 'data-result-skill': skill.id}, skill.title),
+              element('span', {}, progress(data.n))));
+          }
+          continue;
+        }
         const outcome = disclosedCounts(data?.outcome, outcomeKeys);
         if (outcome) hasOutcomes = true;
         const reason = disclosedCounts(data?.reason, reasonKeys);
@@ -194,17 +210,22 @@ export function createResults({container, areas, api, navigate, onReport}) {
           element('td', {}, mobileLabel('Main reason for not using AI'), topReason)));
       }
     }
+    const waiting = pending.length ? [element('section', {class: 'bench-public'},
+      element('h3', {}, 'Waiting for more answers'),
+      note('Each task needs ' + unfilteredThreshold + ' Yes or No answers. Only responses about the past 3 months count.'),
+      element('ul', {class: 'bench-pending'}, ...pending))] : [];
+    if (!rows.length && waiting.length) return waiting;
     if (!rows.length) {
       const empty = report.data.submissions?.state === 'empty';
-      return element('section', {class: 'bench-public bench-wait', 'aria-labelledby': 'result-overview-title'},
+      return [element('section', {class: 'bench-public bench-wait', 'aria-labelledby': 'result-overview-title'},
         element('h3', {id: 'result-overview-title'}, empty ? 'No poll responses yet' : 'No skill has reached the reporting threshold yet'),
-        note('A skill’s results appear here after ' + unfilteredThreshold + ' people answer Yes or No for that task. Each optional follow-up needs ' +
+        note('A skill’s results appear here after ' + unfilteredThreshold + ' Yes or No answers for that task. Each optional follow-up needs ' +
           unfilteredThreshold + ' answers of its own.'),
-        note('Select a skill above to check its status. You can see results without voting.'));
+        note('Select a skill above to check its status. You can see results without voting.'))];
     }
     const legend = element('div', {class: 'bench-legend', 'aria-hidden': 'true'}, element('span', {}, 'How the output held up'),
       ...outcomeChoices.map(([, label], index) => element('span', {}, element('i', {class: 'bench-band-' + (index + 1)}), label)));
-    return element('section', {class: 'bench-public', 'aria-labelledby': 'result-overview-title'},
+    return [element('section', {class: 'bench-public', 'aria-labelledby': 'result-overview-title'},
       element('h3', {id: 'result-overview-title'}, 'Results for ' + rows.length + ' of ' + skills.size + ' skills'),
       note('Dots show the share who used AI among recent Yes and No answers, on a 0–100% scale. Lines show 95% Wilson intervals. Different volunteers may answer each question.'),
       note('Each measure needs ' + unfilteredThreshold + ' answers. Open a skill for all counts and both follow-up distributions.'),
@@ -213,7 +234,7 @@ export function createResults({container, areas, api, navigate, onReport}) {
         element('caption', {class: 'bench-sr-only'}, 'Quick-poll results by skill'),
         element('thead', {}, element('tr', {}, element('th', {scope: 'col'}, 'Skill'), element('th', {scope: 'col'}, 'Used AI last time'),
           element('th', {scope: 'col'}, 'How it held up'), element('th', {scope: 'col'}, 'Main reason for not using AI'))),
-        element('tbody', {}, ...rows)));
+        element('tbody', {}, ...rows))), ...waiting];
   }
 
   function policyCard() {
@@ -233,8 +254,8 @@ export function createResults({container, areas, api, navigate, onReport}) {
     const submissions = report.data.submissions;
     const period = collectionPeriod(report.data.collectionPeriod);
     const cohort = submissions?.state === 'available' ? submissions.n + ' anonymous ballots' + (period ? ' · ' + period : '') + '. ' :
-      submissions?.state === 'suppressed' ? 'Fewer than ' + unfilteredThreshold + ' ballots so far. ' : '';
-    const parts = [route.skillId ? skillDetail(route.skillId) : overview()];
+      pendingCount(submissions) ? submissions.n + (submissions.n === 1 ? ' anonymous ballot. ' : ' anonymous ballots. ') : '';
+    const parts = route.skillId ? [skillDetail(route.skillId)] : overview();
     if (!route.skillId && report.data.policy && report.data.policy.state !== 'empty') parts.push(policyCard());
     parts.push(element('p', {class: 'bench-receipt'}, element('strong', {}, cohort),
       'Volunteers report their own experience. Results may reflect who chose to answer. They do not affect evidence grades. ',

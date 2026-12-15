@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import {fetchAtlasResults, isOlderSnapshot} from '../survey-data.js';
 
-const publicData = {version: 4, threshold: 10, skills: {}, submissions: {state: 'empty', n: 0}};
+const publicData = {version: 4, threshold: 5, skills: {}, submissions: {state: 'empty', n: 0}};
 const snapshot = {version: 4, capturedAt: '2026-12-11T08:00:00Z', data: publicData};
 
 test('an unreachable API can use the dated public snapshot', async t => {

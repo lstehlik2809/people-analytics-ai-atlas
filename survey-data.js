@@ -1,5 +1,5 @@
 export const surveyApi = 'https://people-analytics-ai-atlas-survey.ludek-stehlik.workers.dev/api';
-export const unfilteredThreshold = 10;
+export const unfilteredThreshold = 5;
 export const pollVersion = 4;
 export const pollRefreshInterval = 30_000;
 
@@ -9,6 +9,11 @@ export function disclosedCounts(summary, keys) {
   const counts = keys.map(key => summary.counts?.[key]);
   if (!counts.every(count => Number.isSafeInteger(count) && count >= 0)) return null;
   return counts.reduce((total, count) => total + count, 0) === summary.n ? counts : null;
+}
+
+export function pendingCount(cell) {
+  return cell?.state === 'suppressed' && Number.isSafeInteger(cell.n) && cell.n > 0 && cell.n < unfilteredThreshold
+    ? cell.n : null;
 }
 
 export function useShare(cell) {

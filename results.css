@@ -248,3 +248,10 @@
 @media (max-width: 680px) {
   .atlas-results .bench-mobile-group { margin: 5px 0 2px; font-weight: 600; }
 }
+
+.atlas-results .bench-pending { list-style: none; padding: 0; margin: 14px 0 0; }
+.atlas-results .bench-pending li {
+  display: flex; flex-wrap: wrap; justify-content: space-between;
+  gap: 4px 16px; padding: 10px 0; border-top: 1px solid var(--line);
+}
+.atlas-results .bench-pending span { color: var(--muted); font-variant-numeric: tabular-nums; }

@@ -44,7 +44,7 @@ export async function savePollBallot(db, receipt, ratings, policy, month) {
 
 function disclosure(n, threshold) {
   if (n === 0) return {state:'empty', n:0};
-  if (n < threshold) return {state:'suppressed', n:null};
+  if (n < threshold) return {state:'suppressed', n};
   return {state:'available', n};
 }
 
@@ -57,7 +57,7 @@ function summary(counts, threshold) {
 const zeroes = keys => Object.fromEntries(keys.map(key => [key, 0]));
 
 export async function pollResults(db, ids) {
-  const threshold = 10;
+  const threshold = 5;
   const [answers, total, policies] = await db.batch([
     db.prepare(`
       SELECT j.key AS skill, j.value AS answer, count(*) AS ballots
@@ -82,11 +82,13 @@ export async function pollResults(db, ids) {
   const skills = {};
   for (const [id, tally] of Object.entries(tallies)) {
     const usage = summary(tally.usage, threshold);
-    // Follow-up answers come from users or non-users, so each has a smaller denominator than usage
-    // and can only reach the threshold once usage has. Recent inactivity is shown beside usage only.
+    // Even the presence of a follow-up reveals a Yes or No. Mask both branches
+    // identically until the parent split is public, including when a branch is empty.
+    const followUp = counts => usage.state === 'suppressed'
+      ? {state:'suppressed', n:null, counts:null} : summary(counts, threshold);
     const notRecent = usage.state === 'available' ? {state:'available', n:tally.notRecent} :
       tally.notRecent === 0 && usage.state === 'empty' ? {state:'empty', n:0} : {state:'suppressed', n:null};
-    skills[id] = {...usage, outcome:summary(tally.outcome, threshold), reason:summary(tally.reason, threshold), notRecent};
+    skills[id] = {...usage, outcome:followUp(tally.outcome), reason:followUp(tally.reason), notRecent};
   }
   const cohort = total.results[0];
   const submissions = disclosure(cohort.n, threshold);

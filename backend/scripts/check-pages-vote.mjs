@@ -41,13 +41,14 @@ export async function checkPagesVote(api, ballot) {
     assert.equal(publicResponse.status(),200);
     const outcome = (await publicResponse.json()).skills[skillId];
     assert.ok(['available','suppressed'].includes(outcome.state));
-    await observer.locator('#result-view .bench-group[data-outcome]').first().waitFor();
+    await observer.locator('#result-view .bench-skill').waitFor();
     assert.equal(await observer.locator('.bench-personal').count(),0);
     if (outcome.state === 'suppressed') {
       assert.equal(outcome.counts,null);
-      assert.equal(outcome.n,null);
+      assert.ok(outcome.n > 0 && outcome.n < 5);
+      assert.match(await observer.locator('.bench-skill > .bench-state').innerText(), new RegExp('^' + outcome.n + ' answers? so far'));
     } else {
-      assert.ok(outcome.n >= 10);
+      assert.ok(outcome.n >= 5);
       assert.ok(outcome.counts.yes >= 1);
     }
     console.log('A second visitor received and saw the expected public disclosure state.');

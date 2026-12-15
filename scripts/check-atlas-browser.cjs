@@ -7,18 +7,19 @@ const {chromium} = require('playwright-core');
 const root = path.resolve(__dirname, '..');
 const site = 'https://atlas.test/people-analytics-ai-atlas/';
 const skill = 'query-hr-data';
-const poll = require('../results-snapshot.json').data;
+const poll = {version: 4, threshold: 5};
 
 function report(yes) {
   const hidden = {state: 'suppressed', n: null, counts: null};
-  const available = {state: 'available', n: 10};
+  const available = {state: 'available', n: 5};
+  const pending = {...hidden, n: 4};
   const empty = {state: 'empty', n: 0, counts: null};
   return {
     version: poll.version, threshold: poll.threshold, policy: empty,
-    submissions: yes === null ? hidden : available,
+    submissions: yes === null ? pending : available,
     skills: {
       [skill]: {
-        ...(yes === null ? hidden : {...available, counts: {yes, no: 10 - yes}}),
+        ...(yes === null ? pending : {...available, counts: {yes, no: 5 - yes}}),
         outcome: yes === 0 ? empty : hidden, reason: hidden, notRecent: empty
       }
     }
@@ -108,6 +109,8 @@ async function check(browser, width) {
   await page.keyboard.press('Escape');
   assert.equal(await search.inputValue(), '');
   assert.ok(await page.locator('.matrix-scroll').evaluate(el => el.scrollWidth === el.clientWidth));
+  const signal = page.locator('#matrix-rows [data-signal="' + skill + '"]');
+  await signal.filter({hasText: '4 answers'}).waitFor();
   await page.locator('#matrix-rows tr[data-id="' + skill + '"] .matrix-skill').click();
 
   await page.locator('.quick-poll .poll-uses [data-value=yes]').first().click();
@@ -115,15 +118,21 @@ async function check(browser, width) {
   await page.locator('.poll-thanks a').click();
   await page.locator('.bench-skill .bench-state').first().waitFor();
   assert.equal(await page.locator('.bench-headline').count(), 0);
+  assert.match(await page.locator('.bench-skill > .bench-state').innerText(), /4 answers so far. 1 more/);
+  assert.equal(await page.locator('.bench-group').count(), 0);
+  await page.locator('.bench-heading a').click();
+  await page.locator('.bench-pending li', {hasText: '4 answers so far'}).waitFor();
+  await page.locator('.bench-pending a').click();
+  await page.locator('.bench-skill').waitFor();
   delayed.resolve();
-  await page.locator('.bench-headline strong', {hasText: /^10%$/}).waitFor();
+  await page.locator('.bench-headline strong', {hasText: /^20%$/}).waitFor();
   assert.equal(writes.length, 1);
   assert.deepEqual(writes[0].ratings, {[skill]: {used: 'yes', outcome: 'light-edits'}});
   assert.equal(await page.locator('#results .poll-status').getAttribute('data-state'), 'saved');
   yes = 0;
   await page.clock.fastForward(31000);
   await page.locator('.bench-headline strong', {hasText: /^0%$/}).waitFor();
-  assert.deepEqual(await page.locator('.bench-skill > table tbody .bench-count').allTextContents(), ['0', '10']);
+  assert.deepEqual(await page.locator('.bench-skill > table tbody .bench-count').allTextContents(), ['0', '5']);
   await page.locator('.bench-heading a').click();
   await page.locator('.bench-point').waitFor();
   assert.equal(await page.locator('.bench-overview-table tbody tr').count(), 1);

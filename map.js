@@ -3,7 +3,7 @@ import {mapView, routeHash} from './routes.js';
 import {createCompetencies, competencyRoute} from './competencies.js';
 import {createWorkflow} from './workflow.js';
 import {gradeLabel, gradeOrder, nextWorkflowStep} from './workflow-model.js';
-import {fetchAtlasResults, isOlderSnapshot, pollAccepting, pollRefreshInterval, unfilteredThreshold, useShare} from './survey-data.js';
+import {fetchAtlasResults, isOlderSnapshot, pollAccepting, pollRefreshInterval, pendingCount, unfilteredThreshold, useShare} from './survey-data.js';
 import {onPollSaved, pollCard, setPollApi} from './poll.js';
 import {currentEvaluations, evidenceCoverage, freshnessLabels, freshnessSummary, matrixFreshness,
   matchesFreshness, provenanceFlags, sourceDisplayValue} from './source-metadata.js';
@@ -182,6 +182,7 @@ export function createMap({areas, index, groups, navigate, api, onReport}) {
     const share = useShare(cell);
     if (share !== null) link.textContent = percentage.format(share) + ' · n=' + cell.n;
     else if (cell?.state === 'empty' && cell.n === 0) link.textContent = 'No responses';
+    else if (pendingCount(cell)) link.textContent = cell.n + (cell.n === 1 ? ' answer' : ' answers');
     else if (cell?.state === 'suppressed' || (cell?.state === 'available' && Number.isSafeInteger(cell.n) && cell.n > 0 && cell.n < unfilteredThreshold)) link.textContent = 'Below ' + unfilteredThreshold;
     else link.textContent = 'Unavailable';
   }
@@ -244,7 +245,7 @@ export function createMap({areas, index, groups, navigate, api, onReport}) {
 
   function dataNote() {
     const notes = [hasSurveyColumn
-      ? '“Used AI last time” is self-reported by volunteers and does not affect the grade.'
+      ? 'After ' + unfilteredThreshold + ' Yes or No answers, “Used AI last time” shows the percentage who answered Yes. Until then, only the answer count is shown. Poll results do not affect grades.'
       : 'AI use appears after ' + unfilteredThreshold + ' Yes or No answers per skill.'];
     if (!hasSurveyColumn && context.matrixSort?.replace(/^-/, '') === 'use') notes.push('Showing evidence-grade order until a share is available.');
     if (request && !report) notes.push('Checking survey data…');
@@ -284,7 +285,7 @@ export function createMap({areas, index, groups, navigate, api, onReport}) {
       unavailable = isOlderSnapshot(next, report, lastSuccessfulRead);
       if (!unavailable) {
         report = next;
-        hasSurveyColumn = entries.some(({skill}) => useShare(report.data.skills[skill.id]) !== null);
+        hasSurveyColumn = entries.some(({skill}) => pendingCount(report.data.skills[skill.id]) || useShare(report.data.skills[skill.id]) !== null);
         lastSuccessfulRead = Date.now();
         onReport(report);
       }

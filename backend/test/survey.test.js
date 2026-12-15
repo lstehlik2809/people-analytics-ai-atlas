@@ -308,17 +308,17 @@ test('existing v4 ballots can grow to 27 answers without resetting results or co
   for (const receipt of receipts) await save(receipt, original);
   const before = await results(4);
   for (const id of added) assert.equal(before.skills[id].state, 'empty');
-  for (const receipt of receipts.slice(0, 9)) await save(receipt, all);
+  for (const receipt of receipts.slice(0, 4)) await save(receipt, all);
   const small = await results(4);
   for (const id of added) {
     const skill = small.skills[id];
     assert.equal(skill.state, 'suppressed');
-    assert.equal(skill.n, null);
+    assert.equal(skill.n, 4);
     assert.equal(skill.counts, null);
     assert.deepEqual(skill.outcome, {state:'suppressed', n:null, counts:null});
     assert.deepEqual(skill.notRecent, {state:'suppressed', n:null});
   }
-  await save(receipts[9], all);
+  for (const receipt of receipts.slice(4)) await save(receipt, all);
   const after = await results(4);
   assert.deepEqual(after.submissions, {state:'available', n:10});
   assert.deepEqual(after.policy, before.policy);
@@ -330,29 +330,43 @@ test('existing v4 ballots can grow to 27 answers without resetting results or co
   }
 });
 
-test('quick poll results appear at ten answers and keep small follow-ups hidden', async () => {
+test('v4 publishes progress without revealing the split until five eligible answers', async () => {
   const api = setup();
-  const post = data => api('responses', data);
-  const answers = [
-    ...Array(6).fill({used:'yes', outcome:'light-edits'}),
-    {used:'yes', outcome:'error-caught'}, {used:'yes'},
-    {used:'no', reason:'not-allowed'}, {used:'no'}, {used:'not-recent'}
-  ];
-  for (const [index, answer] of answers.entries())
-    assert.equal((await post({version:4, submissionId:crypto.randomUUID(), policy:index < 10 ? 'restricted' : '', ratings:{'query-hr-data':answer}})).status, 200);
-  const results = await (await api('results?version=4')).json();
-  const skill = results.skills['query-hr-data'];
-  assert.deepEqual({state:skill.state, n:skill.n, counts:skill.counts}, {state:'available', n:10, counts:{yes:8, no:2}});
-  assert.deepEqual(skill.notRecent, {state:'available', n:1});
-  assert.equal(skill.outcome.state, 'suppressed');
-  assert.equal(skill.reason.state, 'suppressed');
-  assert.deepEqual(results.submissions, {state:'available', n:11});
-  assert.equal(results.policy.state, 'available');
-  assert.equal(results.policy.counts.restricted, 10);
-  for (let index = 0; index < 3; index += 1)
-    await post({version:4, submissionId:crypto.randomUUID(), ratings:{'query-hr-data':{used:'yes', outcome:'not-usable'}}});
-  const later = (await (await api('results?version=4')).json()).skills['query-hr-data'];
-  assert.deepEqual(later.outcome, {state:'available', n:10, counts:{'light-edits':6, 'substantial-fixes':0, 'error-caught':1, 'not-usable':3}});
+  const id = 'query-hr-data';
+  const results = async () => (await api('results?version=4')).json();
+  const vote = async (answer, submissionId = crypto.randomUUID()) => {
+    const res = await api('responses', {version:4, submissionId, policy:'restricted', ratings:{[id]:answer}});
+    assert.equal(res.status, 200);
+  };
+  assert.equal((await results()).threshold, 5);
+  const first = crypto.randomUUID();
+  await vote({used:'yes', outcome:'light-edits'}, first);
+  const one = await results();
+  assert.deepEqual(one.submissions, {state:'suppressed', n:1});
+  assert.deepEqual(one.policy, {state:'suppressed', n:1, counts:null});
+  assert.equal(one.skills[id].n, 1);
+  await vote({used:'no', reason:'not-allowed'}, first);
+  assert.deepEqual((await results()).skills[id], one.skills[id]);
+  const yes = {used:'yes', outcome:'light-edits'};
+  for (let i=0; i<3; i++) await vote(yes);
+  await vote({used:'not-recent'});
+  const four = await results();
+  assert.equal(four.submissions.n, 5);
+  assert.equal(four.policy.counts.restricted, 5);
+  assert.deepEqual(four.skills[id], {...one.skills[id], n:4});
+  const fifth = crypto.randomUUID();
+  await vote(yes, fifth);
+  const five = (await results()).skills[id];
+  assert.deepEqual(five.counts, {yes:4, no:1});
+  assert.deepEqual(five.notRecent, {state:'available', n:1});
+  assert.deepEqual(five.outcome, {state:'suppressed', n:4, counts:null});
+  assert.deepEqual(five.reason, {state:'suppressed', n:1, counts:null});
+  await vote({used:'not-recent'}, fifth);
+  assert.deepEqual((await results()).skills[id], four.skills[id]);
+  await vote(yes, fifth);
+  await vote({used:'yes', outcome:'not-usable'});
+  assert.deepEqual((await results()).skills[id].outcome,
+    {state:'available', n:5, counts:{'light-edits':4, 'substantial-fixes':0, 'error-caught':0, 'not-usable':1}});
 });
 
 test('a receipt from an earlier questionnaire cannot be reused by the quick poll or vice versa', async () => {
