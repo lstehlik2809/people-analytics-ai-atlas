@@ -1,3 +1,4 @@
+import {jeffreysInterval} from './poll-interval.js';
 import {element} from './ui.js';
 import {routeHash} from './routes.js';
 import {disclosedCounts, fetchAtlasResults, isOlderSnapshot, pollRefreshInterval, pendingCount, unfilteredThreshold} from './survey-data.js';
@@ -12,13 +13,13 @@ const reasonKeys = reasonChoices.map(([key]) => key);
 const policyKeys = policyChoices.map(([key]) => key);
 const shortReasons = {'not-allowed': 'Not allowed or too sensitive', 'not-useful': 'Not useful for this task', 'no-habit': 'Didn’t think of it or no tool'};
 
-export function wilsonInterval(successes, n) {
-  const z = 1.959963984540054;
-  const p = successes / n;
-  const denominator = 1 + z * z / n;
-  const center = (p + z * z / (2 * n)) / denominator;
-  const margin = z * Math.sqrt(p * (1 - p) / n + z * z / (4 * n * n)) / denominator;
-  return [successes === 0 ? 0 : center - margin, successes === n ? 1 : center + margin];
+const endpoint = new Intl.NumberFormat('en', {style: 'percent', maximumFractionDigits: 1});
+
+function formatBound(value) {
+  // A continuous beta posterior has no point mass at zero or one.
+  if (value < 0.001) return '<0.1%';
+  if (value > 0.999) return '>99.9%';
+  return endpoint.format(value);
 }
 
 export {disclosedCounts};
@@ -76,8 +77,8 @@ function useCell(skill) {
   const counts = disclosedCounts(skill, ['yes', 'no']);
   if (!counts) return null;
   const [yes] = counts;
-  const [low, high] = wilsonInterval(yes, skill.n);
-  return {yes, n: skill.n, share: yes / skill.n, low, high, interval: percent.format(low) + '–' + percent.format(high)};
+  const [low, high] = jeffreysInterval(yes, skill.n);
+  return {yes, n: skill.n, share: yes / skill.n, low, high, interval: formatBound(low) + ' to ' + formatBound(high)};
 }
 
 function usePlot({share, yes, n, low, high, interval}) {
@@ -86,7 +87,7 @@ function usePlot({share, yes, n, low, high, interval}) {
     element('span', {class: 'bench-point', style: 'left:' + share * 100 + '%'}));
   return element('div', {class: 'bench-use'},
     element('strong', {}, percent.format(share)), ' · ' + yes + ' of ' + n, scale,
-    element('span', {class: 'bench-missing'}, '95% interval ' + interval));
+    element('span', {class: 'bench-missing'}, '95% credible interval ' + interval));
 }
 
 function ownAnswer(id) {
@@ -148,7 +149,7 @@ export function createResults({container, areas, api, navigate, onReport}) {
     if (use) {
       card.append(element('p', {class: 'bench-headline'}, element('strong', {}, percent.format(use.share)),
         ' used generative AI the last time they did this task'),
-      note(use.yes + ' of ' + use.n + ' respondents · 95% Wilson interval ' + use.interval),
+      note(use.yes + ' of ' + use.n + ' responses · 95% Bayesian credible interval ' + use.interval),
       distribution(['Used AI', 'Did not use AI'], [use.yes, use.n - use.yes], 'Generative AI use on the last occasion'));
       if (data.notRecent?.state === 'available' && data.notRecent.n > 0) {
         const one = data.notRecent.n === 1;
@@ -227,7 +228,7 @@ export function createResults({container, areas, api, navigate, onReport}) {
       ...outcomeChoices.map(([, label], index) => element('span', {}, element('i', {class: 'bench-band-' + (index + 1)}), label)));
     return [element('section', {class: 'bench-public', 'aria-labelledby': 'result-overview-title'},
       element('h3', {id: 'result-overview-title'}, 'Results for ' + rows.length + ' of ' + skills.size + ' skills'),
-      note('Dots show the share who used AI among recent Yes and No answers, on a 0–100% scale. Lines show 95% Wilson intervals. Different volunteers may answer each question.'),
+      note('Dots show the share who used AI among recent Yes and No answers, on a 0–100% scale. Lines show 95% Bayesian credible intervals for each task. Different volunteers may answer each question.'),
       note('Each measure needs ' + unfilteredThreshold + ' answers. Open a skill for all counts and both follow-up distributions.'),
       ...(hasOutcomes ? [legend] : []),
       element('table', {class: 'bench-overview-table'},

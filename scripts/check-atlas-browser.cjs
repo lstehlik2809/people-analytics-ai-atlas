@@ -126,6 +126,7 @@ async function check(browser, width) {
   await page.locator('.bench-skill').waitFor();
   delayed.resolve();
   await page.locator('.bench-headline strong', {hasText: /^20%$/}).waitFor();
+  assert.match(await page.locator('.bench-skill').innerText(), /1 of 5 responses · 95% Bayesian credible interval 2.3% to 62.9%/);
   assert.equal(writes.length, 1);
   assert.deepEqual(writes[0].ratings, {[skill]: {used: 'yes', outcome: 'light-edits'}});
   assert.equal(await page.locator('#results .poll-status').getAttribute('data-state'), 'saved');
@@ -136,6 +137,11 @@ async function check(browser, width) {
   await page.locator('.bench-heading a').click();
   await page.locator('.bench-point').waitFor();
   assert.equal(await page.locator('.bench-overview-table tbody tr').count(), 1);
+  assert.match(await page.locator('.bench-use').innerText(), /95% credible interval <0.1% to 37.9%/);
+  yes = 5;
+  await page.clock.fastForward(31000);
+  await page.locator('.bench-use strong', {hasText: /^100%$/}).waitFor();
+  assert.match(await page.locator('.bench-use').innerText(), /95% credible interval 62.1% to >99.9%/);
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
   assert.deepEqual(errors, []);
   await page.close();
