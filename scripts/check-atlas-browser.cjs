@@ -148,11 +148,90 @@ async function check(browser, width) {
   console.log('Passed competency mapping, search, return navigation, delayed save, refresh and disclosure at ' + width + ' px.');
 }
 
+async function checkSampling(browser, entry, width) {
+  const page = await browser.newPage({viewport:{width, height:560}, serviceWorkers:'block'});
+  page.setDefaultTimeout(7500);
+  const errors = [], writes = [];
+  page.on('pageerror', error => errors.push(error.message));
+  await page.route('**/*', async route => {
+    const request = route.request();
+    const url = new URL(request.url());
+    if (url.pathname === '/api/results') return route.fulfill({json:report(null)});
+    if (url.pathname === '/api/responses' && request.method() === 'POST') {
+      writes.push(request.postDataJSON());
+      return route.fulfill({json:{ok:true}});
+    }
+    if (!url.href.startsWith(site) || request.method() !== 'GET') return route.abort();
+    const file = path.resolve(root, url.href.slice(site.length) || 'index.html');
+    assert.ok(file.startsWith(root + path.sep));
+    return route.fulfill({path:file});
+  });
+  const full = entry === 'survey';
+  const base = full ? '.poll-page' : '.quick-poll';
+  const first = page.locator(base + ' .poll-question[data-skill="' + skill + '"]');
+  const panel = page.locator(base + ' .poll-random');
+  const offer = panel.locator('.poll-question');
+  const ids = () => offer.evaluateAll(nodes => nodes.map(node => node.dataset.skill));
+  const saved = () => page.locator(base + ' .poll-status[data-state="saved"]').waitFor();
+  await page.goto(site + (full ? '#survey/' : '#map/') + skill);
+  await first.locator('[data-value=yes]').click();
+  await first.locator('[data-value=light-edits]').click();
+  await panel.waitFor();
+  const drawn = await ids();
+  assert.equal(new Set(drawn).size, 3);
+  assert.ok(!drawn.includes(skill));
+  if (full) assert.equal(await page.locator('[id^="rate-"]').count(), 27);
+  await saved();
+  const initial = writes.at(-1);
+  assert.deepEqual(initial.sampling.assigned, drawn);
+  assert.equal(initial.sampling.entry, entry);
+  assert.equal(initial.sampling.anchor, skill);
+  assert.deepEqual(initial.sampling.sources, {[skill]:'self_selected'});
+  assert.ok(!initial.sampling.shown.includes(drawn[2]));
+  await offer.first().locator('.poll-uses').evaluate(el => el.scrollIntoView({block:'center'}));
+  await page.waitForFunction(id => JSON.parse(sessionStorage.getItem('atlas-quick-poll-v4')).sampling.shown.includes(id), drawn[0]);
+  await saved();
+  assert.ok(writes.at(-1).sampling.shown.includes(drawn[0]));
+  assert.equal(writes.at(-1).ratings[drawn[0]], undefined);
+  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+  await offer.nth(1).locator('[data-value=not-recent]').click();
+  await saved();
+  const last = writes.at(-1);
+  assert.equal(last.sampling.sources[drawn[1]], 'randomly_assigned');
+  assert.equal(last.ratings[drawn[1]].used, 'not-recent');
+  assert.ok(last.sampling.shown.includes(drawn[1]));
+  await page.reload();
+  await panel.waitFor();
+  assert.deepEqual(await ids(), drawn);
+  assert.equal(await offer.nth(1).locator('[data-value=not-recent]').getAttribute('aria-pressed'), 'true');
+  await panel.locator('.poll-skip').click();
+  if (!full) await page.goto(site + '#survey');
+  await page.locator('#rate-' + drawn[0] + ' [data-value=no]').click();
+  await page.locator('#rate-' + drawn[1] + ' [data-value=yes]').click();
+  await page.locator('.poll-page .poll-status[data-state="saved"]').waitFor();
+  const edited = writes.at(-1);
+  assert.equal(edited.sampling.sources[drawn[0]], 'self_selected');
+  assert.equal(edited.sampling.sources[drawn[1]], 'randomly_assigned');
+  assert.equal(edited.ratings[drawn[1]].used, 'yes');
+  assert.deepEqual(edited.sampling.assigned, drawn);
+  assert.equal(edited.ratings[drawn[2]], undefined);
+  assert.ok(writes.every((item,i) => item.submissionId === initial.submissionId &&
+    (!i || item.sampling.revision > writes[i-1].sampling.revision)));
+  await page.reload();
+  await page.locator('#rate-' + skill).waitFor();
+  assert.equal(await page.locator('.poll-random').count(), 0);
+  assert.equal(await page.locator('[id^="rate-"]').count(), 27);
+  assert.deepEqual(errors, []);
+  await page.close();
+  console.log('Passed assignment, exposure, nonresponse, reload, skip and source preservation for ' + entry + ' at ' + width + ' px.');
+}
+
 async function run() {
   const options = process.env.CHROME_PATH ? {executablePath: process.env.CHROME_PATH} : {channel: 'chrome'};
   const browser = await chromium.launch(options);
   try {
     for (const width of [320, 1440]) await check(browser, width);
+    await Promise.all([checkSampling(browser, 'skill', 320), checkSampling(browser, 'survey', 1440)]);
   } finally {
     await browser.close();
   }

@@ -514,7 +514,7 @@ export function createMap({areas, index, groups, navigate, api, onReport}) {
     detail.append(evidence, editorial, pollSlot);
     pollAccepting(api).then(accepting => {
       if (!accepting || !pollSlot.isConnected) return;
-      const card = pollCard({skill, area, areas, resultsHref: resultsUrl, surveyHref: routeHash('survey', '', route)});
+      const card = pollCard({skill, areas, resultsHref: resultsUrl, surveyHref: routeHash('survey', '', route)});
       pollSlot.replaceWith(card);
       // A hash link would change the route, so the jump scrolls instead.
       const jump = element('button', {type: 'button', class: 'text-control poll-jump'}, 'Quick poll ↓');

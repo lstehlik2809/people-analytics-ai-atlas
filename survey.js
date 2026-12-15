@@ -1,7 +1,7 @@
 import {element} from './ui.js';
 import {routeHash} from './routes.js';
 import {pollAccepting} from './survey-data.js';
-import {flushPendingPoll, pollAnswers, policyBlock, questionBlock, setPollApi, statusLine, useDefinition} from './poll.js';
+import {flushPendingPoll, pollAnswers, policyBlock, questionBlock, setPollApi, showRandomOffer, statusLine, useDefinition} from './poll.js';
 
 // Profile bands from earlier questionnaires. Old result links that carry them still parse.
 export const profiles = {
@@ -33,7 +33,7 @@ export function createSurvey({container, areas, api}) {
     built = true;
     const groups = areas.map(area => element('section', {class: 'poll-area', 'aria-labelledby': 'poll-area-' + area.id},
       element('h3', {id: 'poll-area-' + area.id}, area.title),
-      ...area.skills.map(skill => questionBlock(skill, {title: true, id: 'rate-' + skill.id}))));
+      ...area.skills.map(skill => questionBlock(skill, {title: true, id: 'rate-' + skill.id, areas}))));
     // The question stays pinned while the visitor scrolls through the task list.
     body.replaceChildren(
       element('div', {class: 'poll-pinned'}, element('strong', {}, 'The last time you did each task, did you use generative AI?'),
@@ -43,8 +43,11 @@ export function createSurvey({container, areas, api}) {
       element('section', {class: 'poll-area poll-last', 'aria-labelledby': 'poll-workplace'},
         element('h3', {id: 'poll-workplace'}, 'Last, about your workplace'), policyBlock()),
       element('div', {class: 'poll-bar'}, element('div', {}, progress, statusLine()), resultsLink));
+    showRandomOffer(body, areas);
     body.addEventListener('click', event => {
-      if (event.target.closest('.poll-choice')) updateProgress();
+      if (!event.target.closest('.poll-choice')) return;
+      updateProgress();
+      showRandomOffer(body, areas);
     });
   }
 

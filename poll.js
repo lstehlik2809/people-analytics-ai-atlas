@@ -35,6 +35,7 @@ function load() {
       // Older v4 tabs stored only the choices. Never replay a ballot with no pending-write marker.
       const state = Object.hasOwn(messages, saved.state) ? saved.state : '';
       return {submissionId: saved.submissionId, ratings: saved.ratings, policy: saved.policy || '',
+        sampling: saved.sampling, dismissed: saved.dismissed === true,
         state: state === 'saving' ? 'pending' : state, retryAt: saved.retryAt || 0};
     }
   } catch {}
@@ -81,6 +82,7 @@ function schedule(delay) {
 }
 
 function changed() {
+  if (ballot.sampling) ballot.sampling.revision++;
   failures = 0;
   if (!Object.keys(ballot.ratings).length) {
     setStatus(ballot.policy ? 'needs-skill' : '');
@@ -106,6 +108,7 @@ async function flush() {
   let result;
   try {
     result = await sendPoll(api, {version: pollVersion, submissionId: ballot.submissionId, ratings: ballot.ratings,
+      ...(ballot.sampling ? {sampling: ballot.sampling} : {}),
       ...(ballot.policy ? {policy: ballot.policy} : {})});
   } catch {
     result = {state: 'failed'};
@@ -150,7 +153,40 @@ export function pollPolicy() {
   return ballot.policy;
 }
 
-function record(skillId, answer) {
+// A partial Fisher-Yates shuffle gives each unanswered task the same chance.
+export function drawTasks(ids, answered, random = Math.random) {
+  const pool = ids.filter(id => !Object.hasOwn(answered, id));
+  const size = Math.min(3, pool.length);
+  for (let i = 0; i < size; i++) {
+    const j = i + Math.floor(random() * (pool.length - i));
+    [pool[i], pool[j]] = [pool[j], pool[i]];
+  }
+  return pool.slice(0, size);
+}
+
+function markShown(id) {
+  const sample = ballot.sampling;
+  if (!sample || ballot.dismissed || !sample.assigned.includes(id) ||
+      sample.shown.includes(id) || answerFor(id)) return false;
+  sample.shown.push(id);
+  return true;
+}
+
+function record(skillId, answer, node, areas) {
+  if (!answerFor(skillId)) {
+    const random = Boolean(node.closest('.poll-random'));
+    if (!ballot.sampling) {
+      const tasks = areas.flatMap(area => area.skills.map(skill => skill.id));
+      ballot.sampling = {
+        anchor: skillId, entry: node.closest('.poll-page') ? 'survey' : 'skill', revision: 0,
+        assigned: drawTasks(tasks, {...ballot.ratings, [skillId]: answer}), shown: [],
+        sources: Object.fromEntries(Object.keys(ballot.ratings).map(id => [id, 'unknown']))
+      };
+    }
+    // A keyboard or pointer response can arrive before IntersectionObserver.
+    if (random) markShown(skillId);
+    ballot.sampling.sources[skillId] = random ? 'randomly_assigned' : 'self_selected';
+  }
   ballot.ratings[skillId] = answer;
   changed();
 }
@@ -176,14 +212,14 @@ function choiceGroup(label, choices, current, onChoose, className = '') {
 }
 
 // A two-tap question for one skill. Its follow-up appears only after "Yes" or "No".
-export function questionBlock(skill, {title = false, id} = {}) {
+export function questionBlock(skill, {title = false, id, areas} = {}) {
   const node = element('div', {class: 'poll-question', 'data-skill': skill.id});
   if (id) { node.id = id; node.tabIndex = -1; }
   const prompt = element(title ? 'h4' : 'p', {class: 'poll-prompt'}, title ? skill.title : usePrompt);
   const uses = choiceGroup(skill.title + ': ' + usePrompt, useChoices, answerFor(skill.id)?.used, used => {
     const previous = answerFor(skill.id);
     if (previous?.used === used) return;
-    record(skill.id, {used});
+    record(skill.id, {used}, node, areas);
     node.querySelector('.poll-follow-up .poll-choice')?.focus();
   }, 'poll-uses');
   const followUp = element('div', {class: 'poll-follow-up'});
@@ -241,11 +277,87 @@ export function statusLine() {
   return node;
 }
 
-// Related skills, preferring the same work area, then the next ones in the workflow.
-function relatedSkills(areas, area, skill, count = 3) {
-  const start = areas.indexOf(area);
-  const ordered = [...areas.slice(start), ...areas.slice(0, start)].flatMap(item => item.skills);
-  return ordered.filter(item => item.id !== skill.id && !answerFor(item.id)).slice(0, count);
+// Measure visibility of the response controls rather than insertion into the DOM.
+// Exclude the sticky navigation and, in the full poll, the pinned prompt and footer.
+function observeOffer(panel) {
+  const page = panel.closest('.poll-page');
+  const controls = panel.querySelectorAll('.poll-uses');
+  let observer;
+  function observe() {
+    observer?.disconnect();
+    if (document.hidden || !panel.isConnected) return;
+    const top = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--header-offset')) || 0;
+    const pinned = page?.querySelector('.poll-pinned')?.offsetHeight || 0;
+    const bar = page?.querySelector('.poll-bar')?.offsetHeight || 0;
+    observer = new IntersectionObserver(entries => {
+      if (document.hidden || !panel.isConnected || panel.closest('[hidden]')) return;
+      let dirty = false;
+      for (const {target, isIntersecting, intersectionRatio} of entries) {
+        if (!isIntersecting || intersectionRatio < 0.5 || !target.getClientRects().length) continue;
+        if (markShown(target.closest('.poll-question').dataset.skill)) dirty = true;
+        observer.unobserve(target);
+      }
+      if (dirty) changed();
+    }, {threshold: 0.5, rootMargin: '-' + (top + pinned) + 'px 0px -' + bar + 'px 0px'});
+    for (const group of controls) observer.observe(group);
+  }
+  const controller = new AbortController();
+  const options = {signal: controller.signal};
+  function refresh() {
+    if (panel.isConnected) observe();
+    else stop();
+  }
+  function stop() {
+    observer?.disconnect();
+    controller.abort();
+  }
+  document.addEventListener('visibilitychange', refresh, options);
+  window.addEventListener('resize', refresh, options);
+  window.addEventListener('hashchange', refresh, options);
+  queueMicrotask(refresh);
+  return stop;
+}
+
+// On the full poll move existing questions into the offer, keeping one set of
+// controls per task and preserving deep links. Skipping restores the usual list.
+export function showRandomOffer(container, areas, anchorId) {
+  const sample = ballot.sampling;
+  const full = !anchorId;
+  if (!sample || ballot.dismissed || sample.entry !== (full ? 'survey' : 'skill') ||
+      (!full && anchorId !== sample.anchor) || container.querySelector('.poll-random')) return;
+  const skills = areas.flatMap(area => area.skills);
+  const items = sample.assigned.map(id => skills.find(skill => skill.id === id))
+    .filter(skill => skill && sample.sources[skill.id] !== 'self_selected');
+  if (!items.length) return;
+  const skip = element('button', {class:'poll-skip', type:'button'}, 'Skip');
+  const panel = element('div', {class:'poll-random'},
+    element('div', {class:'poll-head'}, element('h4', {}, 'Have another 20 seconds?'), skip),
+    element('p', {class:'poll-random-note'}, 'These tasks were picked at random. Answer any you like, even if you didn’t use AI.'));
+  if (!full) panel.append(element('p', {class:'poll-prompt'}, 'The last time you did each task, did you use generative AI?'));
+  const restore = [];
+  const anchor = full ? container.querySelector('#rate-' + sample.anchor) : null;
+  if (full && !anchor) return;
+  for (const skill of items) {
+    if (full) {
+      const question = container.querySelector('#rate-' + skill.id);
+      const slot = document.createComment('Original poll position');
+      question.replaceWith(slot);
+      restore.push(() => slot.replaceWith(question));
+      panel.append(question);
+    } else panel.append(questionBlock(skill, {title:true, areas}));
+  }
+  if (full) anchor.after(panel);
+  else container.append(panel);
+  const stop = observeOffer(panel);
+  skip.addEventListener('click', () => {
+    stop();
+    ballot.dismissed = true;
+    for (const putBack of restore) putBack();
+    panel.remove();
+    setStatus(ballot.state, ballot.retryAt);
+    const target = full ? anchor : container.querySelector('.poll-thanks a');
+    target?.focus({preventScroll:true});
+  });
 }
 
 export function setPollApi(url) {
@@ -254,8 +366,7 @@ export function setPollApi(url) {
   if (ballot.state === 'busy' || ballot.state === 'retrying') schedule(Math.max(0, ballot.retryAt - Date.now()));
 }
 
-export function pollCard({skill, area, areas, resultsHref, surveyHref}) {
-  const related = relatedSkills(areas, area, skill);
+export function pollCard({skill, areas, resultsHref, surveyHref}) {
   const follow = element('div', {class: 'poll-after'});
   const card = element('section', {class: 'quick-poll no-print', 'aria-labelledby': 'poll-heading'},
     element('div', {class: 'poll-head'}, element('h4', {id: 'poll-heading'}, 'Quick poll'),
@@ -264,8 +375,8 @@ export function pollCard({skill, area, areas, resultsHref, surveyHref}) {
     element('p', {class: 'poll-definition'}, useDefinition),
     element('details', {class: 'poll-privacy'},
       element('summary', {}, 'What gets saved?'),
-      element('p', {}, 'The poll stores your answers, the collection month and a hash of a random code. This tab keeps the code and your answers so you can edit them until you close it. The poll stores no names, email addresses or IP addresses. GitHub and Cloudflare process network traffic.')),
-    questionBlock(skill), statusLine(), follow);
+      element('p', {}, 'The poll stores your answers, the tasks randomly offered and shown, where you first answered each task, the collection month and a hash of a random code. This tab keeps the code and your answers so you can edit them until you close it. The poll stores no names, email addresses or IP addresses. GitHub and Cloudflare process network traffic.')),
+    questionBlock(skill, {areas}), statusLine(), follow);
   let built = false;
   function update() {
     const answered = Boolean(answerFor(skill.id));
@@ -274,12 +385,8 @@ export function pollCard({skill, area, areas, resultsHref, surveyHref}) {
     built = true;
     follow.append(element('p', {class: 'poll-thanks'},
       element('a', {href: resultsHref}, 'See what others said →')));
+    showRandomOffer(follow, areas, skill.id);
     if (!ballot.policy) follow.append(policyBlock());
-    if (related.length) {
-      follow.append(element('div', {class: 'poll-related'},
-        element('p', {class: 'poll-related-head'}, 'While you’re here: the last time you did these related tasks, did you use generative AI?'),
-        ...related.map(item => questionBlock(item, {title: true}))));
-    }
     follow.append(element('p', {class: 'poll-more'}, element('a', {href: surveyHref}, 'Answer for more skills →')));
   }
   views.add({node: card, update});
