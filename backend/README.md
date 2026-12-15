@@ -6,6 +6,14 @@ Edition 4.0 adds five optional skills to the same v4 poll. Existing ballots stil
 
 `GET /api/results?version=4` takes no filters. Each skill reports the yes/no usage counts, the outcome and reason follow-ups with their own denominators, and the number of “not recent” answers. Every distribution is published at 5 answers. Below 5, suppressed cells report n but no counts by option. For a suppressed Yes/No split, both follow-ups are masked identically (n and counts are null), including empty branches. “Not recent” is published only beside a published usage share. The response also includes the ballot count, collection months and the workplace-policy distribution.
 
+### Random follow-ups and nonresponse
+
+Each new v4 visit draws up to three previously unanswered tasks without replacement after the first voluntary task answer. The optional JSON column `poll_responses.sampling` records the anchor task, entry page (`skill` or `survey`), ordered `assigned` IDs, `shown` IDs, first-answer `sources` by task, and a monotone save revision. Exposure is recorded when at least half the Yes/No choice group is visible in an active tab, or immediately on a direct response there. This is a visibility measure, not proof of attention. A saved exposure may have no rating. An explicit `not-recent` is a response, but contributes to neither side of the usage share.
+
+A first answer in the random block is `randomly_assigned`. Answers in the ordinary list or on a task page are `self_selected`, even if the task was previously offered. Subsequent edits change the rating and preserve that source. Pre-existing responses have unknown origin. No new visitor identifier is used. Public aggregates combine both routes and expose no assignment history.
+
+Run [poll-sampling.sql](scripts/poll-sampling.sql) privately in D1 for per-task counts. Compare `assigned`, `shown`, `answered_in_offer`, `shown_answered_elsewhere` and `shown_unanswered`. For the two usage shares, divide each route’s Yes count by its Yes plus No count. These are descriptive comparisons. Selection into the poll, nonresponse and multiple tasks per ballot limit inference. Do not publish small cells. Deploy the migration and Worker before the new client.
+
 The sections below describe version 3, which is closed to new answers in the atlas but still served by the API.
 
 The Cloudflare Worker serves anonymous submissions and aggregate results. Version 3 asks about each respondent’s latest one to five personally completed cases in the past four weeks. A respondent can report no eligible cases or uncertainty instead. Each respondent contributes at most one observation to a skill’s use distribution. The five bins are 0%, above zero to below 25%, 25% to below 50%, 50% to below 75%, and 75% through 100%. Per-skill output review is optional when a respondent used AI. “Some” requires at least two assisted cases.

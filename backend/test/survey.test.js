@@ -11,6 +11,7 @@ function setup(seedLegacy = () => {}, limiter = {limit: async () => ({success:tr
   sqlite.exec(readFileSync(new URL('../drizzle/0001_survey_versions.sql', import.meta.url), 'utf8'));
   sqlite.exec(readFileSync(new URL('../drizzle/0002_case_responses.sql', import.meta.url), 'utf8'));
   sqlite.exec(readFileSync(new URL('../drizzle/0003_poll_responses.sql', import.meta.url), 'utf8'));
+  sqlite.exec(readFileSync(new URL('../drizzle/0004_poll_sampling.sql', import.meta.url), 'utf8'));
   const env = {
     SURVEY_WRITE_LIMIT: limiter,
     DB: {
@@ -25,12 +26,14 @@ function setup(seedLegacy = () => {}, limiter = {limit: async () => ({success:tr
       }
     }
   };
-  return async (path, data) => {
+  const api = async (path, data) => {
     const init = data === undefined ? {} : {
       method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(data)
     };
     return worker.fetch(new Request('https://example.test/api/' + path, init), env);
   };
+  api.db = sqlite;
+  return api;
 }
 
 test('ratings persist exactly once and only qualifying groups expose counts', async () => {
@@ -379,4 +382,70 @@ test('a receipt from an earlier questionnaire cannot be reused by the quick poll
   assert.equal((await post({version:4, submissionId:pollId, ratings:{'write-briefs':{used:'yes'}}})).status, 200);
   assert.equal((await post({version:3, submissionId:pollId, ratings:{'write-briefs':{cases:1, assisted:1}}})).status, 409);
   assert.equal((await post({version:2, submissionId:pollId, ratings:{'write-briefs':3}})).status, 409);
+});
+
+test('poll sampling persists unanswered exposures and first-answer sources without public disclosure', async () => {
+  const api = setup();
+  const [anchor, a, b, c] = ['query-hr-data', 'estimate-impact', 'monitor-ai', 'code-comments'];
+  const submissionId = crypto.randomUUID();
+  const ratings = {[anchor]:{used:'yes'}};
+  const sampling = {anchor, entry:'skill', revision:1, assigned:[a,b,c], shown:[], sources:{[anchor]:'self_selected'}};
+  const send = (sample = sampling) => api('responses', {version:4, submissionId, ratings, sampling:sample});
+  const stored = () => JSON.parse(api.db.prepare('SELECT sampling FROM poll_responses').get().sampling);
+  const report = () => api.db.prepare(readFileSync(new URL('../scripts/poll-sampling.sql', import.meta.url), 'utf8')).all();
+  const before = structuredClone(sampling);
+  assert.equal((await send()).status, 200);
+  assert.deepEqual(stored(), sampling);
+  sampling.shown.push(b, a);
+  sampling.revision++;
+  assert.equal((await send()).status, 200);
+  assert.deepEqual(stored(), sampling);
+  const pending = report().find(row => row.task === b);
+  assert.equal(pending.shown_unanswered, 1);
+  assert.equal(report().find(row => row.task === c).shown, 0);
+  assert.equal((await send(before)).status, 200);
+  assert.deepEqual(stored(), sampling);
+  assert.equal((await send({...sampling, shown:[a], revision:3})).status, 400);
+  assert.equal((await send({...sampling, assigned:[b,a,c], revision:3})).status, 400);
+  sampling.revision++;
+  sampling.sources[a] = 'randomly_assigned';
+  sampling.sources[b] = 'self_selected';
+  ratings[a] = {used:'not-recent'};
+  ratings[b] = {used:'no'};
+  assert.equal((await send()).status, 200);
+  assert.equal((await send()).status, 200);
+  assert.equal(report().find(row => row.task === a).random_not_recent, 1);
+  assert.equal(report().find(row => row.task === b).shown_answered_elsewhere, 1);
+  assert.equal((await send({...sampling, revision:4, sources:{...sampling.sources,[a]:'self_selected'}})).status, 400);
+  ratings[a] = {used:'yes',outcome:'light-edits'};
+  sampling.revision++;
+  assert.equal((await send()).status, 200);
+  assert.equal(report().find(row => row.task === a).random_yes, 1);
+  assert.equal(api.db.prepare('SELECT count(*) AS n FROM poll_responses').get().n, 1);
+  const result = await (await api('results?version=4')).json();
+  assert.equal(result.skills[a].n, 1);
+  assert.equal(result.skills[c].n, 0);
+  assert.doesNotMatch(JSON.stringify(result), /receipt|sampling|sources|assigned|shown|self_selected/);
+  assert.equal((await api('results?version=4&source=self_selected')).status,400);
+  await api('responses', {version:4, submissionId:crypto.randomUUID(), ratings:{[c]:{used:'yes'}}});
+  assert.equal(report().find(row => row.task === c).legacy_answers, 1);
+});
+
+test('reject invalid randomization metadata and allow a full ballot with provenance', async () => {
+  const api = setup();
+  const ids = Object.keys((await (await api('results?version=4')).json()).skills);
+  const [anchor,a,b,c,d] = ids;
+  const ratings = Object.fromEntries(ids.map(id => [id, {used:'yes',outcome:'substantial-fixes'}]));
+  const sources = Object.fromEntries(ids.map(id => [id, 'self_selected']));
+  sources[a] = 'randomly_assigned';
+  const sampling = {anchor, entry:'survey', revision:1, assigned:[a,b,c], shown:[a,b], sources};
+  const submit = patch => api('responses', {version:4, submissionId:crypto.randomUUID(), ratings,
+    policy:'restricted', sampling:{...sampling, ...patch}});
+  assert.equal((await submit({})).status,200);
+  for (const patch of [
+    {assigned:[anchor]}, {assigned:[a,b,c,d]}, {assigned:[a,b,b]}, {assigned:[a,b,'unknown']},
+    {shown:[a,d]}, {shown:[b]}, {shown:[a,a]}, {sources:{}}, {sources:{...sources,[d]:'randomly_assigned'}},
+    {entry:'other'}, {revision:0}, {revision:1.2}, {email:'x'}, {anchor:'missing'}
+  ]) assert.equal((await submit(patch)).status,400, JSON.stringify(patch));
+  assert.equal((await api('responses', {version:2, submissionId:crypto.randomUUID(), ratings:{'write-briefs':3}, sampling})).status,400);
 });

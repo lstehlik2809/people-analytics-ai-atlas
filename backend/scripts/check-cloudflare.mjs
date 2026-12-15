@@ -60,14 +60,15 @@ function queryRow(sql) {
 // Keep the one-record recovery command in the deployment log in case the runner is interrupted.
 console.log('Deployment test cleanup SQL:', cleanupSql);
 try {
+  const sent = await checkPagesVote(api, ballot);
   const post = () => request('responses', {
-    method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(ballot)
+    method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(sent)
   });
-  await checkPagesVote(api, ballot);
   // A visit resends its whole ballot, so a repeat is accepted and replaces nothing else.
   assert.deepEqual(await post(), {ok:true});
-  const stored = queryRow('SELECT ratings, policy, collection_month FROM poll_responses ' + whereReceipt);
+  const stored = queryRow('SELECT ratings, policy, collection_month, sampling FROM poll_responses ' + whereReceipt);
   assert.deepEqual(JSON.parse(stored.ratings), ballot.ratings);
+  assert.deepEqual(JSON.parse(stored.sampling).assigned, sent.sampling.assigned);
   assert.equal(stored.policy, '');
   assert.match(stored.collection_month, /^\d{4}-\d{2}$/);
   const after = await request(resultsPath);

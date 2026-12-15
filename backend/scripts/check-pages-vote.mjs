@@ -24,11 +24,16 @@ export async function checkPagesVote(api, ballot) {
     await poll.locator('.poll-outcome [data-value="' + answer.outcome + '"]').click();
     const response = await submitted;
     assert.equal(response.status(),200);
-    assert.deepEqual(response.request().postDataJSON(),ballot);
+    const sent = response.request().postDataJSON();
+    const {sampling, ...original} = sent;
+    assert.deepEqual(original, ballot);
+    assert.equal(sampling.anchor, skillId);
+    assert.equal(sampling.assigned.length, 3);
+    assert.equal(sampling.sources[skillId], 'self_selected');
     assert.deepEqual(await response.json(),{ok:true});
     await poll.locator('.poll-status', {hasText:'Saved anonymously'}).waitFor();
-    await poll.locator('.poll-related .poll-question').first().waitFor();
-    console.log('The published skill page saved the quick-poll answer and offered related skills.');
+    await poll.locator('.poll-random .poll-question').first().waitFor();
+    console.log('The published skill page saved the quick-poll answer and offered random tasks.');
 
     // A separate browser context receives only the thresholded aggregate.
     const observer = await browser.newPage();
@@ -52,6 +57,7 @@ export async function checkPagesVote(api, ballot) {
       assert.ok(outcome.counts.yes >= 1);
     }
     console.log('A second visitor received and saw the expected public disclosure state.');
+    return sent;
   } finally {
     await browser.close();
   }

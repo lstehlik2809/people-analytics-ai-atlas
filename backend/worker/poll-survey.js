@@ -30,16 +30,59 @@ export function pollRatings(ratings, skills) {
   return normalized;
 }
 
-export async function savePollBallot(db, receipt, ratings, policy, month) {
-  // A visitor's tab resends its whole ballot as they answer more skills or a follow-up.
-  // The same receipt therefore replaces its earlier answers, but never a receipt from an earlier questionnaire.
-  return db.prepare(`
-    INSERT INTO poll_responses (receipt, policy, ratings, collection_month)
-    SELECT ?, ?, ?, ? WHERE NOT EXISTS (SELECT 1 FROM responses WHERE receipt = ?)
+// Assignment is separate from exposure and from the surface of the first answer.
+// Keep this field optional for older clients. Never accept arbitrary event data.
+export function pollSampling(value, ratings, skills) {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return null;
+  const {revision, anchor, entry, assigned, shown, sources} = value;
+  const distinct = ids => Array.isArray(ids) && ids.length <= 3 && new Set(ids).size === ids.length;
+  if (Object.keys(value).length !== 6 || !Number.isSafeInteger(revision) || revision < 1 ||
+      !['skill', 'survey'].includes(entry) || !skills.includes(anchor) ||
+      !distinct(assigned) || !distinct(shown) ||
+      !assigned.every(id => skills.includes(id) && id !== anchor) ||
+      !shown.every(id => assigned.includes(id)) ||
+      !sources || typeof sources !== 'object' || Array.isArray(sources) ||
+      sources[anchor] !== 'self_selected' || Object.keys(sources).length !== Object.keys(ratings).length) return null;
+  for (const id of Object.keys(ratings)) {
+    const source = sources[id];
+    if (!['self_selected', 'randomly_assigned', 'unknown'].includes(source) ||
+        (source === 'randomly_assigned' && !shown.includes(id)) ||
+        (source === 'unknown' && assigned.includes(id))) return null;
+  }
+  if (!Object.hasOwn(ratings, anchor)) return null;
+  return {revision, anchor, entry, assigned, shown, sources};
+}
+
+export async function savePollBallot(db, receipt, ratings, policy, month, sampling) {
+  // A slow request from a previous page load must not erase exposures or edits.
+  // Preserve the original draw, first-answer sources and every prior exposure.
+  const saved = await db.prepare(`
+    INSERT INTO poll_responses (receipt, policy, ratings, collection_month, sampling)
+    SELECT ?, ?, ?, ?, ? WHERE NOT EXISTS (SELECT 1 FROM responses WHERE receipt = ?)
       AND NOT EXISTS (SELECT 1 FROM case_responses WHERE receipt = ?)
-    ON CONFLICT(receipt) DO UPDATE SET policy=excluded.policy, ratings=excluded.ratings
+    ON CONFLICT(receipt) DO UPDATE SET policy=excluded.policy, ratings=excluded.ratings, sampling=excluded.sampling
+    WHERE poll_responses.sampling IS NULL OR (
+      json_extract(excluded.sampling, '$.revision') > json_extract(poll_responses.sampling, '$.revision')
+      AND json_extract(excluded.sampling, '$.anchor') = json_extract(poll_responses.sampling, '$.anchor')
+      AND json_extract(excluded.sampling, '$.entry') = json_extract(poll_responses.sampling, '$.entry')
+      AND json_extract(excluded.sampling, '$.assigned') = json_extract(poll_responses.sampling, '$.assigned')
+      AND NOT EXISTS (
+        SELECT value FROM json_each(poll_responses.sampling, '$.shown')
+        EXCEPT SELECT value FROM json_each(excluded.sampling, '$.shown')
+      )
+      AND NOT EXISTS (
+        SELECT key, value FROM json_each(poll_responses.sampling, '$.sources')
+        EXCEPT SELECT key, value FROM json_each(excluded.sampling, '$.sources')
+      )
+    )
     RETURNING 1 AS accepted
-  `).bind(receipt, policy || '', JSON.stringify(ratings), month, receipt, receipt).first();
+  `).bind(receipt, policy || '', JSON.stringify(ratings), month, sampling ? JSON.stringify(sampling) : null, receipt, receipt).first();
+  if (saved) return saved;
+  // A retry or stale write is a no-op, not a conflict that should create a new ballot.
+  const prior = await db.prepare("SELECT json_extract(sampling, '$.revision') AS revision FROM poll_responses WHERE receipt=?")
+    .bind(receipt).first();
+  if (!prior) return null;
+  return sampling && sampling.revision <= prior.revision ? {accepted:1} : {invalid:true};
 }
 
 function disclosure(n, threshold) {

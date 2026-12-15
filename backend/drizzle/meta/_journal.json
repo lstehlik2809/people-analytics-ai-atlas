@@ -29,6 +29,13 @@
       "when": 1797000000000,
       "tag": "0003_poll_responses",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "6",
+      "when": 1797364500000,
+      "tag": "0004_poll_sampling",
+      "breakpoints": true
     }
   ]
 }

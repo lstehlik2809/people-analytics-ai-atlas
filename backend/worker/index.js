@@ -1,15 +1,15 @@
 import {legacySkills, caseSkills, pollSkills} from './skills.js';
 import {caseRatings, insertCaseBallot, caseResults} from './case-survey.js';
-import {pollRatings, pollPolicies, savePollBallot, pollResults} from './poll-survey.js';
+import {pollRatings, pollSampling, pollPolicies, savePollBallot, pollResults} from './poll-survey.js';
 
 const profiles = {
   teamSize: ['1', '2-5', '6-15', '16+'],
   companySize: ['<250', '250-999', '1000-9999', '10000+'],
   hq: ['africa', 'asia', 'europe', 'latin-america-caribbean', 'north-america', 'oceania', 'distributed']
 };
-const maxBytes = 2500;
+const maxBytes = 4096;
 const reviewLevels = ['none', 'some', 'all'];
-const allowedFields = new Set(['version', 'submissionId', 'ratings', 'review', 'policy', ...Object.keys(profiles)]);
+const allowedFields = new Set(['version', 'submissionId', 'ratings', 'review', 'policy', 'sampling', ...Object.keys(profiles)]);
 const cors = {
   'Access-Control-Allow-Origin': '*',
   'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
@@ -53,7 +53,7 @@ async function submit(request, db) {
   const review = ballot.review === '' ? null : ballot.review ?? null;
   const profileKeys = Object.keys(profiles).filter(key => Object.hasOwn(ballot, key));
   if (![1, 2, 3, 4].includes(version) || (version !== 2 && Object.hasOwn(ballot, 'review')) ||
-      (version === 4 ? profileKeys.length > 0 : Object.hasOwn(ballot, 'policy')) ||
+      (version === 4 ? profileKeys.length > 0 : Object.hasOwn(ballot, 'policy') || Object.hasOwn(ballot, 'sampling')) ||
       (version === 4 && ballot.policy !== undefined && ballot.policy !== '' && !pollPolicies.includes(ballot.policy)) ||
       Object.keys(ballot).some(key => !allowedFields.has(key)) ||
       typeof ballot.submissionId !== 'string' ||
@@ -75,7 +75,10 @@ async function submit(request, db) {
   const receipt = Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, '0')).join('');
   const month = new Date().toISOString().slice(0, 7);
   if (version === 4) {
-    const row = await savePollBallot(db, receipt, normalized, ballot.policy, month);
+    const sampling = pollSampling(ballot.sampling, normalized, pollSkills);
+    if (ballot.sampling !== undefined && !sampling) return response({error:'Invalid poll sample.'}, 400);
+    const row = await savePollBallot(db, receipt, normalized, ballot.policy, month, sampling);
+    if (row?.invalid) return response({error:'Inconsistent poll update.'}, 400);
     return row ? response({ok:true}) : response({error:'This receipt belongs to an earlier questionnaire.'}, 409);
   }
   const row = version === 3
