@@ -13,5 +13,6 @@ export const caseSkills = [
 ];
 
 export const pollSkills = [
-  ...caseSkills, 'diagnose-changes', 'predict-outcomes', 'validate-dashboards', 'automate-workflows', 'monitor-systems'
+  ...caseSkills, 'diagnose-changes', 'predict-outcomes', 'validate-dashboards', 'automate-workflows', 'monitor-systems',
+  'explore-data', 'analyze-surveys', 'plan-studies', 'check-scales', 'model-costs'
 ];

@@ -278,9 +278,10 @@ test('quick poll ballots grow within a visit and validate every follow-up', asyn
   assert.equal((await api('results?version=4&teamSize=2-5')).status, 400);
 });
 
-test('only v4 accepts and reports the five additional skills', async () => {
+test('only v4 accepts and reports the ten additional tasks', async () => {
   const api = setup();
-  const added = ['diagnose-changes', 'predict-outcomes', 'validate-dashboards', 'automate-workflows', 'monitor-systems'];
+  const added = ['diagnose-changes', 'predict-outcomes', 'validate-dashboards', 'automate-workflows', 'monitor-systems',
+    'explore-data', 'analyze-surveys', 'plan-studies', 'check-scales', 'model-costs'];
   const ids = async version => Object.keys((await (await api('results?version=' + version)).json()).skills);
   const previous = await ids(3);
   assert.deepEqual((await ids(4)).sort(), [...previous, ...added].sort());
@@ -295,11 +296,12 @@ test('only v4 accepts and reports the five additional skills', async () => {
   }
 });
 
-test('existing v4 ballots can grow to 27 answers without resetting results or counting twice', async () => {
+test('existing v4 ballots can grow to 32 answers without resetting results or counting twice', async () => {
   const api = setup();
   const results = async version => (await api('results?version=' + version)).json();
-  const original = Object.keys((await results(3)).skills);
   const all = Object.keys((await results(4)).skills);
+  assert.equal(all.length, 32);
+  const original = all.slice(0, 27);
   const added = all.filter(id => !original.includes(id));
   const receipts = Array.from({length:10}, () => crypto.randomUUID());
   const save = async (submissionId, ids) => {
