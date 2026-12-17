@@ -431,6 +431,26 @@ test('poll sampling persists unanswered exposures and first-answer sources witho
   assert.equal(report().find(row => row.task === c).legacy_answers, 1);
 });
 
+test('a Quick poll ballot can receive one later draw on an unanswered skill card', async () => {
+  const api = setup();
+  const submissionId = crypto.randomUUID();
+  const [first, card, a, b, c] = ['query-hr-data','estimate-impact','code-comments','monitor-ai','design-surveys'];
+  const ratings = {[first]:{used:'yes'}};
+  const sources = {[first]:'self_selected'};
+  const initial = {anchor:first, entry:'survey', revision:1, assigned:[], shown:[], sources};
+  const send = sampling => api('responses', {version:4, submissionId, ratings, sampling});
+  assert.equal((await send(initial)).status, 200);
+  ratings[card] = {used:'no'};
+  sources[card] = 'self_selected';
+  const draw = {...initial, revision:2, anchor:card, entry:'skill', assigned:[a,b,c]};
+  assert.equal((await send({...draw, assigned:[first,b,c]})).status, 400);
+  assert.equal((await send({...draw, anchor:first})).status, 400);
+  assert.equal((await send(draw)).status, 200);
+  assert.equal((await send({...initial, revision:3})).status, 400);
+  assert.equal((await send({...draw, revision:3, assigned:[b,a,c]})).status, 400);
+  assert.deepEqual(JSON.parse(api.db.prepare('SELECT sampling FROM poll_responses').get().sampling), draw);
+});
+
 test('reject invalid randomization metadata and allow a full ballot with provenance', async () => {
   const api = setup();
   const ids = Object.keys((await (await api('results?version=4')).json()).skills);

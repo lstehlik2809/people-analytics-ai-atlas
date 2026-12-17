@@ -63,9 +63,21 @@ export async function savePollBallot(db, receipt, ratings, policy, month, sampli
     ON CONFLICT(receipt) DO UPDATE SET policy=excluded.policy, ratings=excluded.ratings, sampling=excluded.sampling
     WHERE poll_responses.sampling IS NULL OR (
       json_extract(excluded.sampling, '$.revision') > json_extract(poll_responses.sampling, '$.revision')
-      AND json_extract(excluded.sampling, '$.anchor') = json_extract(poll_responses.sampling, '$.anchor')
-      AND json_extract(excluded.sampling, '$.entry') = json_extract(poll_responses.sampling, '$.entry')
-      AND json_extract(excluded.sampling, '$.assigned') = json_extract(poll_responses.sampling, '$.assigned')
+      AND ((
+        json_extract(excluded.sampling, '$.anchor') = json_extract(poll_responses.sampling, '$.anchor')
+        AND json_extract(excluded.sampling, '$.entry') = json_extract(poll_responses.sampling, '$.entry')
+        AND json_extract(excluded.sampling, '$.assigned') = json_extract(poll_responses.sampling, '$.assigned')
+      ) OR (
+        -- A ballot started in Quick poll can get its first draw on a new skill card.
+        json_extract(poll_responses.sampling, '$.entry') = 'survey'
+        AND json_array_length(poll_responses.sampling, '$.assigned') = 0
+        AND json_extract(excluded.sampling, '$.entry') = 'skill'
+        AND NOT EXISTS (
+          SELECT 1 FROM json_each(poll_responses.ratings) AS old
+          WHERE old.key = json_extract(excluded.sampling, '$.anchor')
+             OR old.key IN (SELECT value FROM json_each(excluded.sampling, '$.assigned'))
+        )
+      ))
       AND NOT EXISTS (
         SELECT value FROM json_each(poll_responses.sampling, '$.shown')
         EXCEPT SELECT value FROM json_each(excluded.sampling, '$.shown')
