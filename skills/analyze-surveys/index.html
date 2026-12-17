@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Analyze employee survey results | People Analytics AI Atlas</title>
+<meta name="description" content="Pilot AI for scoring and comparison tables. Check how much the result depends on who replied.">
+<link rel="canonical" href="https://lstehlik2809.github.io/people-analytics-ai-atlas/skills/analyze-surveys/">
+<link rel="sitemap" type="application/xml" href="../../sitemap.xml">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="People Analytics AI Atlas">
+<meta property="og:title" content="Analyze employee survey results | People Analytics AI Atlas">
+<meta property="og:description" content="Pilot AI for scoring and comparison tables. Check how much the result depends on who replied.">
+<meta property="og:url" content="https://lstehlik2809.github.io/people-analytics-ai-atlas/skills/analyze-surveys/">
+<meta property="og:image" content="https://lstehlik2809.github.io/people-analytics-ai-atlas/skills/analyze-surveys/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Analyze employee survey results · C · Pilot first">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="../../assets/build/fonts.34578fb7feb8e6c7.css">
+<link rel="stylesheet" href="../../assets/build/static.0f7186c87bc4d203.css">
+<link rel="stylesheet" href="../../assets/build/print.3a13b67a2cf3db6d.css">
+</head><body>
+<a class="skip" href="#content">Skip to content</a>
+<header class="publication-header"><a class="brand" href="../../">People Analytics AI Atlas</a><nav aria-label="Atlas navigation"><a href="../../#map/analyze-surveys">Open this task in the interactive map</a> · <a href="../../#methods">Methods</a></nav></header>
+<main id="content" class="public-main"><div class="public-reading">
+<nav class="eyebrow" aria-label="Directory breadcrumb"><a href="../">Task directory</a> <span aria-hidden="true">/</span> <a href="../#listening">Employee listening</a></nav>
+<h1>Analyze employee survey results</h1><p class="lead">Score survey responses and check whether differences between teams or waves hold up when participation changes.</p>
+<section id="verdict" class="decision" aria-label="Editorial verdict"><h2>Verdict</h2><p>Pilot AI for scoring and comparison tables. Check how much the result depends on who replied.</p>
+<dl class="facts"><div><dt>Evidence grade</dt><dd>C</dd></div><div><dt>Recommended stance</dt><dd>Pilot first</dd></div><div><dt>Main risk</dt><dd>Accuracy</dd></div><div><dt>Last reviewed</dt><dd>2026-12-17</dd></div></dl>
+<p class="skill-freshness"><a href="../../#methods/freshness?from=map%2Fanalyze-surveys">Source freshness</a> · Assistance studies · 1 refresh needed / Risk · 1 historical</p>
+<nav class="publication-actions skill-publication-actions" aria-label="Task actions"><a href="#pilot">Pilot plan</a><a href="#evidence">Review 2 sources</a><a href="../../#results/analyze-surveys">See poll results for this task</a><a href="../../#survey/analyze-surveys">Answer the quick poll for this task</a></nav>
+<p id="grade-rationale"><strong>Grade rationale.</strong> The studies cover public survey workflows. They leave the accuracy of employee comparisons under changing participation and disclosure rules open.</p>
+</section>
+<section id="checks"><p class="eyebrow">Editorial guidance</p><h2>Using AI for this task</h2>
+<h3>Practical application</h3><p>Favorable responses rose from 60% to 70%. This year, office staff made up a much larger share of respondents. What would the comparison look like with the same mix of office and field staff in both years?</p>
+<h3>Example of use</h3><p>Provide a scoring key and approved aggregate counts. Ask for reproducible tables of valid responses, participation and favorable shares by wave, using both observed and fixed group weights.</p>
+<h3>Typical failure</h3><p>An engagement report credits a leadership initiative for a rise that disappears when both waves use the same department weights.</p>
+<h3>How to check the output</h3><p>Recalculate one row from raw counts in a secure environment. Check reverse scoring, exclusions and small cells. Weighting can adjust the observed group mix while leaving differences between respondents and nonrespondents within groups unresolved.</p>
+<h3 id="starter-tools" tabindex="-1">Starter prompt and checklist</h3><blockquote>Use this scoring key, suppression rule and approved table. Show invited, responding and valid counts separately. Calculate favorable shares with observed and supplied fixed weights. Flag any conclusion that changes and any cell we must withhold.</blockquote>
+<h4>Output checklist</h4><ul><li>Check item direction and the definition of favorable.</li><li>Distinguish invitations, respondents and valid item answers.</li><li>Compare raw results with a common weighting scheme.</li><li>Suppress small groups and check whether totals reveal them.</li><li>Describe associations without attributing causes.</li></ul>
+<a href="../../downloads/checklists/analyze-surveys.md" download>Download checklist (Markdown)</a></section>
+<section id="pilot"><p class="eyebrow">Editorial pilot plan</p><h2>Feasibility and safety pilot</h2>
+<p class="lead">Can an assistant reproduce a survey report and flag comparisons that depend on participation?</p>
+<dl><div class="public-pilot-step"><dt>Prepare the inputs</dt><dd>Build six synthetic two-wave surveys with scoring keys, invitation totals and a disclosure rule. Include reverse scoring, a small cell, missing answers and a change in response mix. Reserve verified tables for review.</dd></div><div class="public-pilot-step"><dt>Set up the comparison</dt><dd>Two analysts each work through the six cases once. Randomly assign three cases to each analyst’s usual method and three to AI assistance. Use opposite assignments for the second analyst. Give both the same inputs and rules.</dd></div><div class="public-pilot-step"><dt>Review the work</dt><dd>A reviewer blind to method checks each denominator, weighted percentage and suppression decision against the reference and reads the conclusions for unsupported causal claims.</dd></div><div class="public-pilot-step"><dt>Record outcomes and effort</dt><dd>Count incorrect cells, missed sensitivity warnings, disclosure errors and total minutes. Include time spent checking, correcting and discarding work.</dd></div><div class="public-pilot-step"><dt>Apply the decision rule</dt><dd>Stop on any disclosure or unsupported causal conclusion. Expand only if every assisted table matches the reference within rounding, all sensitive comparisons are flagged and total time falls.</dd></div></dl>
+<nav class="publication-actions" aria-label="Pilot actions"><a href="../../#pilot/analyze-surveys">Open the interactive pilot</a><a href="../../downloads/pilots/analyze-surveys.md" download>Download editable pilot template (Markdown)</a></nav></section>
+<section id="competencies"><h2>AIHR dimensions</h2><p><strong>Primary · <a href="../../#map?view=competencies&amp;dimension=analytics">People Analytics &amp; Data Science</a></strong> — Compare raw and weighted survey estimates across teams or waves.</p><p><strong>Related · <a href="../../#map?view=competencies&amp;dimension=measurement">Metrics &amp; Measurement Design</a></strong> — Define valid responses and apply the scoring key consistently.</p><p class="source-note">The atlas maps this task to AIHR’s specialist model. <a href="../../#methods/competencies?from=map%2Fanalyze-surveys">How the mapping works</a></p></section>
+<section id="evidence"><h2>What the evidence covers</h2><p class="source-note">1 evaluation of AI assistance · Indirect for this task</p><p>Researchers reported lower mental effort with a tool for public survey analysis. In a separate replication, ChatGPT sometimes repeated advice that had already failed.</p>
+<h3>Assistance evidence</h3>
+<article class="public-source">
+<h4><a href="https://doi.org/10.1145/3772318.3791665">LAPS: Automating Hypothesis-Driven Statistical Analysis of Public Survey Using Large Language Models</a></h4>
+<div class="source-byline source-note"><span>J. Kim et al. · 2026 · Survey analysis user study</span>
+<dl class="source-flags"><div><dt>Vendor-authored</dt><dd>No</dd></div><div><dt>Developer-evaluated</dt><dd><strong>Yes</strong></dd></div></dl></div>
+<p class="source-freshness"><strong>Refresh needed</strong> · The abstract gives too little detail to match the tested system to a current survey workflow.</p>
+<p><strong>Finding.</strong> Researchers reported less cognitive effort using LAPS for hypothesis-driven analysis of public surveys.</p><p><strong>Limitation.</strong> The conference abstract reports a workload benefit. It leaves open how well the system handles differential participation and small teams in an employee survey.</p>
+<dl class="facts"><div><dt>Source role</dt><dd>Assistance evidence</dd></div><div><dt>Directness</dt><dd>Adjacent task</dd></div><div><dt>Study design</dt><dd>Within-participant comparison with 12 social science researchers</dd></div><div><dt>Publication status</dt><dd>Published conference paper</dd></div><div><dt>Model evaluated</dt><dd>LAPS, a general-purpose language model and conventional statistical tools</dd></div><div><dt>Evaluation date</dt><dd>Exact model run date unverified</dd></div><div><dt>Source provenance</dt><dd>Researchers at Hanyang University and Chungbuk National University evaluated their own LAPS system. This summary draws on the abstract.</dd></div><div><dt>DOI</dt><dd>10.1145/3772318.3791665</dd></div></dl>
+<p><a href="https://doi.org/10.1145/3772318.3791665">Verify authorship and evaluation</a></p>
+
+</article>
+<h3>Risk evidence</h3>
+<article class="public-source">
+<h4><a href="https://doi.org/10.3389/feduc.2024.1417900">ChatGPT as a data analyst: an exploratory study on AI-supported quantitative data analysis in empirical research</a></h4>
+<div class="source-byline source-note"><span>Prandner et al. · 2025 · Survey analysis replication</span>
+<dl class="source-flags"><div><dt>Vendor-authored</dt><dd>No</dd></div><div><dt>Developer-evaluated</dt><dd>No</dd></div></dl></div>
+<p class="source-freshness"><strong>Historical</strong> · The interactions describe ChatGPT 3.5. Recheck any claim about how often a current assistant repeats a failed step.</p>
+<p><strong>Finding.</strong> When the researchers tried to reproduce a published analysis, the assistant sometimes returned to suggestions that had already failed.</p><p><strong>Limitation.</strong> One guided replication gives little information about the frequency of errors in routine scoring.</p>
+<dl class="facts"><div><dt>Source role</dt><dd>Risk evidence</dd></div><div><dt>Directness</dt><dd>Adjacent task</dd></div><div><dt>Study design</dt><dd>Exploratory replication of a two-dimensional model of human values</dd></div><div><dt>Publication status</dt><dd>Published journal article</dd></div><div><dt>Model evaluated</dt><dd>ChatGPT 3.5</dd></div><div><dt>Evaluation date</dt><dd>Exact model run date unverified</dd></div><div><dt>Source provenance</dt><dd>University researchers in Austria and Germany tested an external OpenAI assistant.</dd></div><div><dt>DOI</dt><dd>10.3389/feduc.2024.1417900</dd></div></dl>
+<p><a href="https://doi.org/10.3389/feduc.2024.1417900">Verify authorship and evaluation</a></p>
+
+</article>
+
+</section>
+<nav class="publication-actions" aria-label="Practitioner poll"><a href="../../#survey/analyze-surveys">Answer the two-tap poll for this task</a><a href="../../#results/analyze-surveys">See poll results for this task</a></nav>
+<nav class="workflow-next no-print" aria-label="Continue through the workflow"><h2>Next task in Employee listening</h2><div class="publication-actions"><a href="../code-comments/">Code open-text feedback →</a></div></nav>
+<p class="source-note no-print">Use your browser’s Print command to print this task or save a PDF.</p>
+<nav class="publication-actions" aria-label="Return to the task directory"><a href="../#listening">← Back to Employee listening tasks</a></nav>
+</div></main>
+<footer><a href="../../skills/">Task directory</a><a href="../../downloads/evidence.csv" download>Download evidence table (CSV)</a><a href="../../#methods">Methods and editorial policy</a></footer>
+</body></html>

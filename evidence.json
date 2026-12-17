@@ -1006,6 +1006,181 @@
           ]
         },
         {
+          "id": "check-scales",
+          "title": "Check survey scale structure",
+          "description": "Compare proposed groups of survey items with the way employees actually answer them.",
+          "assessment": "“I can ask for help” and “I can challenge a decision” may sound like aspects of the same construct. Employees might feel comfortable asking for help and still hesitate to disagree with a manager.",
+          "aiUse": "Ask the assistant to group items by wording, flag near duplicates and propose a competing grouping. Record the proposals before looking at response patterns.",
+          "outputCheck": "Use observed responses to fit the proposed structures. Check loadings, cross-loadings and residuals. Test a revised structure on a separate sample and examine measurement invariance before comparing groups.",
+          "evidence": [
+            {
+              "title": "Deep Semantics Analysis for Scale Development: Replicating Psychometrics Validation Process with Large Language Models",
+              "author": "Milano et al.",
+              "year": 2026,
+              "url": "https://doi.org/10.3390/bs16081338",
+              "kind": "Scale structure comparison",
+              "finding": "Semantic similarity and item correlations had a rank correlation of 0.57. The text-based analysis missed the demoralization factor.",
+              "limit": "The study used a student distress scale and an embedding model. It did not test a generative assistant helping an analyst assess employee responses.",
+              "design": "Factor analyses of item embeddings and observed responses to 58 academic distress items",
+              "vendorAuthored": "no",
+              "developerEvaluated": true,
+              "provenance": "University of Naples researchers evaluated their own procedure for deriving scale structure from embeddings.",
+              "provenanceUrl": "https://doi.org/10.3390/bs16081338",
+              "publicationStatus": "Published journal article",
+              "model": "Sentence-BERT embeddings",
+              "role": "Assistance evidence",
+              "directness": "Adjacent task",
+              "freshness": "Enduring",
+              "freshnessNote": "Item wording and patterns of responses provide different information about a construct.",
+              "doi": "10.3390/bs16081338",
+              "evaluationDate": "Exact model run date unverified"
+            },
+            {
+              "title": "AI Psychometrics: Evaluating Measurement Invariance in Science Self-Efficacy Using Large Language Models",
+              "author": "Ramazan & Lee",
+              "year": 2026,
+              "url": "https://doi.org/10.3390/psycholint8030062",
+              "kind": "Measurement invariance comparison",
+              "finding": "With no access to the response data, the assistants produced fit indices that agreed poorly with empirical results. Agreement was particularly low for RMSEA (ICC = 0.024).",
+              "limit": "The exercise asked models to simulate fit statistics. It says little about assistance with code that fits a model to real data.",
+              "design": "Six assistants compared with a multi-group factor analysis of PISA science self-efficacy responses",
+              "vendorAuthored": "no",
+              "developerEvaluated": false,
+              "provenance": "Researchers at the University of Hong Kong and Hong Kong Shue Yan University tested six external assistants.",
+              "provenanceUrl": "https://doi.org/10.3390/psycholint8030062",
+              "publicationStatus": "Published journal article",
+              "model": "ChatGPT, DeepSeek, Grok, Copilot, Meta AI and Gemini",
+              "role": "Risk evidence",
+              "directness": "Adjacent task",
+              "freshness": "Enduring",
+              "freshnessNote": "A claim of comparable measurement across groups requires observations from those groups.",
+              "doi": "10.3390/psycholint8030062",
+              "evaluationDate": "December 2025"
+            }
+          ],
+          "verdict": "Pilot AI for proposing item groups. Use employee responses to test those proposals.",
+          "evidenceSummary": "A text-based analysis of 58 academic distress items missed a factor that appeared in human responses. In a separate study, six assistants struggled to reproduce fit statistics without seeing the data.",
+          "grade": "C",
+          "gradeRationale": "The closest study uses embeddings on a student scale. Neither study evaluates a generative assistant helping a practitioner check the structure of an employee scale.",
+          "stance": "Pilot first",
+          "risk": "Validity",
+          "lastReviewed": "2026-12-17",
+          "failureMode": "A team combines two distinct dimensions into a single score because the items use similar language.",
+          "starterPrompt": "Group these items by the idea each expresses. Identify items that could belong in two groups and suggest an alternative grouping. List the comparisons an analyst could run on responses. Leave all numerical results blank.",
+          "checklist": [
+            "Write down the intended constructs before grouping items.",
+            "Flag reverse wording and common phrasing.",
+            "Fit competing models to actual response data.",
+            "Check the structure on held-out responses before using scores."
+          ],
+          "pilot": {
+            "question": "Does AI help analysts spot ambiguous items without merging distinct dimensions?",
+            "input": "Prepare six synthetic item sets with response matrices, known factor structures and held-out samples. Include similar wording across factors and one reverse-worded item. Hide the generating structures.",
+            "baseline": "Two analysts each work through the six cases once. Randomly assign three cases to each analyst’s usual method and three to AI assistance. Use opposite assignments for the second analyst. Give both the same inputs and rules.",
+            "check": "A psychometrician blind to method compares the proposed groupings with the known structures and examines their fit on held-out responses.",
+            "outcome": "Count missed factors, false merges, correctly flagged ambiguous items and total minutes. Include time spent checking, correcting and discarding work.",
+            "stop": "Stop if a fabricated statistic enters a report. Expand only if assisted proposals miss no additional factors, introduce no extra merges and take less time."
+          },
+          "competencyLinks": [
+            {
+              "id": "measurement",
+              "reason": "Check whether items grouped into a score represent a coherent construct."
+            },
+            {
+              "id": "analytics",
+              "reason": "Compare factor structures using responses from a separate sample."
+            }
+          ]
+        },
+        {
+          "id": "analyze-surveys",
+          "title": "Analyze employee survey results",
+          "description": "Score survey responses and check whether differences between teams or waves hold up when participation changes.",
+          "assessment": "Favorable responses rose from 60% to 70%. This year, office staff made up a much larger share of respondents. What would the comparison look like with the same mix of office and field staff in both years?",
+          "aiUse": "Provide a scoring key and approved aggregate counts. Ask for reproducible tables of valid responses, participation and favorable shares by wave, using both observed and fixed group weights.",
+          "outputCheck": "Recalculate one row from raw counts in a secure environment. Check reverse scoring, exclusions and small cells. Weighting can adjust the observed group mix while leaving differences between respondents and nonrespondents within groups unresolved.",
+          "evidence": [
+            {
+              "title": "LAPS: Automating Hypothesis-Driven Statistical Analysis of Public Survey Using Large Language Models",
+              "author": "J. Kim et al.",
+              "year": 2026,
+              "url": "https://doi.org/10.1145/3772318.3791665",
+              "kind": "Survey analysis user study",
+              "finding": "Researchers reported less cognitive effort using LAPS for hypothesis-driven analysis of public surveys.",
+              "limit": "The conference abstract reports a workload benefit. It leaves open how well the system handles differential participation and small teams in an employee survey.",
+              "design": "Within-participant comparison with 12 social science researchers",
+              "vendorAuthored": "no",
+              "developerEvaluated": true,
+              "provenance": "Researchers at Hanyang University and Chungbuk National University evaluated their own LAPS system. This summary draws on the abstract.",
+              "provenanceUrl": "https://doi.org/10.1145/3772318.3791665",
+              "publicationStatus": "Published conference paper",
+              "model": "LAPS, a general-purpose language model and conventional statistical tools",
+              "role": "Assistance evidence",
+              "directness": "Adjacent task",
+              "freshness": "Refresh needed",
+              "freshnessNote": "The abstract gives too little detail to match the tested system to a current survey workflow.",
+              "doi": "10.1145/3772318.3791665",
+              "evaluationDate": "Exact model run date unverified"
+            },
+            {
+              "title": "ChatGPT as a data analyst: an exploratory study on AI-supported quantitative data analysis in empirical research",
+              "author": "Prandner et al.",
+              "year": 2025,
+              "url": "https://doi.org/10.3389/feduc.2024.1417900",
+              "kind": "Survey analysis replication",
+              "finding": "When the researchers tried to reproduce a published analysis, the assistant sometimes returned to suggestions that had already failed.",
+              "limit": "One guided replication gives little information about the frequency of errors in routine scoring.",
+              "design": "Exploratory replication of a two-dimensional model of human values",
+              "vendorAuthored": "no",
+              "developerEvaluated": false,
+              "provenance": "University researchers in Austria and Germany tested an external OpenAI assistant.",
+              "provenanceUrl": "https://doi.org/10.3389/feduc.2024.1417900",
+              "publicationStatus": "Published journal article",
+              "model": "ChatGPT 3.5",
+              "role": "Risk evidence",
+              "directness": "Adjacent task",
+              "freshness": "Historical",
+              "freshnessNote": "The interactions describe ChatGPT 3.5. Recheck any claim about how often a current assistant repeats a failed step.",
+              "doi": "10.3389/feduc.2024.1417900",
+              "evaluationDate": "Exact model run date unverified"
+            }
+          ],
+          "verdict": "Pilot AI for scoring and comparison tables. Check how much the result depends on who replied.",
+          "evidenceSummary": "Researchers reported lower mental effort with a tool for public survey analysis. In a separate replication, ChatGPT sometimes repeated advice that had already failed.",
+          "grade": "C",
+          "gradeRationale": "The studies cover public survey workflows. They leave the accuracy of employee comparisons under changing participation and disclosure rules open.",
+          "stance": "Pilot first",
+          "risk": "Accuracy",
+          "lastReviewed": "2026-12-17",
+          "failureMode": "An engagement report credits a leadership initiative for a rise that disappears when both waves use the same department weights.",
+          "starterPrompt": "Use this scoring key, suppression rule and approved table. Show invited, responding and valid counts separately. Calculate favorable shares with observed and supplied fixed weights. Flag any conclusion that changes and any cell we must withhold.",
+          "checklist": [
+            "Check item direction and the definition of favorable.",
+            "Distinguish invitations, respondents and valid item answers.",
+            "Compare raw results with a common weighting scheme.",
+            "Suppress small groups and check whether totals reveal them.",
+            "Describe associations without attributing causes."
+          ],
+          "pilot": {
+            "question": "Can an assistant reproduce a survey report and flag comparisons that depend on participation?",
+            "input": "Build six synthetic two-wave surveys with scoring keys, invitation totals and a disclosure rule. Include reverse scoring, a small cell, missing answers and a change in response mix. Reserve verified tables for review.",
+            "baseline": "Two analysts each work through the six cases once. Randomly assign three cases to each analyst’s usual method and three to AI assistance. Use opposite assignments for the second analyst. Give both the same inputs and rules.",
+            "check": "A reviewer blind to method checks each denominator, weighted percentage and suppression decision against the reference and reads the conclusions for unsupported causal claims.",
+            "outcome": "Count incorrect cells, missed sensitivity warnings, disclosure errors and total minutes. Include time spent checking, correcting and discarding work.",
+            "stop": "Stop on any disclosure or unsupported causal conclusion. Expand only if every assisted table matches the reference within rounding, all sensitive comparisons are flagged and total time falls."
+          },
+          "competencyLinks": [
+            {
+              "id": "analytics",
+              "reason": "Compare raw and weighted survey estimates across teams or waves."
+            },
+            {
+              "id": "measurement",
+              "reason": "Define valid responses and apply the scoring key consistently."
+            }
+          ]
+        },
+        {
           "id": "code-comments",
           "title": "Code open-text feedback",
           "description": "Assign themes to comments, including infrequent issues that matter to particular groups.",
@@ -1359,6 +1534,93 @@
       "title": "Workforce analysis",
       "summary": "Explain changes, forecast outcomes and test whether a decision or intervention made a difference.",
       "skills": [
+        {
+          "id": "explore-data",
+          "title": "Explore workforce data",
+          "description": "Look for patterns, unusual values and comparisons worth following up in workforce records.",
+          "assessment": "One manager has 76 direct reports and another has 25. Before asking about workload, check whether a vacant position temporarily routed an entire team to the first manager.",
+          "aiUse": "Ask for a short list of unusual patterns in an approved extract. Require the exact filters, denominators and code behind each finding.",
+          "outputCheck": "Rerun the comparisons from the source. Check whether a pattern persists across dates and comparable groups. Use fresh data to test any hypothesis you chose after seeing the results.",
+          "evidence": [
+            {
+              "title": "InsightEval: An Expert-Curated Benchmark for Assessing Insight Discovery in LLM-Driven Data Agents",
+              "author": "Zhu et al.",
+              "year": 2026,
+              "url": "https://doi.org/10.18653/v1/2026.findings-acl.1729",
+              "kind": "Data exploration benchmark",
+              "finding": "Average precision exceeded recall in Table 5. In one example an agent found 76 direct reports for one IT manager and 25 for another, then speculated about burnout risk.",
+              "limit": "The counts support the comparison. The table contains no measure of burnout. Aggregate scores span several domains and depend on how the judge matches findings to references.",
+              "design": "Expert references and automated scoring across business datasets",
+              "vendorAuthored": "mixed",
+              "developerEvaluated": false,
+              "provenance": "Researchers at HKUST and ByteDance built InsightEval and tested external agents. The example comes from Table 14.",
+              "provenanceUrl": "https://doi.org/10.18653/v1/2026.findings-acl.1729",
+              "publicationStatus": "Published conference paper",
+              "model": "Multiple agents including AgentPoirot with Claude 3.7 Sonnet",
+              "role": "Assistance evidence",
+              "directness": "Proxy benchmark",
+              "freshness": "Enduring",
+              "freshnessNote": "The distinction between an observed pattern and its proposed explanation still matters when the agent changes.",
+              "doi": "10.18653/v1/2026.findings-acl.1729",
+              "evaluationDate": "Exact model run date unverified"
+            },
+            {
+              "title": "InsightBench: Evaluating Business Analytics Agents Through Multi-Step Insight Generation",
+              "author": "Sahu et al.",
+              "year": 2025,
+              "url": "https://arxiv.org/abs/2407.06423",
+              "kind": "Business analytics benchmark",
+              "finding": "AgentPoirot recovered more of the planted findings than the Pandas Agent baseline on InsightBench.",
+              "limit": "The authors chose the planted patterns. Analysts can find useful relationships in real employee data that a reference list misses.",
+              "design": "100 synthetic enterprise datasets with known patterns",
+              "vendorAuthored": "mixed",
+              "developerEvaluated": true,
+              "provenance": "ServiceNow Research and academic collaborators developed and evaluated AgentPoirot alongside the benchmark.",
+              "provenanceUrl": "https://arxiv.org/abs/2407.06423",
+              "publicationStatus": "Published conference paper",
+              "model": "AgentPoirot and Pandas Agent with models including GPT-4o",
+              "role": "Assistance evidence",
+              "directness": "Proxy benchmark",
+              "freshness": "Historical",
+              "freshnessNote": "The comparison covers earlier agent implementations on synthetic tables.",
+              "doi": "10.48550/arXiv.2407.06423",
+              "evaluationDate": "Exact model run date unverified"
+            }
+          ],
+          "verdict": "Pilot AI for finding leads you can reproduce. Check what it missed as well as what it found.",
+          "evidenceSummary": "InsightEval shows an agent spotting a large difference in team size and speculating about burnout. In a separate benchmark, agents found some of the patterns researchers had planted in synthetic business data.",
+          "grade": "C",
+          "gradeRationale": "The benchmarks score agents against reference findings across domains. The manager example alone cannot tell us whether assistance improves an analyst’s exploration of workforce data.",
+          "stance": "Pilot first",
+          "risk": "Validity",
+          "lastReviewed": "2026-12-17",
+          "failureMode": "A temporary reporting line turns into a warning about manager burnout in a leadership brief.",
+          "starterPrompt": "Look for up to three unusual comparisons in this approved table. Show the code, dates, counts and denominators. For each, give one data issue that could produce the same result and a way to check it. Leave causes open.",
+          "checklist": [
+            "Confirm the row unit, coverage and reporting dates.",
+            "Reproduce each comparison and check for duplicate records.",
+            "Check changes in group composition and temporary assignments.",
+            "Keep exploratory findings separate from tests on new data."
+          ],
+          "pilot": {
+            "question": "Can analysts find more real patterns without raising extra false alarms?",
+            "input": "Prepare six synthetic workforce extracts. Plant an unusual span of control, a duplicate import and a trend driven by changing team mix. Include a clean extract. Keep the answer key separate.",
+            "baseline": "Two analysts each work through the six cases once. Randomly assign three cases to each analyst’s usual method and three to AI assistance. Use opposite assignments for the second analyst. Give both the same inputs and rules.",
+            "check": "A reviewer blind to method reruns each reported finding, checks for missed patterns and investigates unexpected findings before marking them false.",
+            "outcome": "Count verified findings, missed patterns, false alarms and total minutes. Include time spent checking, correcting and discarding work.",
+            "stop": "Stop if a causal story survives without evidence. Expand only if assisted analysts find at least as many verified patterns, raise no extra false alarms and spend less time."
+          },
+          "competencyLinks": [
+            {
+              "id": "analytics",
+              "reason": "Explore distributions and check whether apparent patterns survive a change of comparison group."
+            },
+            {
+              "id": "insights",
+              "reason": "Choose which leads justify further investigation."
+            }
+          ]
+        },
         {
           "id": "diagnose-changes",
           "title": "Explain a change in a workforce metric",
@@ -1720,6 +1982,115 @@
             {
               "id": "ethics",
               "reason": "Identify who is excluded from the data used to assess a selection rule."
+            }
+          ]
+        },
+        {
+          "id": "plan-studies",
+          "title": "Plan studies and experiments",
+          "description": "Choose an outcome, comparison group and sample size before a workforce study starts.",
+          "assessment": "A coaching pilot involves 600 employees in 12 teams. If the company assigns managers to coaching, the experiment has 12 independently assigned units. Another 100 employees in the same teams may do little for power.",
+          "aiUse": "Ask for a draft protocol and simulation code. Specify how teams enter the study, the smallest effect worth acting on and a range of plausible correlations within teams.",
+          "outputCheck": "Confirm the assignment unit, possible spillovers, eligibility and follow-up window. Independently simulate the planned analysis with realistic team sizes, attrition and within-team correlation.",
+          "evidence": [
+            {
+              "title": "Empowering Clinical Trial Design through AI: A Randomized Evaluation of PowerGPT",
+              "author": "Lu et al.",
+              "year": 2025,
+              "url": "https://arxiv.org/abs/2509.12471",
+              "kind": "Randomized user study",
+              "finding": "Among completed sample size calculations, 94.1% were correct with PowerGPT compared with 55.4% with usual tools.",
+              "limit": "The authors tested a specialized system on clinical problems. Incomplete answers fall outside those percentages. The comparison does not isolate the language model’s contribution.",
+              "design": "36 participants randomized to PowerGPT or their usual tools across eight clinical scenarios",
+              "vendorAuthored": "no",
+              "developerEvaluated": true,
+              "provenance": "Academic, clinical, regulatory and pharmaceutical collaborators developed and tested PowerGPT. The report is a preprint.",
+              "provenanceUrl": "https://arxiv.org/abs/2509.12471",
+              "publicationStatus": "Preprint",
+              "model": "PowerGPT with statistical software",
+              "role": "Assistance evidence",
+              "directness": "Adjacent task",
+              "freshness": "Historical",
+              "freshnessNote": "The results apply to the PowerGPT configuration tested in the 2025 preprint.",
+              "doi": "10.48550/arXiv.2509.12471",
+              "evaluationDate": "Exact model run date unverified"
+            },
+            {
+              "title": "Can Large Language Models (LLMs) be Trusted for Power Analysis? An Empirical Evaluation",
+              "author": "H. Kim et al.",
+              "year": 2026,
+              "url": "https://doi.org/10.35566/jbds/jikim",
+              "kind": "Power analysis evaluation",
+              "finding": "The models performed better when generating R code than when returning sample sizes directly. They varied in whether they spotted missing inputs.",
+              "limit": "The published abstract gives no assurance that generated code handles team assignment, unequal team sizes or staff turnover.",
+              "design": "Two experiments comparing direct answers with generated R code",
+              "vendorAuthored": "no",
+              "developerEvaluated": false,
+              "provenance": "Researchers including a University of Toronto author evaluated external OpenAI models. This summary uses the journal abstract.",
+              "provenanceUrl": "https://doi.org/10.35566/jbds/jikim",
+              "publicationStatus": "Published journal article",
+              "model": "GPT-4 and GPT-4o",
+              "role": "Assistance evidence",
+              "directness": "Adjacent task",
+              "freshness": "Historical",
+              "freshnessNote": "The comparison covers two earlier OpenAI model families.",
+              "doi": "10.35566/jbds/jikim",
+              "evaluationDate": "Exact model run date unverified"
+            },
+            {
+              "title": "Large Language Models in Randomized Controlled Trials Design: Observational Study",
+              "author": "Jin et al.",
+              "year": 2025,
+              "url": "https://doi.org/10.2196/67469",
+              "kind": "Study design review",
+              "finding": "Experts scored accuracy at 55% for eligibility criteria and 53% for outcome measurement.",
+              "limit": "Clinical eligibility rules differ from the constraints on a workplace pilot. The scores concern proposed designs, before any trial ran.",
+              "design": "Expert assessment of proposals for 20 randomized clinical trials",
+              "vendorAuthored": "no",
+              "developerEvaluated": false,
+              "provenance": "Researchers from Duke-NUS, SingHealth and the National University of Singapore evaluated an external model.",
+              "provenanceUrl": "https://doi.org/10.2196/67469",
+              "publicationStatus": "Published journal article",
+              "model": "GPT-4 Turbo Preview",
+              "role": "Risk evidence",
+              "directness": "Adjacent task",
+              "freshness": "Historical",
+              "freshnessNote": "The preview model and the clinical prompts limit transfer of the scores.",
+              "doi": "10.2196/67469",
+              "evaluationDate": "Exact model run date unverified"
+            }
+          ],
+          "verdict": "Pilot AI for drafting a protocol and power code. Reproduce the calculation before committing teams.",
+          "evidenceSummary": "In a clinical study, PowerGPT users completed sample size calculations more accurately than participants using usual tools. Other studies found gaps in direct numerical answers and proposed trial designs.",
+          "grade": "C",
+          "gradeRationale": "A specialized clinical tool and tests of model output provide indirect support. None establishes that an assisted analyst can plan a feasible team-randomized workplace study.",
+          "stance": "Pilot first",
+          "risk": "Validity",
+          "lastReviewed": "2026-12-17",
+          "failureMode": "A pilot promises 80% power by treating employees who share a manager as independently randomized.",
+          "starterPrompt": "Draft a protocol for this team pilot. List the assignment and analysis units, primary outcome, follow-up, spillover risks and missing inputs. Write reproducible simulation code for the supplied effect sizes, team sizes, attrition and within-team correlations. Mark unrun code clearly.",
+          "checklist": [
+            "Agree on a decision-relevant effect and primary outcome.",
+            "Match the power calculation to the assignment unit and analysis.",
+            "Vary team sizes, attrition and within-team correlation.",
+            "Independently run the simulation and record the plan before launch."
+          ],
+          "pilot": {
+            "question": "Can assisted analysts spot underpowered designs and identify missing assumptions sooner?",
+            "input": "Prepare six fictitious pilots with fixed budgets and a target power. Include individual and team assignment, unequal team sizes, attrition and a missing effect size. Have a statistician simulate reference answers in advance.",
+            "baseline": "Two analysts each work through the six cases once. Randomly assign three cases to each analyst’s usual method and three to AI assistance. Use opposite assignments for the second analyst. Give both the same inputs and rules.",
+            "check": "A reviewer blind to method checks the assignment unit, missing inputs and feasibility decisions. Compare power estimates within a tolerance set in advance from simulation error.",
+            "outcome": "Count correct decisions, missed assumptions, estimates inside tolerance and total minutes. Include time spent checking, correcting and discarding work.",
+            "stop": "Stop if a plan ignores team assignment or invents a missing effect. Expand only if all six assisted decisions are correct, estimates meet tolerance and time falls."
+          },
+          "competencyLinks": [
+            {
+              "id": "analytics",
+              "reason": "Plan a comparison and estimate power under realistic dependence between employees."
+            },
+            {
+              "id": "measurement",
+              "reason": "Specify eligibility, outcome and follow-up before collecting data."
             }
           ]
         },
@@ -2212,6 +2583,93 @@
             {
               "id": "automation",
               "reason": "Check whether a scheduled refresh published complete, up-to-date figures."
+            }
+          ]
+        },
+        {
+          "id": "model-costs",
+          "title": "Model costs and benefits",
+          "description": "Use supplied effect estimates and approved cost assumptions to calculate net benefits and the break-even point.",
+          "assessment": "A retention program costs $60,000 for one year. If each avoided exit saves $12,000 in that year, five avoided exits cover the cost. Whether the program can prevent five exits is a separate question for the evaluation.",
+          "aiUse": "Give the assistant the approved unit costs, time horizon and effect scenarios. Ask for an editable calculation that shows the source and units of each input.",
+          "outputCheck": "Rebuild the zero-effect and break-even cases independently. Check recurring costs, timing and double counting with Finance. Report the range of outcomes alongside the assumptions that change the decision.",
+          "evidence": [
+            {
+              "title": "Artificial Intelligence to Automate Health Economic Modelling: A Case Study to Evaluate the Potential Application of Large Language Models",
+              "author": "Reason et al.",
+              "year": 2024,
+              "url": "https://doi.org/10.1007/s41669-024-00477-8",
+              "kind": "Economic model replication",
+              "finding": "GPT-4 reproduced one model without errors in 14 of 15 runs. For the other, 9 of 15 runs were error-free after a person simplified one input calculation.",
+              "limit": "The authors supplied the model assumptions and parameters. The exercise tested implementation, leaving the choice of effects and prices to people.",
+              "design": "15 runs each for two published cancer treatment models",
+              "vendorAuthored": "mixed",
+              "developerEvaluated": true,
+              "provenance": "Researchers at Estima and Bristol Myers Squibb evaluated their own prompting workflow. Bristol Myers Squibb funded the study.",
+              "provenanceUrl": "https://doi.org/10.1007/s41669-024-00477-8",
+              "publicationStatus": "Published journal article",
+              "model": "GPT-4 generating R scripts",
+              "role": "Assistance evidence",
+              "directness": "Adjacent task",
+              "freshness": "Historical",
+              "freshnessNote": "The run counts describe an earlier GPT-4 implementation of two specific models.",
+              "doi": "10.1007/s41669-024-00477-8",
+              "evaluationDate": "Exact model run date unverified"
+            },
+            {
+              "title": "Automating cost-effectiveness models with agentic artificial intelligence: Case study and implications for value assessment",
+              "author": "Mudumba et al.",
+              "year": 2026,
+              "url": "https://doi.org/10.18553/jmcp.2026.32.9.1090",
+              "kind": "Economic model comparison",
+              "finding": "The system fully matched the reference on 27% of the dimensions covering model structure and assumptions. The authors ran the final calculations separately.",
+              "limit": "The journal abstract describes one case. A different assumption can be defensible, so disagreement alone cannot establish an error rate.",
+              "design": "Comparison with a published oncology cost-effectiveness model",
+              "vendorAuthored": "mixed",
+              "developerEvaluated": true,
+              "provenance": "CoDesk AI and University of Southern California authors evaluated their own modelling system. This summary uses the abstract.",
+              "provenanceUrl": "https://doi.org/10.18553/jmcp.2026.32.9.1090",
+              "publicationStatus": "Published journal article",
+              "model": "A-HEMP agentic modelling system",
+              "role": "Risk evidence",
+              "directness": "Adjacent task",
+              "freshness": "Enduring",
+              "freshnessNote": "A correct calculation can still answer a different question if the analyst changes the assumptions.",
+              "doi": "10.18553/jmcp.2026.32.9.1090",
+              "evaluationDate": "Exact model run date unverified"
+            }
+          ],
+          "verdict": "Pilot AI for building a cost model from supplied inputs. Keep the effect estimate and unit values under review.",
+          "evidenceSummary": "GPT-4 reproduced one published health economic model more reliably than a second. A separate agent often chose different assumptions from a published reference.",
+          "grade": "C",
+          "gradeRationale": "The studies examine health economic models with known references. They offer indirect evidence for implementing a workforce calculation and no basis for inferring how many exits a program prevented.",
+          "stance": "Pilot first",
+          "risk": "Accuracy",
+          "lastReviewed": "2026-12-17",
+          "failureMode": "A spreadsheet counts a vacancy saving twice because the replacement cost already includes lost output.",
+          "starterPrompt": "Using only the approved assumptions, calculate annual net benefit and the break-even number of avoided exits. Show formulas, units and sources. Include zero effect and both ends of the supplied range. Flag overlapping costs or missing values before calculating.",
+          "checklist": [
+            "Source the incremental effect separately from the cost calculation.",
+            "Align currencies, time periods and the comparison scenario.",
+            "Check overlapping cost categories with Finance.",
+            "Recalculate the zero-effect case and the break-even threshold."
+          ],
+          "pilot": {
+            "question": "Can analysts build a correct, auditable break-even model faster with AI?",
+            "input": "Prepare six synthetic program budgets with approved effect ranges and unit costs. Include a zero-effect case, recurring fees, a duplicated vacancy cost and a missing input. Have Finance prepare reference calculations separately.",
+            "baseline": "Two analysts each work through the six cases once. Randomly assign three cases to each analyst’s usual method and three to AI assistance. Use opposite assignments for the second analyst. Give both the same inputs and rules.",
+            "check": "A finance reviewer blind to method traces each formula, checks for overlap and recalculates net benefits and thresholds against the reference.",
+            "outcome": "Count correct thresholds, unexplained assumptions, double counts, decisions that change and total minutes. Include time spent checking, correcting and discarding work.",
+            "stop": "Stop if an invented effect, a duplicate saving or a wrong decision survives review. Expand only if all assisted cases reconcile or correctly flag missing inputs and total time falls."
+          },
+          "competencyLinks": [
+            {
+              "id": "insights",
+              "reason": "Show which cost or effect assumptions change the decision."
+            },
+            {
+              "id": "measurement",
+              "reason": "Align incremental effects and costs to the same population and time period."
             }
           ]
         },

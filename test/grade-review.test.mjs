@@ -78,13 +78,14 @@ test('vendor and self-evaluation flags remain distinct in records and exports', 
   assert.match(csv, /"yes","false"/);
 });
 
-test('the five new tasks have a separate blind packet and no inherited Edition 3.1 decisions', async () => {
+test('the five Edition 4.0 tasks have a separate blind packet and no inherited Edition 3.1 decisions', async () => {
   const read = async file => JSON.parse(await readFile(new URL('../reviews/2026-12-11-new-skills/' + file + '.json', import.meta.url), 'utf8'));
   const {tasks, rubric} = await read('blind-packet');
   const {ratings} = await read('blind-ratings');
   const {grades} = await read('editorial-grades');
   assert.deepEqual(rubric, packet.rubric);
-  const added = [...skills.keys()].filter(id => !packet.tasks.some(task => task.id === id));
+  const added = ['diagnose-changes', 'predict-outcomes', 'validate-dashboards', 'automate-workflows', 'monitor-systems'];
+  for (const id of added) assert.ok(skills.has(id) && !packet.tasks.some(t => t.id === id));
   assert.equal(added.length, 5);
   assert.deepEqual(tasks.map(t => t.id).sort(), added.sort());
   assert.deepEqual(ratings.map(r => r.id).sort(), added.sort());
@@ -99,4 +100,19 @@ test('the five new tasks have a separate blind packet and no inherited Edition 3
     assert.equal(result.grade, grades[task.id]);
     assert.equal(result.grade, 'C');
   }
+});
+
+test('Edition 4.1 adds five pilots with indirect evidence outside the original review', () => {
+  const ids = ['analyze-surveys', 'check-scales', 'plan-studies', 'model-costs', 'explore-data'];
+  const sources = new Set();
+  for (const id of ids) {
+    const task = skills.get(id);
+    assert.ok(!packet.tasks.some(t => t.id === id));
+    assert.equal(task.grade, 'C');
+    assert.equal(task.stance, 'Pilot first');
+    assert.ok(task.pilot.stop && task.gradeRationale);
+    assert.ok(task.evidence.some(s => s.role === 'Assistance evidence'));
+    for (const source of task.evidence) sources.add(source.doi);
+  }
+  assert.equal(sources.size, 11);
 });

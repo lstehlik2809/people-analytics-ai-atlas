@@ -55,7 +55,7 @@ async function check(browser, width) {
   await page.goto(site + '#map?view=competencies');
   await page.locator('#dimension-title').waitFor();
   assert.equal(await page.locator('nav [data-nav=map]').innerText(), 'Task map');
-  assert.match(await page.locator('#map-scope').textContent(), /27 tasks/);
+  assert.match(await page.locator('#map-scope').textContent(), /32 tasks/);
   const picker = page.locator('.dimension-toggle');
   if (await picker.isVisible()) await picker.click();
   await page.locator('[data-dimension="insights"]').click();
@@ -188,7 +188,7 @@ async function checkSampling(browser, entry, width) {
     await page.locator('#rate-' + skill).waitFor();
     assert.equal(await page.locator('#survey .poll-random').count(), 0);
     const tasks = await page.locator('#survey .poll-question[data-skill]').evaluateAll(nodes => nodes.map(n => n.dataset.skill));
-    assert.equal(tasks.length, 27);
+    assert.equal(tasks.length, 32);
     assert.deepEqual(tasks, order);
   };
   const earlier = {};

@@ -67,7 +67,7 @@ test('print profiles and CSV explain the same dimension links as the interactive
 
 test('the v4 questionnaire and fallback snapshot cover the same tasks as the map', async () => {
   const snapshot = await read('results-snapshot.json');
-  assert.equal(skills.size, 27);
+  assert.equal(skills.size, 32);
   assert.equal(caseSkills.length, 22);
   assert.equal(snapshot.data.version, 4);
   assert.deepEqual([...pollSkills].sort(), [...skills.keys()].sort());
