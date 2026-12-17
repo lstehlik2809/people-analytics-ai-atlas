@@ -113,6 +113,19 @@ async function check(browser, width) {
   await signal.filter({hasText: '4 answers'}).waitFor();
   await page.locator('#matrix-rows tr[data-id="' + skill + '"] .matrix-skill').click();
 
+  // First entry builds the poll asynchronously. Returning reuses the existing rows.
+  for (const visit of ['first', 'repeat']) {
+    await page.locator('nav [data-nav=survey]').click();
+    const row = page.locator('#rate-' + skill + ':focus');
+    await row.waitFor();
+    await page.evaluate(() => document.fonts.ready);
+    const gap = await row.evaluate(el => el.getBoundingClientRect().top -
+      document.querySelector('.poll-pinned').getBoundingClientRect().bottom);
+    assert.ok(gap >= 0, visit + ' poll visit at ' + width + ' px: row hidden by ' + -gap + ' px');
+    await page.locator('#context-return').click();
+    await page.locator('#skill-title').waitFor();
+  }
+
   await page.locator('.quick-poll .poll-uses [data-value=yes]').first().click();
   await page.locator('.quick-poll .poll-outcome [data-value=light-edits]').first().click();
   await page.locator('.poll-thanks a').click();

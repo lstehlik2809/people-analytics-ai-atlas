@@ -82,4 +82,6 @@ h4.poll-prompt { font: 600 1rem/1.35 var(--sans); letter-spacing: 0; }
   .poll-bar .poll-status { font-size: 12px; }
 }
 .quick-poll .poll-choice { scroll-margin-block-start: var(--header-offset); }
-.poll-page :is(.poll-question, .poll-choice) { scroll-margin-block: calc(var(--header-offset) + 96px) 100px; }
+#survey :is(.poll-question, .poll-choice) {
+  scroll-margin-block: calc(var(--header-offset) + var(--poll-prompt-height, 0px)) 100px;
+}

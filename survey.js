@@ -20,9 +20,18 @@ export function createSurvey({container, areas, api}) {
   const resultsLink = element('a', {class: 'button secondary'}, 'See results');
   const body = element('div', {class: 'poll-page'});
   container.replaceChildren(body);
+  const pinned = element('div', {class: 'poll-pinned'},
+    element('strong', {}, 'The last time you did each task, did you use generative AI?'),
+    element('span', {}, 'Answer only the tasks you do. Skip the rest.'));
   let built = false;
   let checking;
   let latestRoute;
+
+  // Read before either navigation path scrolls. A resize callback alone runs too late.
+  function sizePrompt() {
+    const height = pinned.getBoundingClientRect().height;
+    if (height) body.style.setProperty('--poll-prompt-height', height + 'px');
+  }
 
   function updateProgress() {
     const answered = Object.keys(pollAnswers()).length;
@@ -34,15 +43,15 @@ export function createSurvey({container, areas, api}) {
     const groups = areas.map(area => element('section', {class: 'poll-area', 'aria-labelledby': 'poll-area-' + area.id},
       element('h3', {id: 'poll-area-' + area.id}, area.title),
       ...area.skills.map(skill => questionBlock(skill, {title: true, id: 'rate-' + skill.id, areas}))));
-    // The question stays pinned while the visitor scrolls through the task list.
     body.replaceChildren(
-      element('div', {class: 'poll-pinned'}, element('strong', {}, 'The last time you did each task, did you use generative AI?'),
-        element('span', {}, 'Answer only the tasks you do. Skip the rest.')),
+      pinned,
       element('p', {class: 'poll-definition'}, useDefinition),
       ...groups,
       element('section', {class: 'poll-area poll-last', 'aria-labelledby': 'poll-workplace'},
         element('h3', {id: 'poll-workplace'}, 'Last, about your workplace'), policyBlock()),
       element('div', {class: 'poll-bar'}, element('div', {}, progress, statusLine()), resultsLink));
+    sizePrompt();
+    new ResizeObserver(sizePrompt).observe(pinned);
     showRandomOffer(body, areas);
     body.addEventListener('click', event => {
       if (!event.target.closest('.poll-choice')) return;
@@ -55,13 +64,13 @@ export function createSurvey({container, areas, api}) {
     const target = id && document.getElementById('rate-' + id);
     if (!target) return;
     target.focus({preventScroll: true});
-    target.scrollIntoView({block: 'center'});
+    target.scrollIntoView({block: 'start'});
   }
 
   async function show(id, route = {}) {
     latestRoute = route;
     resultsLink.href = routeHash('results', id, route);
-    if (built) { updateProgress(); return; }
+    if (built) { updateProgress(); sizePrompt(); return; }
     if (!checking) body.replaceChildren(element('p', {class: 'bench-note', role: 'status'}, 'Checking the poll…'));
     checking ??= pollAccepting(api);
     const accepting = await checking;
