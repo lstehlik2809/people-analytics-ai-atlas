@@ -50,7 +50,7 @@ function generate() {
   for (const area of areas) {
     for (const skill of area.skills) {
       if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(skill.id) || ids.has(skill.id)) {
-        throw new Error('Invalid or duplicate skill ID: ' + skill.id);
+        throw new Error('Invalid or duplicate task ID: ' + skill.id);
       }
       ids.add(skill.id);
       const reviewPath = reviewedSkills.has(skill.id) ? gradeReviewPath : undefined;
@@ -100,7 +100,7 @@ function generate() {
     }
     for (const path of stale) rmSync(join(root, path));
   }
-  console.log(`${check ? 'Verified' : 'Built'} ${cards.length} skills, ${expected.size} publication files.`);
+  console.log(`${check ? 'Verified' : 'Built'} ${cards.length} tasks, ${expected.size} publication files.`);
 }
 
 try { generate(); } finally { rmSync(stage, {recursive: true, force: true}); }

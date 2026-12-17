@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "People Analytics AI Atlas evidence dataset",
-  "description": "Work areas contain skills, editorial guidance, AIHR dimension links, study records and optional worked pilots. Each source record describes its relevance to the specific skill where it appears.",
+  "description": "Work areas contain tasks, editorial guidance, AIHR dimension links, study records and optional worked pilots. Each source record describes its relevance to the specific task where it appears.",
   "type": "object",
   "properties": {
     "areas": {
@@ -164,7 +164,7 @@
         "gradeRationale": {
           "type": "string",
           "minLength": 1,
-          "description": "Editorial explanation of how the evidence supports the assigned grade for this skill."
+          "description": "Editorial explanation of how the evidence supports the assigned grade for this task."
         },
         "lastReviewed": {
           "type": "string",
@@ -281,7 +281,7 @@
             "Enduring",
             "Refresh needed"
           ],
-          "description": "Applicability of the cited finding at the skill review date. Current refers to a recent system or window, Historical to an earlier setting, Enduring to a method or risk, and Refresh needed to a claim requiring a new check. This label is separate from task fit or effectiveness."
+          "description": "Applicability of the cited finding at the task review date. Current refers to a recent system or window, Historical to an earlier setting, Enduring to a method or risk, and Refresh needed to a claim requiring a new check. This label is separate from task fit or effectiveness."
         },
         "freshnessNote": {
           "type": "string",

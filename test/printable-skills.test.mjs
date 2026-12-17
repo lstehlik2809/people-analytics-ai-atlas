@@ -7,11 +7,11 @@ import {skillPage} from '../scripts/publication/pages.mjs';
 
 const {areas} = JSON.parse(await readFile(new URL('../evidence.json', import.meta.url), 'utf8'));
 
-test('printable skill actions point to local tools before inviting survey responses', () => {
+test('printable task actions point to local tools before inviting survey responses', () => {
   for (const area of areas) {
     for (const skill of area.skills) {
       const html = skillPage(area, skill, []);
-      const actions = html.match(/<nav[^>]+aria-label="Skill actions">(.+?)<\/nav>/s)[1];
+      const actions = html.match(/<nav[^>]+aria-label="Task actions">(.+?)<\/nav>/s)[1];
       const target = skill.pilot ? 'pilot' : 'starter-tools';
       assert.ok(actions.startsWith(`<a href="#${target}">`), skill.id);
       assert.ok(html.includes(`id="${target}"`), skill.id);
@@ -31,7 +31,7 @@ test('printable skill actions point to local tools before inviting survey respon
   }
 });
 
-test('printable workflow links open a skill, offer both branches, or return to the directory', () => {
+test('printable workflow links open a task, offer both branches, or return to the directory', () => {
   const [area] = areas;
   const [skill, next] = area.skills;
   function continuation(step) {

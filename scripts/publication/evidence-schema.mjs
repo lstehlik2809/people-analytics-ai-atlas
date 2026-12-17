@@ -14,14 +14,14 @@ const ref = name => ({$ref: '#/$defs/' + name});
 export const schema = {
   $schema: 'https://json-schema.org/draft/2020-12/schema',
   title: 'People Analytics AI Atlas evidence dataset',
-  description: 'Work areas contain skills, editorial guidance, AIHR dimension links, study records and optional worked pilots. Each source record describes its relevance to the specific skill where it appears.',
+  description: 'Work areas contain tasks, editorial guidance, AIHR dimension links, study records and optional worked pilots. Each source record describes its relevance to the specific task where it appears.',
   ...record({areas: list(ref('area'), 1), frameworks: list(ref('framework')), competencies: list(ref('competency'), 1)}),
   $defs: {
     competency: record({id, title: text, description: text, domain: text}),
     competencyLink: record({id, reason: text}),
     area: record({id, title: text, summary: text, skills: list(ref('skill'), 1)}),
     skill: record({id, ...fields('title description grade stance risk verdict assessment aiUse failureMode outputCheck starterPrompt evidenceSummary'),
-      gradeRationale: {...text, description: 'Editorial explanation of how the evidence supports the assigned grade for this skill.'},
+      gradeRationale: {...text, description: 'Editorial explanation of how the evidence supports the assigned grade for this task.'},
       lastReviewed: {type: 'string', format: 'date'}, checklist: list(text, 1),
       competencyLinks: {...list(ref('competencyLink'), 1),
         description: 'First entry is the primary AIHR dimension. Additional entries describe related dimensions. All mappings are Atlas judgments.'},
@@ -31,7 +31,7 @@ export const schema = {
       ...record({...fields('title author kind role directness design publicationStatus finding limit'),
         year, url, dataUrl: url, updateUrl: url,
         freshness: {type: 'string', enum: freshnessLabels,
-          description: 'Applicability of the cited finding at the skill review date. Current refers to a recent system or window, Historical to an earlier setting, Enduring to a method or risk, and Refresh needed to a claim requiring a new check. This label is separate from task fit or effectiveness.'},
+          description: 'Applicability of the cited finding at the task review date. Current refers to a recent system or window, Historical to an earlier setting, Enduring to a method or risk, and Refresh needed to a claim requiring a new check. This label is separate from task fit or effectiveness.'},
         freshnessNote: {...text, description: 'Editorial reason for this label, including limits on transfer to current work.'},
         model: text, observedPeriod: text, evaluationDate: text, doi: text,
         vendorAuthored: {

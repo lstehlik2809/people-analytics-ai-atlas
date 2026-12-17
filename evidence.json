@@ -2911,7 +2911,7 @@
       "title": "BLS · AI in occupational employment projections",
       "year": 2025,
       "url": "https://www.bls.gov/opub/mlr/2025/article/incorporating-ai-impacts-in-bls-employment-projections.htm",
-      "note": "The Bureau of Labor Statistics describes how AI assumptions enter US employment projections. The relevant unit is an occupation, while the voting unit in this atlas is a visitor’s assessment of a team skill."
+      "note": "The Bureau of Labor Statistics describes how AI assumptions enter US employment projections. The relevant unit is an occupation, while the poll asks about the last time a visitor performed a task."
     }
   ],
   "competencies": [

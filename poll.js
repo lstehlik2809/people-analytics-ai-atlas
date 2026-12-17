@@ -25,7 +25,7 @@ const messages = {
   retrying: 'Could not reach the poll. Retrying…',
   failed: 'Your changes are still unsaved.',
   rejected: 'The poll could not accept these answers.',
-  'needs-skill': 'Answer at least one skill to save this.'
+  'needs-skill': 'Answer at least one task to save this.'
 };
 
 function load() {
@@ -369,7 +369,7 @@ export function pollCard({skill, areas, resultsHref, surveyHref}) {
       element('a', {href: resultsHref}, 'See what others said →')));
     showRandomOffer(follow, areas, skill.id);
     if (!ballot.policy) follow.append(policyBlock());
-    follow.append(element('p', {class: 'poll-more'}, element('a', {href: surveyHref}, 'Answer for more skills →')));
+    follow.append(element('p', {class: 'poll-more'}, element('a', {href: surveyHref}, 'Answer for more tasks →')));
   }
   views.add({node: card, update});
   update();

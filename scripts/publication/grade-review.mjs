@@ -64,7 +64,7 @@ export function compareGrades(packet, editorial, blind, decisions) {
 export function agreementSentence(review) {
   const kappa = review.kappa === null ? 'is undefined because both passes used only one grade' : '= ' + review.kappa.toFixed(2);
   return 'Before the editor resolved disagreements, the two passes agreed on ' + review.matches + ' of ' +
-    review.rows.length + ' skills (' + percent.format(review.observed) + '). Unweighted Cohen’s κ ' + kappa +
+    review.rows.length + ' tasks (' + percent.format(review.observed) + '). Unweighted Cohen’s κ ' + kappa +
     ', with ' + percent.format(review.expected) + ' agreement expected from the two grade distributions.';
 }
 
@@ -80,13 +80,13 @@ export function gradeReviewPage(review, css) {
 <td data-label="Initial editorial">${escape(first)}</td><td data-label="Astra Max">${escape(second.grade)}</td><td data-label="Edition 3.1">${escape(final)}</td></tr>`).join('\n');
   const margins = review.margins.map(({grade, editorial, model}) => `<tr><th scope="row">${escape(grade)}</th><td data-label="Initial editorial">${editorial}</td><td data-label="Astra Max">${model}</td></tr>`).join('\n');
   const sensitivity = review.sensitivity.length
-    ? `Leaving out one skill at a time gives κ values from ${review.sensitivity[0].toFixed(2)} to ${review.sensitivity[1].toFixed(2)}.` : '';
+    ? `Leaving out one task at a time gives κ values from ${review.sensitivity[0].toFixed(2)} to ${review.sensitivity[1].toFixed(2)}.` : '';
   const decisions = review.rows.filter(row => row.resolution).map(({task, first, second, final, resolution}) => {
     const citations = resolution.sources.map(source => `<a href="${escape(source.url)}">${escape(source.title)}</a>`).join(' · ');
-    const correction = task.id === 'monitor-ai' ? `<p id="edition-3-2"><strong>Edition 3.2 correction.</strong> The editor returned this skill to <strong>No direct evidence</strong>. Anthropic reports which classifier better matched one researcher’s judgments, but gives no agreement rate or exact validation sample size. Its card now serves as a usage signal. <a href="${root}skills/monitor-ai/#verdict">Read the updated skill and sources →</a></p>` : '';
+    const correction = task.id === 'monitor-ai' ? `<p id="edition-3-2"><strong>Edition 3.2 correction.</strong> The editor returned this task to <strong>No direct evidence</strong>. Anthropic reports which classifier better matched one researcher’s judgments, but gives no agreement rate or exact validation sample size. Its card now serves as a usage signal. <a href="${root}skills/monitor-ai/#verdict">Read the updated task and sources →</a></p>` : '';
     return `<article id="${escape(task.id)}" class="public-source"><h3>${escape(task.title)}</h3>
 <p>Initial editorial <strong>${escape(first)}</strong> · Astra Max <strong>${escape(second.grade)}</strong> · Edition 3.1 <strong>${escape(final)}</strong></p>
-<p><strong>Blinded model assessment.</strong> ${escape(second.note)}</p><p><strong>Edition 3.1 decision.</strong> ${escape(resolution.note)}</p><p>${citations}</p>${correction || `<p class="no-print"><a href="${root}skills/${escape(task.id)}/#verdict">Read the current skill profile →</a></p>`}</article>`;
+<p><strong>Blinded model assessment.</strong> ${escape(second.note)}</p><p><strong>Edition 3.1 decision.</strong> ${escape(resolution.note)}</p><p>${citations}</p>${correction || `<p class="no-print"><a href="${root}skills/${escape(task.id)}/#verdict">Read the current task profile →</a></p>`}</article>`;
   }).join('\n');
   const description = agreementSentence(review);
   const body = `<main id="content" class="public-main"><div class="public-reading">
@@ -95,15 +95,15 @@ export function gradeReviewPage(review, css) {
 <h1>${checkTitle}</h1><p class="lead">${escape(description)}</p>
 <p>${escape(adjudicationSentence(review))} <a href="#edition-3-2">See the subsequent correction in Edition 3.2 →</a></p>
 <p>The first assessment was fixed before commissioning the second. It already incorporated the editorial change from B to C for job mapping and retained B for generating and testing survey items. A fresh GPT-6.2 Astra session at maximum reasoning effort received 22 task definitions in shuffled order, the published grading rubric and citations to the original studies. Its packet omitted the atlas grades, recommendations, summaries and reviewer feedback.</p>
-<p>Both passes used the same selected literature. These figures describe consistency on the atlas’s 22 skills. The second assessment came from a model. <a href="https://github.com/lstehlik2809/people-analytics-ai-atlas/tree/c1f5498af6d28219ca94f435c65994e765141bed/reviews/2026-12-11-grades">Original frozen inputs →</a></p>
+<p>Both passes used the same selected literature. These figures describe consistency on the atlas’s 22 tasks. The second assessment came from a model. <a href="https://github.com/lstehlik2809/people-analytics-ai-atlas/tree/c1f5498af6d28219ca94f435c65994e765141bed/reviews/2026-12-11-grades">Original frozen inputs →</a></p>
 <details id="agreement-calculation"><summary>How the agreement was calculated</summary>
 <table class="directory-table"><caption>Grades assigned before the editor resolved disagreements</caption><thead><tr><th scope="col">Grade</th><th scope="col">Initial editorial</th><th scope="col">Astra Max</th></tr></thead><tbody>${margins}</tbody></table>
-<p>Each skill counts once. Exact agreement is the share of identical grades. Expected agreement is the sum, across grades, of the editorial share multiplied by the model share. Unweighted κ divides the difference between observed and expected agreement by one minus expected agreement. Each mismatch has equal weight.</p>
-<p>${escape(sensitivity)} The range shows how much individual tasks influence the result for this set of skills.</p></details>
+<p>Each task counts once. Exact agreement is the share of identical grades. Expected agreement is the sum, across grades, of the editorial share multiplied by the model share. Unweighted κ divides the difference between observed and expected agreement by one minus expected agreement. Each mismatch has equal weight.</p>
+<p>${escape(sensitivity)} The range shows how much individual tasks influence the result for this set of tasks.</p></details>
 <nav class="publication-actions" aria-label="Review records"><a href="#decisions">Grading decisions</a><a href="#all-ratings">All 22 grades</a>
 <a href="blind-packet.json" download>Blind packet</a><a href="editorial-grades.json" download>Frozen editorial grades</a><a href="blind-ratings.json" download>Blinded model grades and evidence notes</a><a href="decisions.json" download>Edition 3.1 decisions</a></nav>
-<section id="decisions"><h2>Edition 3.1 grading decisions</h2><p>Each disagreement is recorded below. The two skills flagged for regrading are included even when the assessments agreed.</p>${decisions}</section>
-<section id="all-ratings"><h2>All 22 grades in Edition 3.1</h2><table class="directory-table"><thead><tr><th scope="col">Skill</th><th scope="col">Initial editorial</th><th scope="col">Astra Max</th><th scope="col">Edition 3.1</th></tr></thead><tbody>${rows}</tbody></table></section>
+<section id="decisions"><h2>Edition 3.1 grading decisions</h2><p>Each disagreement is recorded below. The two tasks flagged for regrading are included even when the assessments agreed.</p>${decisions}</section>
+<section id="all-ratings"><h2>All 22 grades in Edition 3.1</h2><table class="directory-table"><thead><tr><th scope="col">Task</th><th scope="col">Initial editorial</th><th scope="col">Astra Max</th><th scope="col">Edition 3.1</th></tr></thead><tbody>${rows}</tbody></table></section>
 <p><a href="${root}#methods/rubric">See the grading rubric and source definitions →</a></p></div></main>`;
   return documentPage({title: checkTitle, description, path: gradeReviewPath, root, css, body});
 }

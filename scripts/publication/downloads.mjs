@@ -4,7 +4,7 @@ import {pilotFields, sourceFields, SITE} from './pages.mjs';
 export function evidenceTable(areas) {
   const skillColumns = ['id', 'title', 'grade', 'gradeRationale', 'stance', 'risk', 'verdict', 'lastReviewed', 'evidenceSummary'];
   const sourceColumns = ['title', 'author', 'year', 'url', 'kind', ...sourceFields.map(([key]) => key), 'provenanceUrl', 'finding', 'limit', 'dataUrl', 'freshness', 'freshnessNote', 'updateUrl'];
-  const rows = [['areaId', 'areaTitle', ...skillColumns.map(key => 'skill_' + key), 'skillUrl', ...sourceColumns.map(key => 'source_' + key)]];
+  const rows = [['areaId', 'areaTitle', ...skillColumns.map(key => 'task_' + key), 'taskUrl', ...sourceColumns.map(key => 'source_' + key)]];
   for (const area of areas) {
     for (const skill of area.skills) {
       for (const source of skill.evidence.length ? skill.evidence : [{}]) {
@@ -18,8 +18,8 @@ export function evidenceTable(areas) {
 
 // Keep related dimensions separate from publications so aggregations cannot multiply the evidence.
 export function competencyTable(groups) {
-  const rows = [['dimensionId', 'aihrDomain', 'aihrDimension', 'mapping', 'skillId', 'skillTitle',
-    'workArea', 'reason', 'dimensionUrl', 'skillUrl']];
+  const rows = [['dimensionId', 'aihrDomain', 'aihrDimension', 'mapping', 'taskId', 'taskTitle',
+    'workArea', 'reason', 'dimensionUrl', 'taskUrl']];
   for (const group of groups.values()) {
     const url = SITE + competencyRoute({}, group.id);
     const prefix = [group.id, group.domain, group.title];

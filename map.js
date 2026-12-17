@@ -9,7 +9,7 @@ import {currentEvaluations, evidenceCoverage, freshnessLabels, freshnessSummary,
   matchesFreshness, provenanceFlags, sourceDisplayValue} from './source-metadata.js';
 
 const stanceOrder = ['Use with checks', 'Pilot first', 'Avoid for now'];
-const columns = [['skill', 'Skill'], ['grade', 'Evidence grade'], ['stance', 'Recommendation'], ['risk', 'Main risk'], ['use', 'Used AI last time'], ['pilot', 'Pilot']];
+const columns = [['skill', 'Task'], ['grade', 'Evidence grade'], ['stance', 'Recommendation'], ['risk', 'Main risk'], ['use', 'Used AI last time'], ['pilot', 'Pilot']];
 export {useShare};
 const percentage = new Intl.NumberFormat('en', {style: 'percent', maximumFractionDigits: 0});
 
@@ -105,7 +105,7 @@ export function createMap({areas, index, groups, navigate, api, onReport}) {
   let request;
   let timer;
   let unavailable = false;
-  byId('map-scope').textContent = areas.length + ' work areas · ' + entries.length + ' skills';
+  byId('map-scope').textContent = areas.length + ' work areas · ' + entries.length + ' tasks';
 
   function skillLink(skill, className) {
     return element('a', {class: className, 'data-skill': skill.id, href: routeHash('map', skill.id, context)}, skill.title);
@@ -138,7 +138,7 @@ export function createMap({areas, index, groups, navigate, api, onReport}) {
   // The compact layout uses the same URL state and comparator as the column headings.
   const compactSort = byId('matrix-sort');
   const sortLabels = {
-    skill: ['Skill A–Z', 'Skill Z–A'], grade: ['Strongest evidence', 'Weakest evidence'],
+    skill: ['Task A–Z', 'Task Z–A'], grade: ['Strongest evidence', 'Weakest evidence'],
     stance: ['Use with checks first', 'Avoid for now first'], risk: ['Risk A–Z', 'Risk Z–A'],
     use: ['Lowest AI use', 'Highest AI use'], pilot: ['No pilot first', 'Pilot plans first']
   };
@@ -216,7 +216,7 @@ export function createMap({areas, index, groups, navigate, api, onReport}) {
       return direction * comparison || a.title.localeCompare(b.title);
     });
     const scope = byId('matrix-scope');
-    const label = selected.length + ' of ' + entries.length + ' skills';
+    const label = selected.length + ' of ' + entries.length + ' tasks';
     if (scope.textContent !== label) scope.textContent = label;
     rows.replaceChildren();
     for (const {area, skill} of selected) {
@@ -240,13 +240,13 @@ export function createMap({areas, index, groups, navigate, api, onReport}) {
         ...surveyCells, element('td', {class: 'matrix-pilot'}, pilot)));
     }
     if (!selected.length) rows.append(element('tr', {}, element('td', {colspan: String(headerRow.cells.length), class: 'matrix-empty'},
-      'No skills match this selection. ', element('a', {href: routeHash('map', '', {...context, view: 'matrix', area: '', stance: '', freshness: '', pilots: false})}, 'Clear filters'))));
+      'No tasks match this selection. ', element('a', {href: routeHash('map', '', {...context, view: 'matrix', area: '', stance: '', freshness: '', pilots: false})}, 'Clear filters'))));
   }
 
   function dataNote() {
     const notes = [hasSurveyColumn
       ? 'After ' + unfilteredThreshold + ' Yes or No answers, “Used AI last time” shows the percentage who answered Yes. Until then, only the answer count is shown. Poll results do not affect grades.'
-      : 'AI use appears after ' + unfilteredThreshold + ' Yes or No answers per skill.'];
+      : 'AI use appears after ' + unfilteredThreshold + ' Yes or No answers per task.'];
     if (!hasSurveyColumn && context.matrixSort?.replace(/^-/, '') === 'use') notes.push('Showing evidence-grade order until a share is available.');
     if (request && !report) notes.push('Checking survey data…');
     else if (unavailable) notes.push(report ? 'Refresh failed. Showing the last available data.' : 'Survey data could not be loaded.');
@@ -368,7 +368,7 @@ export function createMap({areas, index, groups, navigate, api, onReport}) {
     const reason = byId('matrix-filter-note');
     reason.hidden = !route.freshness;
     if (route.freshness) reason.textContent = route.freshness === currentEvaluations
-      ? 'These skills have at least one current study of AI assistance. Check the grade for how closely the task matches.'
+      ? 'These tasks have at least one current study of AI assistance. Check the grade for how closely the task matches.'
       : 'A match can be an evaluation, a risk study, a usage report or background information. Select “Current evaluations” to limit matches to recent assistance studies.';
     selectArea.value = route.area;
     selectStance.value = route.stance || '';
@@ -408,21 +408,21 @@ export function createMap({areas, index, groups, navigate, api, onReport}) {
       const next = position < 0 ? null : group.tasks[position + 1]?.skill;
       return element('nav', {class: 'workflow-next no-print', 'aria-label': 'Continue through the competency'},
         element('h3', {}, group.title), next
-          ? element('a', {href: routeHash('map', next.id, route)}, 'Next skill · ' + next.title + ' →')
-          : element('a', {href: competencyRoute(route, group.id)}, 'See skills in this dimension →'));
+          ? element('a', {href: routeHash('map', next.id, route)}, 'Next task · ' + next.title + ' →')
+          : element('a', {href: competencyRoute(route, group.id)}, 'See tasks in this dimension →'));
     }
     const step = nextWorkflowStep(areas, area, skill);
     const links = element('div', {class: 'workflow-next-links'});
     let heading;
     if (step.kind === 'skill') {
-      heading = 'Next skill in ' + area.title;
+      heading = 'Next task in ' + area.title;
       links.append(element('a', {href: routeHash('map', step.skill.id, route)}, step.skill.title + ' →'));
     } else if (step.kind === 'stage') {
       heading = 'Next stage · ' + step.title;
       for (const nextArea of step.areas) links.append(element('a', {href: routeHash('map', '', {...route, view: 'workflow', stage: nextArea.id})}, nextArea.title + ' →'));
     } else {
       heading = 'Explore another work area';
-      links.append(element('a', {href: routeHash('map', '', {...route, view: 'workflow', stage: ''})}, 'Back to the skill workflow →'));
+      links.append(element('a', {href: routeHash('map', '', {...route, view: 'workflow', stage: ''})}, 'Back to the task workflow →'));
     }
     return element('nav', {class: 'workflow-next no-print', 'aria-label': 'Continue through the workflow'}, element('h3', {}, heading), links);
   }
@@ -443,7 +443,7 @@ export function createMap({areas, index, groups, navigate, api, onReport}) {
     const printable = skillPage(skill.id) + (pilotPage ? '#pilot' : '');
     const shareUrl = location.hash.includes('?') ? location.href : new URL(printable, document.baseURI).href;
     const resultsUrl = routeHash('results', skill.id, route);
-    const sharing = shareFooter(shareUrl, printable, pilotPage ? 'Share this pilot' : 'Share this skill');
+    const sharing = shareFooter(shareUrl, printable, pilotPage ? 'Share this pilot' : 'Share this task');
     const mainActions = element('div', {class: 'skill-main-actions'},
       element('a', {href: resultsUrl, class: 'button secondary'}, 'Poll results'));
     const actions = element('div', {class: 'skill-actions'}, mainActions);

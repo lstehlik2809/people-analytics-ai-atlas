@@ -22,8 +22,8 @@ function evidenceFinding(areas) {
   const skills = areas.flatMap(area => area.skills);
   const direct = skills.filter(skill => skill.grade === 'A' || skill.grade === 'B');
   // Match the B grade label ("Direct evaluation"): "No direct evidence" is a separate grade in the key.
-  const heading = (direct.length === 1 ? 'Only one of ' + skills.length + ' skills has' :
-    (direct.length || 'None') + ' of ' + skills.length + ' skills ' + (direct.length ? 'have' : 'has')) + ' a direct evaluation';
+  const heading = (direct.length === 1 ? 'Only one of ' + skills.length + ' tasks has' :
+    (direct.length || 'None') + ' of ' + skills.length + ' tasks ' + (direct.length ? 'have' : 'has')) + ' a direct evaluation';
   const finding = paragraph('');
   if (direct.length === 1) {
     const skill = direct[0];
@@ -32,13 +32,13 @@ function evidenceFinding(areas) {
     else finding.append('The evaluation covers ', element('a', {'data-skill': skill.id}, skill.title), '. ');
   }
   finding.append(skills.some(skill => skill.grade === 'A') ? 'Grade A requires independent corroboration.' :
-    'No skill earned grade A.');
+    'No task earned grade A.');
   const lead = element('div', {}, element('h3', {}, heading), finding);
   const recent = skills.filter(skill => matchesFreshness(skill, currentEvaluations));
   if (recent.length) {
     const comparison = paragraph('');
     comparison.append(element('a', {id: 'compare-current'},
-      'Compare ' + recent.length + (recent.length === 1 ? ' skill' : ' skills') + ' with current evaluations'));
+      'Compare ' + recent.length + (recent.length === 1 ? ' task' : ' tasks') + ' with current evaluations'));
     comparison.append(recent.every(skill => skill.grade === 'C') ? '. The evidence is indirect.' : '.');
     lead.append(comparison);
   }
@@ -48,9 +48,9 @@ function evidenceFinding(areas) {
   if (dataAndReporting.length) {
     const checked = dataAndReporting.filter(skill => skill.stance === 'Use with checks');
     const allIndirect = dataAndReporting.every(skill => skill.grade === 'C');
-    const practical = paragraph(allIndirect ? 'All ' + dataAndReporting.length + ' data and reporting skills have indirect evidence. We rate ' +
+    const practical = paragraph(allIndirect ? 'All ' + dataAndReporting.length + ' data and reporting tasks have indirect evidence. We rate ' +
       checked.length + ' “Use with checks”' : 'We rate ' + checked.length + ' of ' + dataAndReporting.length +
-      ' data and reporting skills “Use with checks”');
+      ' data and reporting tasks “Use with checks”');
     if (checked.some(skill => skill.id === 'query-hr-data')) practical.append(', including ',
       element('a', {'data-skill': 'query-hr-data'}, 'workforce queries'), ' you can reconcile to an approved total');
     practical.append('.');
@@ -60,7 +60,7 @@ function evidenceFinding(areas) {
   for (const [id, label] of [['consulting', 'consulting'], [oversightArea, 'governance']]) {
     const area = areas.find(item => item.id === id);
     const count = area?.skills.filter(skill => skill.grade === 'No direct evidence').length;
-    if (count) gaps.push(count + ' of ' + area.skills.length + ' ' + label + ' skills');
+    if (count) gaps.push(count + ' of ' + area.skills.length + ' ' + label + ' tasks');
   }
   if (gaps.length) implications.append(paragraph('For ' + gaps.join(' and ') + ', the sources cover use, risks or background without testing how well AI helps with the task.'));
   if (implications.childElementCount) story.append(implications);
@@ -77,7 +77,7 @@ export function createWorkflow(container, areas) {
     const link = element('a', {class: 'workflow-stop', 'data-work-area': id, 'aria-controls': 'workflow-skills'},
       element('span', {class: 'stop-name'}, area.title),
       element('span', {class: 'stop-grades', 'aria-hidden': 'true'}, ...marks),
-      element('span', {class: 'sr-only'}, '. ' + area.skills.length + ' skills. ' + summary + '.'));
+      element('span', {class: 'sr-only'}, '. ' + area.skills.length + ' tasks. ' + summary + '.'));
     for (const skill of area.skills.filter(skill => skill.stance === avoidStance)) {
       const advice = element('span', {class: 'stop-advice'}, element('strong', {}, skill.stance));
       if (skill.id === 'protect-privacy') {
@@ -109,13 +109,13 @@ export function createWorkflow(container, areas) {
     element('span', {class: 'caution-symbol', 'aria-hidden': 'true'}, '!'),
     element('span', {class: 'sr-only'}, 'Editorial recommendation: '), avoidStance));
   const legend = element('div', {class: 'workflow-grade-key'},
-    paragraph('Each mark is one skill.'), element('ul', {'aria-label': 'Evidence grades, skill counts and recommendation key'}, ...key), rubric);
+    paragraph('Each mark is one task.'), element('ul', {'aria-label': 'Evidence grades, task counts and recommendation key'}, ...key), rubric);
   const methods = element('a', {class: 'workflow-method'}, 'About this workflow');
   const heading = element('h3', {id: 'workflow-area-title', tabindex: '-1'});
   const areaCount = paragraph('', 'eyebrow');
   const description = paragraph('', 'area-description');
   const chooseArea = element('a', {class: 'workflow-reselect'}, '↑ Choose another work area');
-  const compareArea = element('a', {class: 'workflow-compare'}, 'Compare these skills in the table →');
+  const compareArea = element('a', {class: 'workflow-compare'}, 'Compare these tasks in the table →');
   const list = element('ul', {class: 'workflow-skill-list'});
   const intro = element('div', {class: 'workflow-area-intro'}, areaCount, heading, description,
     element('div', {class: 'workflow-area-actions'}, chooseArea, compareArea));
@@ -184,7 +184,7 @@ export function createWorkflow(container, areas) {
     compareArea.href = routeHash('map', '', {...route, view: 'matrix', stage: area.id, area: area.id, stance: '', freshness: '', pilots: false});
     if (selected !== area) {
       selected = area;
-      areaCount.textContent = area.skills.length + ' skills in this area';
+      areaCount.textContent = area.skills.length + ' tasks in this area';
       heading.textContent = area.title;
       description.textContent = area.summary;
       list.replaceChildren();

@@ -54,6 +54,8 @@ async function check(browser, width) {
   await page.clock.install();
   await page.goto(site + '#map?view=competencies');
   await page.locator('#dimension-title').waitFor();
+  assert.equal(await page.locator('nav [data-nav=map]').innerText(), 'Task map');
+  assert.match(await page.locator('#map-scope').textContent(), /27 tasks/);
   const picker = page.locator('.dimension-toggle');
   if (await picker.isVisible()) await picker.click();
   await page.locator('[data-dimension="insights"]').click();
@@ -130,6 +132,8 @@ async function check(browser, width) {
   await page.locator('.quick-poll .poll-outcome [data-value=light-edits]').first().click();
   await page.locator('.poll-thanks a').click();
   await page.locator('.bench-skill .bench-state').first().waitFor();
+  assert.equal(await page.locator('#result-skill option').first().textContent(), 'All tasks');
+  assert.equal(await page.locator('.bench-links a').textContent(), 'Answer for this task');
   assert.equal(await page.locator('.bench-headline').count(), 0);
   assert.match(await page.locator('.bench-skill > .bench-state').innerText(), /4 answers so far. 1 more/);
   assert.equal(await page.locator('.bench-group').count(), 0);

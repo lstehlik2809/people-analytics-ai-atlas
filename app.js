@@ -86,7 +86,7 @@ async function start() {
     body.append(element('tr', {}, element('th', {scope: 'row'}, label), element('td', {}, String(own)),
       element('td', {}, String(subset.length - own)), element('td', {}, String(subset.length))));
   }
-  $('#provenance-scope').textContent = 'All ' + records.length + ' skill–source placements are coded. The table counts a publication each time it appears under a skill. Across the ' +
+  $('#provenance-scope').textContent = 'All ' + records.length + ' task–source placements are coded. The table counts a publication each time it appears under a task. Across the ' +
     distinct.size + ' distinct publications, ' + developerStudies.size + ' have at least one cited evaluation of the developers’ own work.';
 
   function activeSection() {
@@ -130,9 +130,9 @@ async function start() {
     if (page === 'map') {
       const area = areas.find(item => item.id === context.stage);
       label = title || (map.fromSearch(route.skillId, context) ? 'search results' : mapView(context) === 'matrix' ? 'comparison table' :
-        mapView(context) === 'competencies' ? map.competencyTitle(context) : area?.title || 'skill workflow');
+        mapView(context) === 'competencies' ? map.competencyTitle(context) : area?.title || 'task workflow');
     } else if (page === 'pilot') label = title + ' pilot';
-    else if (page === 'results') label = title ? 'poll results for ' + title : 'poll results for all skills';
+    else if (page === 'results') label = title ? 'poll results for ' + title : 'poll results for all tasks';
     else label = title ? 'quick poll for ' + title : 'the quick poll';
     $('#return-label').textContent = 'Back to ' + label;
     $('#context-return').href = routeHash(page, id, context);
@@ -181,7 +181,7 @@ async function start() {
     else if (section === 'results') results.show(route);
 
     const selected = index.get(route.skillId)?.skill.title;
-    const sectionName = {map: 'Skill map', results: 'Poll results', survey: 'Quick poll', methods: 'Methods', pilot: 'Feasibility pilot'}[route.page];
+    const sectionName = {map: 'Task map', results: 'Poll results', survey: 'Quick poll', methods: 'Methods', pilot: 'Feasibility pilot'}[route.page];
     const dimension = inOverview && mapView(route) === 'competencies' ? map.competencyTitle(route) : '';
     document.title = [selected || dimension, sectionName, 'People Analytics AI Atlas'].filter(Boolean).join(' · ');
 
@@ -227,6 +227,6 @@ async function start() {
 
 start().catch(error => {
   $('#overview').replaceChildren(paragraph('The interactive map could not load.', 'empty'),
-    element('a', {href: 'skills/'}, 'Open the printable skill directory →'));
+    element('a', {href: 'skills/'}, 'Open the printable task directory →'));
   console.error(error);
 });

@@ -99,7 +99,7 @@ function ownAnswer(id) {
 
 export function createResults({container, areas, api, navigate, onReport}) {
   const skills = new Map(areas.flatMap(area => area.skills.map(skill => [skill.id, {area, skill}])));
-  const skillSelect = element('select', {id: 'result-skill', name: 'skill'}, element('option', {value: ''}, 'All skills'),
+  const skillSelect = element('select', {id: 'result-skill', name: 'skill'}, element('option', {value: ''}, 'All tasks'),
     ...areas.map(area => element('optgroup', {label: area.title}, ...area.skills.map(skill => element('option', {value: skill.id}, skill.title)))));
   const pollLink = element('a', {class: 'button primary'}, 'Answer the quick poll');
   const refresh = element('button', {class: 'button secondary', type: 'button'}, 'Refresh');
@@ -107,7 +107,7 @@ export function createResults({container, areas, api, navigate, onReport}) {
   statusNote.setAttribute('role', 'status');
   const view = element('div', {id: 'result-view', class: 'bench-view'});
   container.replaceChildren(element('div', {class: 'atlas-results'},
-    element('div', {class: 'bench-toolbar'}, element('label', {}, 'Skill', skillSelect), element('div', {class: 'bench-links'}, pollLink, refresh)),
+    element('div', {class: 'bench-toolbar'}, element('label', {}, 'Task', skillSelect), element('div', {class: 'bench-links'}, pollLink, refresh)),
     statusLine(), statusNote, view));
 
   let route = {};
@@ -219,21 +219,21 @@ export function createResults({container, areas, api, navigate, onReport}) {
     if (!rows.length) {
       const empty = report.data.submissions?.state === 'empty';
       return [element('section', {class: 'bench-public bench-wait', 'aria-labelledby': 'result-overview-title'},
-        element('h3', {id: 'result-overview-title'}, empty ? 'No poll responses yet' : 'No skill has reached the reporting threshold yet'),
-        note('A skill’s results appear here after ' + unfilteredThreshold + ' Yes or No answers for that task. Each optional follow-up needs ' +
+        element('h3', {id: 'result-overview-title'}, empty ? 'No poll responses yet' : 'No task has reached the reporting threshold yet'),
+        note('A task’s results appear here after ' + unfilteredThreshold + ' Yes or No answers for that task. Each optional follow-up needs ' +
           unfilteredThreshold + ' answers of its own.'),
-        note('Select a skill above to check its status. You can see results without voting.'))];
+        note('Select a task above to check its status. You can see results without voting.'))];
     }
     const legend = element('div', {class: 'bench-legend', 'aria-hidden': 'true'}, element('span', {}, 'How the output held up'),
       ...outcomeChoices.map(([, label], index) => element('span', {}, element('i', {class: 'bench-band-' + (index + 1)}), label)));
     return [element('section', {class: 'bench-public', 'aria-labelledby': 'result-overview-title'},
-      element('h3', {id: 'result-overview-title'}, 'Results for ' + rows.length + ' of ' + skills.size + ' skills'),
+      element('h3', {id: 'result-overview-title'}, 'Results for ' + rows.length + ' of ' + skills.size + ' tasks'),
       note('Dots show the share who used AI among recent Yes and No answers, on a 0–100% scale. Lines show 95% Bayesian credible intervals for each task. Different volunteers may answer each question.'),
-      note('Each measure needs ' + unfilteredThreshold + ' answers. Open a skill for all counts and both follow-up distributions.'),
+      note('Each measure needs ' + unfilteredThreshold + ' answers. Open a task for all counts and both follow-up distributions.'),
       ...(hasOutcomes ? [legend] : []),
       element('table', {class: 'bench-overview-table'},
-        element('caption', {class: 'bench-sr-only'}, 'Quick-poll results by skill'),
-        element('thead', {}, element('tr', {}, element('th', {scope: 'col'}, 'Skill'), element('th', {scope: 'col'}, 'Used AI last time'),
+        element('caption', {class: 'bench-sr-only'}, 'Quick-poll results by task'),
+        element('thead', {}, element('tr', {}, element('th', {scope: 'col'}, 'Task'), element('th', {scope: 'col'}, 'Used AI last time'),
           element('th', {scope: 'col'}, 'How it held up'), element('th', {scope: 'col'}, 'Main reason for not using AI'))),
         element('tbody', {}, ...rows))), ...waiting];
   }
@@ -317,7 +317,7 @@ export function createResults({container, areas, api, navigate, onReport}) {
     route = next;
     skillSelect.value = route.skillId || '';
     pollLink.href = routeHash('survey', route.skillId, route);
-    pollLink.textContent = route.skillId ? 'Answer for this skill' : 'Answer the quick poll';
+    pollLink.textContent = route.skillId ? 'Answer for this task' : 'Answer the quick poll';
     render();
     flushPendingPoll();
     if (entering) load();

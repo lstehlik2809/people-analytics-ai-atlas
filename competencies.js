@@ -44,7 +44,7 @@ export function createCompetencies(container, groups) {
     const link = element('a', {'data-dimension': group.id},
       element('span', {}, group.title),
       element('span', {class: 'dimension-count'}, String(count),
-        element('span', {class: 'sr-only'}, count === 1 ? ' linked skill' : ' linked skills')));
+        element('span', {class: 'sr-only'}, count === 1 ? ' linked task' : ' linked tasks')));
     controls.set(group.id, link);
     menu.append(link);
   }
@@ -96,12 +96,12 @@ export function createCompetencies(container, groups) {
     title.textContent = group.title;
     panel.replaceChildren(element('div', {class: 'dimension-intro'},
       paragraph('AIHR · ' + group.domain, 'eyebrow'),
-      element('a', {href: routeHash('methods', 'competencies', context)}, 'How we mapped the skills →')),
+      element('a', {href: routeHash('methods', 'competencies', context)}, 'How we mapped the tasks →')),
       title, paragraph(group.description, 'dimension-description'));
     for (const primary of [true, false]) {
       const tasks = group.tasks.filter(task => task.primary === primary);
       if (!tasks.length) continue;
-      panel.append(element('h4', {}, primary ? 'Primary skills' : 'Related skills', ' · ' + tasks.length),
+      panel.append(element('h4', {}, primary ? 'Primary tasks' : 'Related tasks', ' · ' + tasks.length),
         element('ul', {class: 'dimension-tasks'}, ...tasks.map(task => taskRow(task, context))));
     }
     if (!group.tasks.length) {
@@ -110,7 +110,7 @@ export function createCompetencies(container, groups) {
         element('a', {href: competencyRoute(context, 'integration')}, 'Explore AI Solution Design & Integration →'));
     }
     panel.append(element('div', {class: 'dimension-footer'},
-      paragraph('Each skill has one primary dimension and may also appear under related dimensions. Grades refer to AI assistance on the task.'),
+      paragraph('Each task has one primary dimension and may also appear under related dimensions. Grades refer to AI assistance on the task.'),
       element('a', {href: 'downloads/competencies.csv', download: ''}, 'Download the mapping (CSV) ↓')));
   }
   return {show, focusPanel, selected};

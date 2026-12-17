@@ -21,7 +21,7 @@ export function evidenceCoverage(skill) {
   const studies = count === 1 ? '1 evaluation of AI assistance' : count + ' evaluations of AI assistance';
   const context = [...new Set(skill.evidence.map(source => source.role))].join(' · ');
   const scope = !count ? context + ' only' :
-    studies + (skill.grade === 'C' ? ' · Indirect for this skill' : '');
+    studies + (skill.grade === 'C' ? ' · Indirect for this task' : '');
   return {label, scope};
 }
 
