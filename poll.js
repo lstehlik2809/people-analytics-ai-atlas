@@ -1,7 +1,7 @@
 import {element} from './ui.js';
 import {pollVersion, sendPoll} from './survey-data.js';
 
-export const useChoices = [['yes', 'Yes'], ['no', 'No'], ['not-recent', 'Haven’t done it in the past 3 months']];
+export const useChoices = [['yes', 'Yes'], ['no', 'No'], ['not-recent', 'I haven’t done this task in the past 3 months.']];
 export const outcomeChoices = [['light-edits', 'Usable with light edits'], ['substantial-fixes', 'Needed substantial fixes'],
   ['error-caught', 'Had an error I caught before using it'], ['not-usable', 'Not usable']];
 export const reasonChoices = [['not-allowed', 'Not allowed, or the data is too sensitive'], ['not-useful', 'Not useful for this task'],
