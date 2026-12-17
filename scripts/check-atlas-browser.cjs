@@ -179,27 +179,51 @@ async function checkSampling(browser, entry, width) {
     assert.ok(file.startsWith(root + path.sep));
     return route.fulfill({path:file});
   });
-  const full = entry === 'survey';
-  const base = full ? '.poll-page' : '.quick-poll';
-  const first = page.locator(base + ' .poll-question[data-skill="' + skill + '"]');
-  const panel = page.locator(base + ' .poll-random');
+  const order = require('../evidence.json').areas.flatMap(area => area.skills.map(task => task.id));
+  const checkOrder = async () => {
+    await page.locator('#rate-' + skill).waitFor();
+    assert.equal(await page.locator('#survey .poll-random').count(), 0);
+    const tasks = await page.locator('#survey .poll-question[data-skill]').evaluateAll(nodes => nodes.map(n => n.dataset.skill));
+    assert.equal(tasks.length, 27);
+    assert.deepEqual(tasks, order);
+  };
+  const earlier = {};
+  if (entry === 'survey') {
+    await page.goto(site + '#survey/' + skill);
+    await checkOrder();
+    for (const id of ['design-surveys', 'monitor-ai']) {
+      await page.locator('#rate-' + id + ' [data-value=not-recent]').click();
+      earlier[id] = 'self_selected';
+      await checkOrder();
+    }
+    await page.locator('.poll-page .poll-status[data-state="saved"]').waitFor();
+    const sample = writes.at(-1).sampling;
+    assert.equal(sample.entry, 'survey');
+    assert.deepEqual(sample.assigned, []);
+    assert.deepEqual(sample.shown, []);
+    assert.deepEqual(sample.sources, earlier);
+    await page.reload();
+    await checkOrder();
+  }
+  const first = page.locator('.quick-poll .poll-question[data-skill="' + skill + '"]');
+  const panel = page.locator('.quick-poll .poll-random');
   const offer = panel.locator('.poll-question');
   const ids = () => offer.evaluateAll(nodes => nodes.map(node => node.dataset.skill));
-  const saved = () => page.locator(base + ' .poll-status[data-state="saved"]').waitFor();
-  await page.goto(site + (full ? '#survey/' : '#map/') + skill);
+  const saved = () => page.locator('.quick-poll .poll-status[data-state="saved"]').waitFor();
+  await page.goto(site + '#map/' + skill);
   await first.locator('[data-value=yes]').click();
   await first.locator('[data-value=light-edits]').click();
   await panel.waitFor();
   const drawn = await ids();
   assert.equal(new Set(drawn).size, 3);
   assert.ok(!drawn.includes(skill));
-  if (full) assert.equal(await page.locator('[id^="rate-"]').count(), 27);
+  assert.ok(drawn.every(id => !Object.hasOwn(earlier, id)));
   await saved();
   const initial = writes.at(-1);
   assert.deepEqual(initial.sampling.assigned, drawn);
-  assert.equal(initial.sampling.entry, entry);
+  assert.equal(initial.sampling.entry, 'skill');
   assert.equal(initial.sampling.anchor, skill);
-  assert.deepEqual(initial.sampling.sources, {[skill]:'self_selected'});
+  assert.deepEqual(initial.sampling.sources, {...earlier, [skill]:'self_selected'});
   assert.ok(!initial.sampling.shown.includes(drawn[2]));
   await offer.first().locator('.poll-uses').evaluate(el => el.scrollIntoView({block:'center'}));
   await page.waitForFunction(id => JSON.parse(sessionStorage.getItem('atlas-quick-poll-v4')).sampling.shown.includes(id), drawn[0]);
@@ -217,11 +241,13 @@ async function checkSampling(browser, entry, width) {
   await panel.waitFor();
   assert.deepEqual(await ids(), drawn);
   assert.equal(await offer.nth(1).locator('[data-value=not-recent]').getAttribute('aria-pressed'), 'true');
-  await panel.locator('.poll-skip').click();
-  if (!full) await page.goto(site + '#survey');
+  if (entry === 'skill') await panel.locator('.poll-skip').click();
+  await page.goto(site + '#survey');
+  await checkOrder();
   await page.locator('#rate-' + drawn[0] + ' [data-value=no]').click();
   await page.locator('#rate-' + drawn[1] + ' [data-value=yes]').click();
   await page.locator('.poll-page .poll-status[data-state="saved"]').waitFor();
+  await checkOrder();
   const edited = writes.at(-1);
   assert.equal(edited.sampling.sources[drawn[0]], 'self_selected');
   assert.equal(edited.sampling.sources[drawn[1]], 'randomly_assigned');
@@ -231,12 +257,14 @@ async function checkSampling(browser, entry, width) {
   assert.ok(writes.every((item,i) => item.submissionId === initial.submissionId &&
     (!i || item.sampling.revision > writes[i-1].sampling.revision)));
   await page.reload();
-  await page.locator('#rate-' + skill).waitFor();
-  assert.equal(await page.locator('.poll-random').count(), 0);
-  assert.equal(await page.locator('[id^="rate-"]').count(), 27);
+  await checkOrder();
+  await page.goto(site + '#map/' + skill);
+  await first.waitFor();
+  if (entry === 'skill') assert.equal(await panel.count(), 0);
+  else assert.deepEqual(await ids(), drawn.slice(1));
   assert.deepEqual(errors, []);
   await page.close();
-  console.log('Passed assignment, exposure, nonresponse, reload, skip and source preservation for ' + entry + ' at ' + width + ' px.');
+  console.log('Passed stable Quick poll order, card-only offers, reload and first-answer sources starting in ' + entry + ' at ' + width + ' px.');
 }
 
 async function run() {

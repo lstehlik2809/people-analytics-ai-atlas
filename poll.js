@@ -175,17 +175,20 @@ function markShown(id) {
 function record(skillId, answer, node, areas) {
   if (!answerFor(skillId)) {
     const random = Boolean(node.closest('.poll-random'));
-    if (!ballot.sampling) {
+    // Quick poll never draws. Only the first new answer on a skill card can start an offer.
+    const sample = ballot.sampling ??= {
+      anchor: skillId, entry: 'survey', revision: 0, assigned: [], shown: [],
+      sources: Object.fromEntries(Object.keys(ballot.ratings).map(id => [id, 'unknown']))
+    };
+    if (node.closest('.quick-poll') && sample.entry === 'survey' && !sample.assigned.length) {
       const tasks = areas.flatMap(area => area.skills.map(skill => skill.id));
-      ballot.sampling = {
-        anchor: skillId, entry: node.closest('.poll-page') ? 'survey' : 'skill', revision: 0,
-        assigned: drawTasks(tasks, {...ballot.ratings, [skillId]: answer}), shown: [],
-        sources: Object.fromEntries(Object.keys(ballot.ratings).map(id => [id, 'unknown']))
-      };
+      sample.entry = 'skill';
+      sample.anchor = skillId;
+      sample.assigned = drawTasks(tasks, {...ballot.ratings, [skillId]: answer});
     }
     // A keyboard or pointer response can arrive before IntersectionObserver.
     if (random) markShown(skillId);
-    ballot.sampling.sources[skillId] = random ? 'randomly_assigned' : 'self_selected';
+    sample.sources[skillId] = random ? 'randomly_assigned' : 'self_selected';
   }
   ballot.ratings[skillId] = answer;
   changed();
@@ -278,17 +281,14 @@ export function statusLine() {
 }
 
 // Measure visibility of the response controls rather than insertion into the DOM.
-// Exclude the sticky navigation and, in the full poll, the pinned prompt and footer.
+// Exclude the sticky navigation above the skill card.
 function observeOffer(panel) {
-  const page = panel.closest('.poll-page');
   const controls = panel.querySelectorAll('.poll-uses');
   let observer;
   function observe() {
     observer?.disconnect();
     if (document.hidden || !panel.isConnected) return;
     const top = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--header-offset')) || 0;
-    const pinned = page?.querySelector('.poll-pinned')?.offsetHeight || 0;
-    const bar = page?.querySelector('.poll-bar')?.offsetHeight || 0;
     observer = new IntersectionObserver(entries => {
       if (document.hidden || !panel.isConnected || panel.closest('[hidden]')) return;
       let dirty = false;
@@ -298,7 +298,7 @@ function observeOffer(panel) {
         observer.unobserve(target);
       }
       if (dirty) changed();
-    }, {threshold: 0.5, rootMargin: '-' + (top + pinned) + 'px 0px -' + bar + 'px 0px'});
+    }, {threshold: 0.5, rootMargin: '-' + top + 'px 0px 0px 0px'});
     for (const group of controls) observer.observe(group);
   }
   const controller = new AbortController();
@@ -318,13 +318,9 @@ function observeOffer(panel) {
   return stop;
 }
 
-// On the full poll move existing questions into the offer, keeping one set of
-// controls per task and preserving deep links. Skipping restores the usual list.
-export function showRandomOffer(container, areas, anchorId) {
+function showRandomOffer(container, areas, anchorId) {
   const sample = ballot.sampling;
-  const full = !anchorId;
-  if (!sample || ballot.dismissed || sample.entry !== (full ? 'survey' : 'skill') ||
-      (!full && anchorId !== sample.anchor) || container.querySelector('.poll-random')) return;
+  if (ballot.dismissed || sample?.entry !== 'skill' || anchorId !== sample.anchor) return;
   const skills = areas.flatMap(area => area.skills);
   const items = sample.assigned.map(id => skills.find(skill => skill.id === id))
     .filter(skill => skill && sample.sources[skill.id] !== 'self_selected');
@@ -333,30 +329,16 @@ export function showRandomOffer(container, areas, anchorId) {
   const panel = element('div', {class:'poll-random'},
     element('div', {class:'poll-head'}, element('h4', {}, 'Have another 20 seconds?'), skip),
     element('p', {class:'poll-random-note'}, 'These tasks were picked at random. Answer any you like, even if you didn’t use AI.'));
-  if (!full) panel.append(element('p', {class:'poll-prompt'}, 'The last time you did each task, did you use generative AI?'));
-  const restore = [];
-  const anchor = full ? container.querySelector('#rate-' + sample.anchor) : null;
-  if (full && !anchor) return;
-  for (const skill of items) {
-    if (full) {
-      const question = container.querySelector('#rate-' + skill.id);
-      const slot = document.createComment('Original poll position');
-      question.replaceWith(slot);
-      restore.push(() => slot.replaceWith(question));
-      panel.append(question);
-    } else panel.append(questionBlock(skill, {title:true, areas}));
-  }
-  if (full) anchor.after(panel);
-  else container.append(panel);
+  panel.append(element('p', {class:'poll-prompt'}, 'The last time you did each task, did you use generative AI?'));
+  for (const skill of items) panel.append(questionBlock(skill, {title:true, areas}));
+  container.append(panel);
   const stop = observeOffer(panel);
   skip.addEventListener('click', () => {
     stop();
     ballot.dismissed = true;
-    for (const putBack of restore) putBack();
     panel.remove();
     setStatus(ballot.state, ballot.retryAt);
-    const target = full ? anchor : container.querySelector('.poll-thanks a');
-    target?.focus({preventScroll:true});
+    container.querySelector('.poll-thanks a')?.focus({preventScroll:true});
   });
 }
 

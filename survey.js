@@ -1,7 +1,7 @@
 import {element} from './ui.js';
 import {routeHash} from './routes.js';
 import {pollAccepting} from './survey-data.js';
-import {flushPendingPoll, pollAnswers, policyBlock, questionBlock, setPollApi, showRandomOffer, statusLine, useDefinition} from './poll.js';
+import {flushPendingPoll, pollAnswers, policyBlock, questionBlock, setPollApi, statusLine, useDefinition} from './poll.js';
 
 // Profile bands from earlier questionnaires. Old result links that carry them still parse.
 export const profiles = {
@@ -42,7 +42,7 @@ export function createSurvey({container, areas, api}) {
     built = true;
     const groups = areas.map(area => element('section', {class: 'poll-area', 'aria-labelledby': 'poll-area-' + area.id},
       element('h3', {id: 'poll-area-' + area.id}, area.title),
-      ...area.skills.map(skill => questionBlock(skill, {title: true, id: 'rate-' + skill.id, areas}))));
+      ...area.skills.map(skill => questionBlock(skill, {title: true, id: 'rate-' + skill.id}))));
     body.replaceChildren(
       pinned,
       element('p', {class: 'poll-definition'}, useDefinition),
@@ -52,11 +52,8 @@ export function createSurvey({container, areas, api}) {
       element('div', {class: 'poll-bar'}, element('div', {}, progress, statusLine()), resultsLink));
     sizePrompt();
     new ResizeObserver(sizePrompt).observe(pinned);
-    showRandomOffer(body, areas);
     body.addEventListener('click', event => {
-      if (!event.target.closest('.poll-choice')) return;
-      updateProgress();
-      showRandomOffer(body, areas);
+      if (event.target.closest('.poll-choice')) updateProgress();
     });
   }
 
