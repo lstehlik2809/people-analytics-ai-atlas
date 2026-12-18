@@ -52,7 +52,7 @@ function pilotPlan(skill) {
     steps.append(element('div', {}, element('dt', {}, label), element('dd', {}, skill.pilot[field])));
   }
   return element('section', {class: 'pilot-plan'}, paragraph('Editorial feasibility and safety pilot', 'eyebrow'),
-    element('h4', {}, skill.pilot.question), steps, downloadLink('downloads/pilots/' + skill.id + '.md', 'Download editable pilot worksheet ↓'));
+    element('h4', {}, skill.pilot.question), paragraph('Agree on a rule before starting. The thresholds below are examples for a small trial. Passing one supports further testing only.', 'note'), steps, downloadLink('downloads/pilots/' + skill.id + '.md', 'Download editable pilot worksheet ↓'));
 }
 
 function shareFooter(url, printable, label) {
@@ -181,7 +181,7 @@ export function createMap({areas, index, groups, navigate, api, onReport}) {
     const cell = report?.data.skills[link.dataset.signal];
     const share = useShare(cell);
     if (share !== null) link.textContent = percentage.format(share) + ' · n=' + cell.n;
-    else if (cell?.state === 'empty' && cell.n === 0) link.textContent = 'No responses';
+    else if (cell?.state === 'empty' && cell.n === 0) link.textContent = '0 Yes or No answers';
     else if (pendingCount(cell)) link.textContent = cell.n + (cell.n === 1 ? ' answer' : ' answers');
     else if (cell?.state === 'suppressed' || (cell?.state === 'available' && Number.isSafeInteger(cell.n) && cell.n > 0 && cell.n < unfilteredThreshold)) link.textContent = 'Below ' + unfilteredThreshold;
     else link.textContent = 'Unavailable';
@@ -449,7 +449,8 @@ export function createMap({areas, index, groups, navigate, api, onReport}) {
     const actions = element('div', {class: 'skill-actions'}, mainActions);
     const metadata = element('div', {class: 'skill-meta'},
       element('a', {href: routeHash('methods', 'rubric', route)}, gradeLabel(skill.grade)),
-      element('strong', {class: skill.stance === 'Avoid for now' ? 'caution' : ''}, skill.stance),
+      element('strong', {class: skill.stance === 'Avoid for now' ? 'caution' : ''},
+        skill.id === 'protect-privacy' ? skill.stance + ' · AI-only release approval' : skill.stance),
       element('span', {}, 'Main risk · ' + skill.risk), element('span', {}, 'Reviewed ' + skill.lastReviewed));
     const recency = element('div', {class: 'skill-freshness'},
       element('a', {href: routeHash('methods', 'freshness', route)}, 'Source freshness'),
@@ -500,18 +501,20 @@ export function createMap({areas, index, groups, navigate, api, onReport}) {
     const editorial = element('section', {class: 'editorial-check'}, element('h4', {}, 'Using it in practice'),
       paragraph('Editorial guidance', 'eyebrow'), paragraph(skill.assessment),
       element('dl', {class: 'source-facts'},
+        element('div', {}, element('dt', {}, 'Example of use'), element('dd', {}, skill.aiUse)),
         element('div', {}, element('dt', {}, 'Failure to watch'), element('dd', {}, skill.failureMode)),
         element('div', {}, element('dt', {}, 'Local check'), element('dd', {}, skill.outputCheck))),
       starter);
     detail.replaceChildren(
       paragraph(area.title, 'eyebrow skill-area'),
       element('h2', {id: 'skill-title', tabindex: '-1'}, skill.title),
-      paragraph(skill.verdict, 'skill-verdict'), metadata, recency, mapping, actions);
-    if (skill.gradeRationale) detail.append(element('p', {id: 'grade-rationale'},
-      element('strong', {}, 'Grade rationale. '), skill.gradeRationale));
+      paragraph(skill.description, 'task-scope'), paragraph(skill.verdict, 'skill-verdict'),
+      metadata, actions, recency, mapping);
+    evidence.append(element('details', {class: 'grade-explanation'},
+      element('summary', {}, 'Why this grade?'), paragraph(skill.gradeRationale)));
     // The poll appears only once the live API accepts this questionnaire.
     const pollSlot = element('div', {class: 'poll-slot'});
-    detail.append(evidence, editorial, pollSlot);
+    detail.append(evidence, editorial);
     pollAccepting(api).then(accepting => {
       if (!accepting || !pollSlot.isConnected) return;
       const card = pollCard({skill, areas, resultsHref: resultsUrl, surveyHref: routeHash('survey', '', route)});
@@ -526,7 +529,7 @@ export function createMap({areas, index, groups, navigate, api, onReport}) {
     });
     if (skill.pilot) detail.append(element('a', {class: 'inline-pilot', href: routeHash('pilot', skill.id, route)},
       element('strong', {}, 'Feasibility pilot'), element('span', {}, skill.pilot.question + ' →')));
-    detail.append(sources);
+    detail.append(pollSlot, sources);
     for (const [role, heading] of [['Assistance evidence', 'Studies of AI assistance'], ['Risk evidence', 'Evidence on risks'],
       ['Usage signal', 'Observed use'], ['Context', 'Background and exposure']]) {
       const records = skill.evidence.filter(source => source.role === role);

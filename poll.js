@@ -7,7 +7,8 @@ export const outcomeChoices = [['light-edits', 'Usable with light edits'], ['sub
 export const reasonChoices = [['not-allowed', 'Not allowed, or the data is too sensitive'], ['not-useful', 'Not useful for this task'],
   ['no-habit', 'Didn’t think of it, or no suitable tool']];
 export const policyChoices = [['yes', 'Yes'], ['restricted', 'Yes, with restrictions'], ['no', 'No'], ['unsure', 'Not sure']];
-export const usePrompt = 'The last time you did this task, did you use generative AI?';
+export const usePrompt = 'Think of the past 3 months. Did you use generative AI the last time you did this task?';
+export const groupPrompt = 'Think of the past 3 months. Did you use generative AI the last time you did each task?';
 export const useDefinition = 'Count drafting, revising, analyzing or checking work with generative AI, even if you corrected the output.';
 export const policyPrompt = 'Can you use generative AI with employee data at work?';
 const followUps = {
@@ -240,13 +241,14 @@ export function questionBlock(skill, {title = false, id, areas} = {}) {
           const current = answerFor(skill.id);
           record(skill.id, current[field] === value ? {used: current.used} : {used: current.used, [field]: value});
         }, 'poll-' + field);
-        followUp.append(element('p', {class: 'poll-follow-prompt'}, question, element('span', {class: 'poll-optional'}, ' Optional')), group);
+        followUp.append(element('p', {class: 'poll-follow-prompt'}, question, element('span', {class: 'poll-optional'}, ' Optional · Pick the closest fit.')), group);
       }
     }
     followUp.hidden = !spec;
     followUp.querySelector('.poll-choices')?.update(spec ? answer[spec[0]] : undefined);
   }
   node.append(prompt);
+  if (title) node.append(element('p', {class: 'poll-scope'}, skill.description));
   node.append(uses, followUp);
   views.add({node, update});
   update();
@@ -327,9 +329,9 @@ function showRandomOffer(container, areas, anchorId) {
   if (!items.length) return;
   const skip = element('button', {class:'poll-skip', type:'button'}, 'Skip');
   const panel = element('div', {class:'poll-random'},
-    element('div', {class:'poll-head'}, element('h4', {}, 'Have another 20 seconds?'), skip),
+    element('div', {class:'poll-head'}, element('h4', {}, 'A few more tasks'), skip),
     element('p', {class:'poll-random-note'}, 'These tasks were picked at random. Answer any you like, even if you didn’t use AI.'));
-  panel.append(element('p', {class:'poll-prompt'}, 'The last time you did each task, did you use generative AI?'));
+  panel.append(element('p', {class:'poll-prompt'}, groupPrompt));
   for (const skill of items) panel.append(questionBlock(skill, {title:true, areas}));
   container.append(panel);
   const stop = observeOffer(panel);
@@ -366,7 +368,7 @@ export function pollCard({skill, areas, resultsHref, surveyHref}) {
     if (!answered || built) return;
     built = true;
     follow.append(element('p', {class: 'poll-thanks'},
-      element('a', {href: resultsHref}, 'See what others said →')));
+      element('a', {href: resultsHref}, 'See poll results for this task →')));
     showRandomOffer(follow, areas, skill.id);
     if (!ballot.policy) follow.append(policyBlock());
     follow.append(element('p', {class: 'poll-more'}, element('a', {href: surveyHref}, 'Answer for more tasks →')));

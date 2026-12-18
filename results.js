@@ -1,3 +1,4 @@
+import {gradeLabel} from './workflow-model.js';
 import {jeffreysInterval} from './poll-interval.js';
 import {element} from './ui.js';
 import {routeHash} from './routes.js';
@@ -148,7 +149,7 @@ export function createResults({container, areas, api, navigate, onReport}) {
     const use = useCell(data);
     if (use) {
       card.append(element('p', {class: 'bench-headline'}, element('strong', {}, percent.format(use.share)),
-        ' used generative AI the last time they did this task'),
+        ' reported using generative AI last time'),
       note(use.yes + ' of ' + use.n + ' responses · 95% Bayesian credible interval ' + use.interval),
       distribution(['Used AI', 'Did not use AI'], [use.yes, use.n - use.yes], 'Generative AI use on the last occasion'));
       if (data.notRecent?.state === 'available' && data.notRecent.n > 0) {
@@ -157,17 +158,27 @@ export function createResults({container, areas, api, navigate, onReport}) {
           ' not done this task in the past 3 months and ' + (one ? 'is' : 'are') + ' excluded from the share.'));
       }
     } else {
-      card.append(element('p', {class: 'bench-state'}, pendingCount(data) ? progress(data.n) :
-        withheld(data) + ' for recent use. A share appears after ' + unfilteredThreshold + ' Yes or No answers to this task.'));
+      const status = pendingCount(data) ? progress(data.n) :
+        data?.state === 'empty' ? 'Waiting for the first Yes or No answer.' : withheld(data) + '.';
+      card.append(element('p', {class: 'bench-state'}, status),
+        note('The breakdown appears after ' + unfilteredThreshold + ' Yes or No answers. Other responses are counted separately.'));
     }
     if (use) {
       card.append(element('div', {class: 'bench-cards bench-compare'},
         followUpGroup('How the AI output held up', 'Among those who used AI', data.outcome, outcomeKeys, outcomeChoices, use.yes),
         followUpGroup('Main reason for not using AI', 'Among those who did not use AI', data.reason, reasonKeys, reasonChoices, use.n - use.yes)));
     }
-    card.append(note('Each optional follow-up needs ' + unfilteredThreshold + ' answers of its own. Only people who did the task in the past 3 months count toward the share.'));
+    if (use) card.append(note('Each optional follow-up needs ' + unfilteredThreshold + ' answers of its own. The three-month window is relative to each vote. Results accumulate across visits.'));
     const own = ownAnswer(id);
     if (own) card.append(element('p', {class: 'bench-personal'}, element('strong', {}, 'Your selection in this tab · '), own));
+    const actions = element('div', {class: 'bench-links'},
+      element('a', {href: routeHash('map', id, route)}, 'Review the evidence →'));
+    if (skill.pilot) actions.append(element('a', {href: routeHash('pilot', id, route)}, 'Try the pilot →'));
+    card.append(element('aside', {class: 'bench-research'},
+      element('h4', {}, 'Research on this task'),
+      note(gradeLabel(skill.grade)),
+      element('p', {}, skill.evidenceSummary),
+      element('p', {}, element('strong', {}, 'Atlas recommendation. '), skill.verdict), actions));
     return card;
   }
 
@@ -213,7 +224,7 @@ export function createResults({container, areas, api, navigate, onReport}) {
     }
     const waiting = pending.length ? [element('section', {class: 'bench-public'},
       element('h3', {}, 'Waiting for more answers'),
-      note('Each task needs ' + unfilteredThreshold + ' Yes or No answers. Only responses about the past 3 months count.'),
+      note('Each task needs ' + unfilteredThreshold + ' Yes or No answers. The three-month window is relative to each vote.'),
       element('ul', {class: 'bench-pending'}, ...pending))] : [];
     if (!rows.length && waiting.length) return waiting;
     if (!rows.length) {
@@ -228,8 +239,8 @@ export function createResults({container, areas, api, navigate, onReport}) {
       ...outcomeChoices.map(([, label], index) => element('span', {}, element('i', {class: 'bench-band-' + (index + 1)}), label)));
     return [element('section', {class: 'bench-public', 'aria-labelledby': 'result-overview-title'},
       element('h3', {id: 'result-overview-title'}, 'Results for ' + rows.length + ' of ' + skills.size + ' tasks'),
-      note('Dots show the share who used AI among recent Yes and No answers, on a 0–100% scale. Lines show 95% Bayesian credible intervals for each task. Different volunteers may answer each question.'),
-      note('Each measure needs ' + unfilteredThreshold + ' answers. Open a task for all counts and both follow-up distributions.'),
+      note('Dots show the share who used AI among all Yes and No answers since voting began, on a 0–100% scale. Lines show 95% Bayesian credible intervals for each task. Different volunteers may answer each question.'),
+      note('Each measure needs ' + unfilteredThreshold + ' answers. Open a task to compare your answer with the poll and the research.'),
       ...(hasOutcomes ? [legend] : []),
       element('table', {class: 'bench-overview-table'},
         element('caption', {class: 'bench-sr-only'}, 'Quick-poll results by task'),

@@ -1,7 +1,7 @@
 import {element} from './ui.js';
 import {routeHash} from './routes.js';
 import {pollAccepting} from './survey-data.js';
-import {flushPendingPoll, pollAnswers, policyBlock, questionBlock, setPollApi, statusLine, useDefinition} from './poll.js';
+import {flushPendingPoll, groupPrompt, pollAnswers, policyBlock, questionBlock, setPollApi, statusLine, useDefinition} from './poll.js';
 
 // Profile bands from earlier questionnaires. Old result links that carry them still parse.
 export const profiles = {
@@ -21,7 +21,7 @@ export function createSurvey({container, areas, api}) {
   const body = element('div', {class: 'poll-page'});
   container.replaceChildren(body);
   const pinned = element('div', {class: 'poll-pinned'},
-    element('strong', {}, 'The last time you did each task, did you use generative AI?'),
+    element('strong', {}, groupPrompt),
     element('span', {}, 'Answer only the tasks you do. Skip the rest.'));
   let built = false;
   let checking;
@@ -43,9 +43,12 @@ export function createSurvey({container, areas, api}) {
     const groups = areas.map(area => element('section', {class: 'poll-area', 'aria-labelledby': 'poll-area-' + area.id},
       element('h3', {id: 'poll-area-' + area.id}, area.title),
       ...area.skills.map(skill => questionBlock(skill, {title: true, id: 'rate-' + skill.id}))));
+    const descriptions = element('input', {type: 'checkbox'});
+    descriptions.addEventListener('change', () => body.classList.toggle('show-descriptions', descriptions.checked));
     body.replaceChildren(
       pinned,
       element('p', {class: 'poll-definition'}, useDefinition),
+      element('label', {class: 'poll-descriptions'}, descriptions, 'Show task descriptions'),
       ...groups,
       element('section', {class: 'poll-area poll-last', 'aria-labelledby': 'poll-workplace'},
         element('h3', {id: 'poll-workplace'}, 'Last, about your workplace'), policyBlock()),

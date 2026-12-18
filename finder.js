@@ -13,7 +13,7 @@ const aliases = {
   'document-data': 'documentation metadata glossary',
   'design-surveys': 'questionnaire pulse employee engagement survey design engagement surveys',
   'code-comments': 'employee comments survey comments verbatims qualitative text analysis sentiment themes coding',
-  'interpret-feedback': 'employee listening feedback participation response rate',
+  'interpret-feedback': 'employee listening feedback participation response rate summarize comments summarise comments employee feedback summaries',
   'analyze-surveys': 'employee survey analysis engagement quantitative scoring likert weighting nonresponse',
   'check-scales': 'psychometrics psychometric scale validation factor analysis efa cfa measurement invariance',
   'explore-data': 'exploratory data analysis exploratory analysis eda anomalies patterns outliers',
@@ -24,15 +24,15 @@ const aliases = {
   'evaluate-selection': 'recruitment recruiting assessment validity screening resume hiring',
   'estimate-impact': 'causal inference impact evaluation program experiment a/b testing',
   'write-analysis-code': 'r python script notebook debugging',
-  'diagnose-changes': 'why did turnover rise metric change drivers root cause analysis diagnostic analysis trend composition mix shift decomposition',
-  'predict-outcomes': 'predictive modeling modelling attrition model turnover risk prediction calibration machine learning validation',
-  'validate-dashboards': 'hr dashboard dashboards power bi powerbi tableau refresh row level security filters stale report',
+  'diagnose-changes': 'why did turnover rise increase drop fall employee turnover metric change drivers root cause analysis diagnostic analysis trend composition mix shift decomposition',
+  'predict-outcomes': 'predictive modeling modelling attrition model employee turnover risk prediction calibration machine learning validation',
+  'validate-dashboards': 'hr dashboard validation dashboards check power bi powerbi tableau refresh row level security filters stale report',
   'automate-workflows': 'automation automate data pipeline etl recurring reports retry schedule scheduled jobs workflow',
   'monitor-systems': 'ai monitoring model drift ai deployment release rollback regression testing evaluation assistant',
   'build-charts': 'visualization visualisation graph plot',
   'write-briefs': 'report summary presentation storytelling executive briefing',
   'support-adoption': 'manager coaching adoption',
-  'audit-fairness': 'adverse impact discrimination equity pay gap analysis fairness',
+  'audit-fairness': 'adverse impact discrimination gender race resume screening analysis fairness',
   'protect-privacy': 'gdpr anonymization anonymisation pii redaction confidentiality',
   'monitor-ai': 'ai adoption monitoring usage'
 };
@@ -111,7 +111,9 @@ export function createFinder({areas, href}) {
     }));
     list.scrollTop = 0;
     list.hidden = !hits.length;
-    count.textContent = !query ? '' : hits.length ? hits.length + (hits.length === 1 ? ' task matches.' : ' tasks match.') :
+    const payGap = /\b(pay|salary|compensation|wage)\b/i.test(query) && /\b(gaps?|equity|parity)\b/i.test(query);
+    count.textContent = !hits.length && payGap ? 'Pay equity has no dedicated task yet. The bias audit covers applicant screening.' :
+      !query ? '' : hits.length ? hits.length + (hits.length === 1 ? ' task matches.' : ' tasks match.') :
       'No matching tasks. Try a shorter search or clear it to browse the map.';
   }
 

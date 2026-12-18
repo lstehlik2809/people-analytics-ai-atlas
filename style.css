@@ -229,6 +229,9 @@ select { display: block; width: 100%; min-height: 40px; margin-top: 4px; padding
 .skill-list { padding-bottom: 6px; }
 .detail { padding: 21px 26px; }
 .detail h2 { font-size: clamp(32px, 3.8vw, 48px); }
+.task-scope { color: var(--muted); margin: 6px 0; font-size: 15px; }
+.grade-explanation { margin-top: 9px; font-size: 14px; }
+.grade-explanation summary { width: fit-content; color: var(--blue); font-weight: 500; }
 .skill-verdict { font-size: 19px; line-height: 1.38; margin: 10px 0; }
 .skill-meta, .skill-actions, .skill-main-actions, .share-control, .release-links { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 15px; }
 .skill-meta { font-size: 13px; color: var(--muted); font-weight: 500; }
@@ -459,7 +462,7 @@ footer .wrap { padding-block: 15px; display: flex; flex-wrap: wrap; justify-cont
 .dimension-task-area b.caution { color: var(--caution); }
 .dimension-footer { margin-top: 12px; padding-top: 14px; border-top: 1px solid var(--line); color: var(--muted); font-size: 13px; }
 .dimension-footer p { margin: 0 0 5px; }
-.skill-dimensions { margin-top: 4px; }
+.skill-dimensions { margin-block: 4px 16px; }
 .skill-dimensions span { font-weight: 400; }
 @media (min-width: 901px) and (max-width: 1080px) {
   .map-title { gap: 18px; }

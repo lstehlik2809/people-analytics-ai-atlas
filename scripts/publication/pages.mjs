@@ -1,3 +1,4 @@
+import {gradeLabel} from '../../workflow-model.js';
 import {competencyRoute} from '../../competencies.js';
 import {routeHash} from '../../routes.js';
 import {evidenceCoverage, freshnessSummary, matrixFreshness, provenanceFlags, sourceDisplayValue} from '../../source-metadata.js';
@@ -104,6 +105,7 @@ function pilotBlock(skill, root) {
   if (!pilot) return '';
   return `<section id="pilot"><p class="eyebrow">Editorial pilot plan</p><h2>Feasibility and safety pilot</h2>
 <p class="lead">${escape(pilot.question)}</p>
+<p>Agree on a rule before starting. The thresholds below are examples for a small trial. Passing one supports further testing only.</p>
 <dl>${pilotFields.map(([key, label]) =>
     `<div class="public-pilot-step"><dt>${label}</dt><dd>${escape(pilot[key])}</dd></div>`).join('')}</dl>
 <nav class="publication-actions" aria-label="Pilot actions">${link(root + '#pilot/' + skill.id, 'Open the interactive pilot')}${link(root + 'downloads/pilots/' + skill.id + '.md', 'Download editable pilot template (Markdown)', true)}</nav></section>`;
@@ -141,7 +143,7 @@ export function skillPage(area, skill, css, reviewPath, nextStep = {kind: 'end'}
 <nav class="eyebrow" aria-label="Directory breadcrumb">${link('../', 'Task directory')} <span aria-hidden="true">/</span> ${link('../#' + area.id, area.title)}</nav>
 <h1>${escape(skill.title)}</h1><p class="lead">${escape(skill.description)}</p>
 <section id="verdict" class="decision" aria-label="Editorial verdict"><h2>Verdict</h2><p>${escape(skill.verdict)}</p>
-${facts([['Evidence grade', skill.grade], ['Recommended stance', skill.stance], ['Main risk', skill.risk], ['Last reviewed', skill.lastReviewed]])}
+${facts([['Evidence grade', gradeLabel(skill.grade)], ['Recommended stance', skill.stance], ['Main risk', skill.risk], ['Last reviewed', skill.lastReviewed]])}
 <p class="skill-freshness">${link(freshnessUrl, 'Source freshness')} · ${freshnessSummary(skill).map(escape).join(' / ')}</p>
 <nav class="publication-actions skill-publication-actions" aria-label="Task actions">${primaryAction}${link('#evidence', 'Review ' + coverage.label)}${link(root + '#results/' + skill.id, 'See poll results for this task')}${link(surveyUrl, 'Answer the quick poll for this task')}</nav>
 ${skill.gradeRationale ? `<p id="grade-rationale"><strong>Grade rationale.</strong> ${escape(skill.gradeRationale)}</p>` : ''}
@@ -155,7 +157,7 @@ ${pilotBlock(skill, root)}
 ${mapping}
 <section id="evidence"><h2>What the evidence covers</h2><p class="source-note">${escape(coverage.scope)}</p><p>${escape(skill.evidenceSummary)}</p>
 ${sourceGroups(skill.evidence)}</section>
-<nav class="publication-actions" aria-label="Practitioner poll">${link(surveyUrl, 'Answer the two-tap poll for this task')}${link(root + '#results/' + skill.id, 'See poll results for this task')}</nav>
+<nav class="publication-actions" aria-label="Practitioner poll">${link(surveyUrl, 'Answer the quick poll for this task')}${link(root + '#results/' + skill.id, 'See poll results for this task')}</nav>
 ${workflowContinuation(area, nextStep)}
 <p class="source-note no-print">Use your browser’s Print command to print this task or save a PDF.</p>
 <nav class="publication-actions" aria-label="Return to the task directory">${link('../#' + area.id, '← Back to ' + area.title + ' tasks')}</nav>
@@ -171,7 +173,7 @@ export function directoryPage(areas, css) {
 <table class="directory-table" aria-label="${escape(area.title)} tasks">
 <thead><tr><th scope="col">Task</th><th scope="col">Evidence grade</th><th scope="col">Stance</th><th scope="col">Main risk</th><th scope="col">Pilot</th></tr></thead>
 <tbody>${area.skills.map(skill => `<tr><th scope="row">${link(skill.id + '/', skill.title)}</th>
-<td data-label="Evidence grade">${escape(skill.grade)}<small>${escape(matrixFreshness(skill))}</small></td><td data-label="Stance">${escape(skill.stance)}</td>
+<td data-label="Evidence grade">${escape(gradeLabel(skill.grade))}<small>${escape(matrixFreshness(skill))}</small></td><td data-label="Stance">${escape(skill.stance)}</td>
 <td data-label="Main risk">${escape(skill.risk)}</td><td data-label="Pilot">${skill.pilot ? link(skill.id + '/#pilot', 'Pilot plan') : '—'}</td></tr>`).join('\n')}</tbody></table></section>`).join('\n');
   const body = `<main id="content" class="public-main"><p class="eyebrow">${ATLAS}</p>
 <h1>Task directory</h1>

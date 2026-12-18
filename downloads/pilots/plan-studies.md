@@ -76,7 +76,7 @@ Follow the case count in your plan. This log has space for twelve pairs. Remove 
 
 ## Compare the two methods
 
-Apply the stop rule first. Check coverage, missed errors and rejected work before comparing speed. Report the task-specific measures above alongside the totals.
+Apply the stop rule first. Require at least the usual number of accepted cases and check missed errors before comparing speed. Report the task-specific measures above alongside the totals.
 
 | Measure | Usual | Assisted |
 | --- | ---: | ---: |
@@ -86,10 +86,10 @@ Apply the stop rule first. Check coverage, missed errors and rejected work befor
 | Total analyst and reviewer minutes across all attempts | | |
 | Total minutes divided by accepted units | | |
 
-Include time spent on rejected work in the numerator. If no units were accepted, leave the time per accepted unit undefined. If the plan calls for a median, record it separately with the number of cases included.
+Include time spent on rejected work and manual fallback in the numerator. If no units were accepted, leave the time per accepted unit undefined. If the plan calls for a median, record it separately with the number of cases included.
 
 - Recurring corrections and unresolved risks ____
 - Decision against the agreed rule and supporting observations ____
 - Next step, owner and review date ____
 
-Atlas plan reviewed 2026-12-17. https://lstehlik2809.github.io/people-analytics-ai-atlas/skills/plan-studies/#pilot
+Atlas plan reviewed 2026-12-18. https://lstehlik2809.github.io/people-analytics-ai-atlas/skills/plan-studies/#pilot

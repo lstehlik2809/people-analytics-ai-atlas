@@ -33,13 +33,13 @@ Local adaptation ____
 
 ## Record outcomes and effort
 
-Report first-pass and final test outcomes, failed cases, material errors and median total minutes per accepted solution including prompts, debugging and review.
+Count failed tests, abandoned attempts and accepted solutions. Divide total analyst and reviewer minutes across all attempts, including rejected work, corrections and manual fallback, by accepted units. With zero accepted units, stop.
 
 Local adaptation ____
 
 ## Apply the decision rule
 
-Illustrative rule for a larger trial: all accepted solutions pass the independent tests, zero material errors survive review and median total time is at least 15% lower. Stop any run that reads or writes outside the approved inputs and outputs.
+Stop any run that reads or writes outside approved locations. Expand only if all ten final solutions pass independent tests, material errors are resolved and minutes per accepted solution fall by at least 15%.
 
 Local adaptation ____
 
@@ -76,7 +76,7 @@ Follow the case count in your plan. This log has space for twelve pairs. Remove 
 
 ## Compare the two methods
 
-Apply the stop rule first. Check coverage, missed errors and rejected work before comparing speed. Report the task-specific measures above alongside the totals.
+Apply the stop rule first. Require at least the usual number of accepted cases and check missed errors before comparing speed. Report the task-specific measures above alongside the totals.
 
 | Measure | Usual | Assisted |
 | --- | ---: | ---: |
@@ -86,7 +86,7 @@ Apply the stop rule first. Check coverage, missed errors and rejected work befor
 | Total analyst and reviewer minutes across all attempts | | |
 | Total minutes divided by accepted units | | |
 
-Include time spent on rejected work in the numerator. If no units were accepted, leave the time per accepted unit undefined. If the plan calls for a median, record it separately with the number of cases included.
+Include time spent on rejected work and manual fallback in the numerator. If no units were accepted, leave the time per accepted unit undefined. If the plan calls for a median, record it separately with the number of cases included.
 
 - Recurring corrections and unresolved risks ____
 - Decision against the agreed rule and supporting observations ____

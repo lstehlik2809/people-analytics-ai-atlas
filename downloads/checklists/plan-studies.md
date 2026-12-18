@@ -1,6 +1,6 @@
 # Plan studies and experiments — output checklist
 
-Reviewed 2026-12-17
+Reviewed 2026-12-18
 https://lstehlik2809.github.io/people-analytics-ai-atlas/skills/plan-studies/
 
 ## Recommendation

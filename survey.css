@@ -84,3 +84,13 @@ h4.poll-prompt { font: 600 1rem/1.35 var(--sans); letter-spacing: 0; }
 #survey :is(.poll-question, .poll-choice) {
   scroll-margin-block: calc(var(--header-offset) + var(--poll-prompt-height, 0px)) 100px;
 }
+
+.poll-descriptions { display: flex; align-items: center; gap: 7px; width: fit-content; min-height: 34px; font-size: 14px; cursor: pointer; }
+.poll-descriptions input { margin: 0; width: 18px; height: 18px; accent-color: var(--blue); }
+.poll-scope { margin: -2px 0 10px; max-width: 75ch; font-size: 14px; color: var(--muted); }
+.poll-page:not(.show-descriptions) .poll-scope { display: none; }
+@media (max-height: 520px) {
+  .poll-page .poll-bar { position: static; }
+  .poll-page .poll-pinned { padding-block: 5px; }
+  .poll-page .poll-pinned span { display: none; }
+}

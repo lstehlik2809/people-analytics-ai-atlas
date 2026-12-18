@@ -102,7 +102,7 @@ test('the five Edition 4.0 tasks have a separate blind packet and no inherited E
   }
 });
 
-test('Edition 4.1 adds five pilots with indirect evidence outside the original review', () => {
+test('the five Edition 4.1 pilots retain their grades with the added factor analysis study', () => {
   const ids = ['analyze-surveys', 'check-scales', 'plan-studies', 'model-costs', 'explore-data'];
   const sources = new Set();
   for (const id of ids) {
@@ -114,5 +114,30 @@ test('Edition 4.1 adds five pilots with indirect evidence outside the original r
     assert.ok(task.evidence.some(s => s.role === 'Assistance evidence'));
     for (const source of task.evidence) sources.add(source.doi);
   }
-  assert.equal(sources.size, 11);
+  assert.ok(sources.has('10.1177/00131644241302721'));
+  assert.equal(sources.size, 12);
+});
+
+test('every grade has a rationale and only relevant evaluations count toward coverage', () => {
+  for (const task of skills.values()) {
+    assert.ok(task.gradeRationale?.trim(), task.id);
+    const studies = task.evidence.filter(e => e.role === 'Assistance evidence');
+    assert.equal(studies.length > 0, task.grade !== 'No direct evidence', task.id);
+    if (task.grade === 'C') assert.ok(studies.every(e => ['Adjacent task', 'Proxy benchmark'].includes(e.directness)), task.id);
+  }
+  const sources = id => skills.get(id).evidence;
+  assert.equal(sources('query-hr-data').find(e => e.author.startsWith('Visier')).role, 'Usage signal');
+  assert.equal(sources('check-scales').find(e => e.model.includes('Sentence-BERT')).role, 'Context');
+  assert.equal(sources('harmonize-jobs')[0].doi, '10.1609/icwsm.v20i1.42622');
+  assert.equal(sources('plan-studies').find(e => e.doi === '10.35566/jbds/jikim').freshness, 'Historical');
+});
+
+test('each time-saving target includes the cost of rejected work and fallback', () => {
+  for (const id of ['query-hr-data', 'write-analysis-code', 'design-surveys', 'build-charts', 'code-comments', 'write-briefs']) {
+    const {outcome, stop} = skills.get(id).pilot;
+    assert.match(outcome, /rejected work.*manual fallback/);
+    assert.match(outcome, /zero accepted units/);
+    assert.match(stop, /per accepted/);
+    assert.doesNotMatch(stop, /median/);
+  }
 });

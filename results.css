@@ -255,3 +255,8 @@
   gap: 4px 16px; padding: 10px 0; border-top: 1px solid var(--line);
 }
 .atlas-results .bench-pending span { color: var(--muted); font-variant-numeric: tabular-nums; }
+
+.bench-research { margin-top: 18px; border-top: 1px solid var(--line); padding-top: 14px; }
+.bench-research h4 { margin: 0 0 4px; font: 600 16px/1.35 var(--sans); }
+.bench-research p { max-width: 78ch; margin: 6px 0 10px; }
+.bench-research .bench-links { font-size: 14px; gap: 5px 20px; }

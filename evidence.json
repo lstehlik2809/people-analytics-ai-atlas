@@ -319,7 +319,8 @@
               "id": "insights",
               "reason": "Check which research findings apply to the decision at hand."
             }
-          ]
+          ],
+          "gradeRationale": "Experts judged scientific answers and citations. The studies leave open whether the review found all relevant workforce studies or weighed their designs appropriately."
         }
       ]
     },
@@ -362,7 +363,7 @@
               "author": "Visier · customer preview report",
               "year": 2024,
               "url": "https://www.visier.com/company/news/press-releases/visier-ships-vee-an-industry-first-generative-ai-digital-assistant/",
-              "kind": "People Analytics pilot",
+              "kind": "Vendor preview report",
               "finding": "Visier reports a six-month preview of its natural-language workforce query tool with more than 80 customer organizations. A participating HR leader gave manager questions about turnover in Teams as an example of its potential use.",
               "limit": "A vendor-selected account documents an actual workflow. The release gives no independently measured error rate, time saving or share of managers using it.",
               "observedPeriod": "Six-month customer preview before the April 2024 launch",
@@ -373,7 +374,7 @@
               "provenanceUrl": "https://www.visier.com/company/news/press-releases/visier-ships-vee-an-industry-first-generative-ai-digital-assistant/",
               "publicationStatus": "Grey literature",
               "model": "Vee using Azure OpenAI Service · release unspecified",
-              "role": "Assistance evidence",
+              "role": "Usage signal",
               "directness": "PA task",
               "freshness": "Historical",
               "freshnessNote": "A 2024 launch preview establishes that customers tried the product. A current accuracy claim would need independent reconciliation tests.",
@@ -433,14 +434,14 @@
             "input": "Select ten closed-date requests spanning rehires, transfers and concurrent jobs. Give each analyst the same approved read-only schema and counting rules. Keep expected outputs with the reviewer.",
             "baseline": "Two analysts each handle all ten cases once. Randomize method and case order within analyst, balancing five assisted and five usual-workflow cases. Give the other analyst the opposite method for each case. Record tool, model version, date and configuration.",
             "check": "Reviewers receive coded outputs without method labels. Reconcile all subgroup counts, overall distinct headcount and edge cases to the reference answers. A reviewer who recognizes the method records that fact.",
-            "outcome": "For feasibility, report case counts, first-pass errors and median total minutes per accepted answer by method, including debugging, correction and review. Report rejected answers separately.",
-            "stop": "Predeclare an illustrative rule for a larger trial: zero material discrepancies surviving review and at least 15% lower median total time. Pause immediately after an out-of-scope query. Ten cases describe feasibility; they cannot establish a productivity effect."
+            "outcome": "Track first-pass errors, rejected answers and accepted requests. Divide total analyst and reviewer minutes across all attempts, including rejected work, corrections and manual fallback, by accepted units. With zero accepted units, stop.",
+            "stop": "Stop immediately on an out-of-scope query. Expand only if all ten final answers reconcile, assisted first-pass failures do not increase and minutes per accepted answer fall by at least 15%."
           },
           "verdict": "Let AI draft read-only SQL when you can reconcile the answer to an approved workforce total.",
           "grade": "C",
           "stance": "Use with checks",
           "risk": "Accuracy",
-          "lastReviewed": "2026-12-11",
+          "lastReviewed": "2026-12-18",
           "failureMode": "A many-to-many join counts a worker twice after a mid-month transfer.",
           "starterPrompt": "Write read-only SQL for distinct employees at month-end using this schema and policy. State the row grain and effective-date rule before the query.",
           "checklist": [
@@ -458,7 +459,8 @@
               "id": "tools",
               "reason": "Include the schema, counting rules and reporting date when asking for a query."
             }
-          ]
+          ],
+          "gradeRationale": "The scored queries used other databases. Visier describes a workforce rollout without reporting how often the answers matched verified totals."
         },
         {
           "id": "harmonize-jobs",
@@ -468,24 +470,24 @@
           "evidence": [
             {
               "title": "A Multi-Stage Framework with Taxonomy-Guided Reasoning for Occupation Classification Using Large Language Models",
-              "author": "Achananuparp, Lim & Lu · arXiv version 3",
-              "year": 2025,
-              "url": "https://arxiv.org/abs/2503.12989v3",
+              "author": "Achananuparp & Lim · ICWSM",
+              "year": 2026,
+              "url": "https://ojs.aaai.org/index.php/ICWSM/article/view/42622",
               "kind": "Occupation coding benchmark",
-              "finding": "In the Jobs12K test, the authors classified 11,920 job records using title and company information. Reranking candidates using descriptions from the occupational taxonomy improved first-choice precision over several baseline methods.",
-              "limit": "The reference codes and occupations come from external job records. An employer’s internal job levels, reporting lines and exceptions require separate validation.",
+              "finding": "On 11,920 Jobs12K records, the best GPT-3.5 Turbo configuration matched the top occupation chosen by the evaluation procedure in 81.1% of cases.",
+              "limit": "Jobs12K lacked verified reference labels. GPT-4o selected among proposed codes, with a human comparison on 100 records. Agreement with this procedure cannot establish accuracy for internal jobs.",
               "design": "Occupation coding benchmark",
               "vendorAuthored": "no",
               "developerEvaluated": true,
-              "provenance": "The academic authors developed and evaluated a method that retrieves candidates and reranks them using taxonomy descriptions. This card cites the October 2025 manuscript and its byline.",
-              "provenanceUrl": "https://arxiv.org/pdf/2503.12989v3",
-              "publicationStatus": "Preprint",
-              "model": "GPT-3.5 Turbo, GPT-4o and other models",
+              "provenance": "The Singapore Management University authors designed and tested the retrieval and reranking procedure. See the evaluation metric and Table 4 in the published paper.",
+              "provenanceUrl": "https://ojs.aaai.org/index.php/ICWSM/article/download/42622/50182",
+              "publicationStatus": "Published conference paper",
+              "model": "GPT-3.5 Turbo, Gemini 1.5 Flash, Claude Instant 1.2, Llama 3 8B and Mistral Small. GPT-4o judged candidates.",
               "role": "Assistance evidence",
               "directness": "Adjacent task",
-              "freshness": "Refresh needed",
-              "freshnessNote": "The method offers a useful comparison for mapping work. Recheck its older model versions on current role descriptions before estimating match rates.",
-              "doi": "10.48550/arXiv.2503.12989",
+              "freshness": "Historical",
+              "freshnessNote": "The 2026 proceedings report earlier models. Local job definitions and the choice of judge both affect match rates.",
+              "doi": "10.1609/icwsm.v20i1.42622",
               "evaluationDate": "Exact model run date unverified"
             },
             {
@@ -555,7 +557,7 @@
             }
           ],
           "outputCheck": "Give a job analyst a sample of proposed matches, including ambiguous titles. Have them compare the duties in the source descriptions with the duties of the suggested roles.",
-          "evidenceSummary": "Retrieving occupational descriptions helped models rank candidate codes in a job-record benchmark. Separate vacancy research tested skill extraction. Neither validates internal reporting levels or local exceptions.",
+          "evidenceSummary": "A taxonomy helped models rank occupation codes across 11,920 job records. GPT-4o judged the matches. A person checked a sample of 100 records. Skill extraction from vacancies poses a similar local validation question.",
           "aiUse": "Use a generative model to suggest a shortlist of job-family or skill matches from a role description, with a reason an analyst can check against the catalogue.",
           "pilot": {
             "question": "Can AI shortlists speed up job mapping while preserving genuine ambiguity?",
@@ -569,7 +571,7 @@
           "grade": "C",
           "stance": "Pilot first",
           "risk": "Validity",
-          "lastReviewed": "2026-12-11",
+          "lastReviewed": "2026-12-18",
           "failureMode": "A “lead” title maps to a manager level even though the role has no reports.",
           "starterPrompt": "Suggest up to three catalogue entries for this role description. Quote the supporting duties. Leave the match unresolved if the duties do not distinguish them.",
           "checklist": [
@@ -577,7 +579,7 @@
             "Check ambiguous and multilingual titles.",
             "Keep level and proficiency as separate judgments."
           ],
-          "gradeRationale": "The occupation and skill studies use external labels. They support testing a shortlist against local expert judgments. A correct occupation code does not establish the employer’s job family or career level.",
+          "gradeRationale": "A model chose the reference occupations from candidate codes. A separate study tested vacancy skills. Neither validates internal job families, career levels or exceptions against local expert judgments.",
           "competencyLinks": [
             {
               "id": "foundations",
@@ -728,7 +730,8 @@
               "id": "foundations",
               "reason": "Separate genuine data errors from valid exceptions before applying any fixes."
             }
-          ]
+          ],
+          "gradeRationale": "Benchmarks test data transformations and field matching. They do not measure how often assisted analysts catch real HR record errors while preserving legitimate exceptions."
         },
         {
           "id": "document-data",
@@ -779,7 +782,8 @@
               "id": "foundations",
               "reason": "Record definitions, lineage and exceptions so another analyst can reproduce each measure."
             }
-          ]
+          ],
+          "gradeRationale": "The closest test assessed clinical field descriptions. A correct clinical definition gives little assurance about a local payroll rule or effective date."
         },
         {
           "id": "automate-workflows",
@@ -878,7 +882,7 @@
         {
           "id": "design-surveys",
           "title": "Design survey items",
-          "description": "Draft and test questions about organizational climate, employee experience or a defined construct.",
+          "description": "Draft candidate questions for a defined construct and plan how to test them with respondents.",
           "assessment": "Use AI to generate a pool of candidate items. Pilot for comprehension and validity across the employee groups whose scores will be compared.",
           "evidence": [
             {
@@ -971,7 +975,7 @@
             }
           ],
           "outputCheck": "Ask employees in each target group to paraphrase a draft item and explain how they chose their answer. Revise items that different groups interpret differently.",
-          "evidenceSummary": "Human validation studies found usable items from generative models, including short personality scales. Results from those scales cannot validate a new measure of employee belonging.",
+          "evidenceSummary": "Researchers tested AI-generated personality items with human respondents. Some items performed well. An employee survey about belonging still needs its own validation.",
           "aiUse": "Ask a model for alternative wordings of a defined construct, then pilot selected items and revise those employees interpret differently.",
           "verdict": "Generate more candidate items than you need, then select and pilot them with actual respondents.",
           "grade": "B",
@@ -990,8 +994,8 @@
             "input": "Choose ten construct-and-audience briefs with approved definitions. Prepare the wording rubric and examples of double-barrelled or leading items. Use approved inputs throughout.",
             "baseline": "Two item writers handle ten briefs each. Randomize order and balance assisted and usual drafting within writer, with opposite methods across writers per brief. Record the model, version, date and settings.",
             "check": "Two reviewers score items without method labels for construct fit, clarity and a single idea. Cognitively interview intended respondents about the shortlisted items before field use.",
-            "outcome": "Record accepted candidates per brief, disagreements and total writer-plus-reviewer minutes per accepted candidate. Tabulate comprehension failures separately. This pilot addresses drafting feasibility.",
-            "stop": "Illustrative rule to take candidates into larger psychometric validation: at least one candidate passes in 9 of 10 assisted briefs, zero unresolved construct errors in the shortlist and at least 10% lower median time per accepted candidate. Withhold scores pending validation."
+            "outcome": "Use the same shortlist limit per brief. Count distinct accepted candidates, covered briefs, disagreements and comprehension failures. Divide total analyst and reviewer minutes across all attempts, including rejected work, corrections and manual fallback, by accepted units. With zero accepted units, stop.",
+            "stop": "Require a usable candidate for at least 9 of 10 briefs, at least as many covered briefs and accepted items as usual, no unresolved construct errors and at least 10% fewer minutes per accepted item. Proceed only to validation."
           },
           "gradeRationale": "Three research teams tested the psychometric properties of questions generated by their own methods using responses from people. This supports a B for drafting candidate items for validation. A new workplace climate or belonging scale still needs evidence from its intended population.",
           "competencyLinks": [
@@ -1010,9 +1014,31 @@
           "title": "Check survey scale structure",
           "description": "Compare proposed groups of survey items with the way employees actually answer them.",
           "assessment": "“I can ask for help” and “I can challenge a decision” may sound like aspects of the same construct. Employees might feel comfortable asking for help and still hesitate to disagree with a manager.",
-          "aiUse": "Ask the assistant to group items by wording, flag near duplicates and propose a competing grouping. Record the proposals before looking at response patterns.",
+          "aiUse": "Ask for alternative item groupings and code to compare them using a synthetic example. Have an analyst run the checks on approved responses in a secure environment.",
           "outputCheck": "Use observed responses to fit the proposed structures. Check loadings, cross-loadings and residuals. Test a revised structure on a separate sample and examine measurement invariance before comparing groups.",
           "evidence": [
+            {
+              "title": "Examination of ChatGPT’s Performance as a Data Analysis Tool",
+              "author": "Koçak · Educational and Psychological Measurement",
+              "year": 2025,
+              "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11696938/",
+              "kind": "Exploratory factor analysis simulation",
+              "finding": "ChatGPT generally reproduced R results across two runs a week apart. Some prompts led to omitted steps. For two uncorrelated factors, the methods could give biased factor counts in both R and ChatGPT.",
+              "limit": "The simulated responses had known structures. Reproducing a calculation says little about which employee experiences a scale captures.",
+              "design": "Two runs on simulated one- and two-factor data compared with R and the known structure",
+              "vendorAuthored": "no",
+              "developerEvaluated": false,
+              "provenance": "The author at Alanya Alaaddin Keykubat University tested an external assistant against R and simulation parameters.",
+              "provenanceUrl": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11696938/",
+              "publicationStatus": "Published journal article",
+              "model": "ChatGPT with GPT-4o",
+              "role": "Assistance evidence",
+              "directness": "Proxy benchmark",
+              "freshness": "Historical",
+              "freshnessNote": "The comparison used GPT-4o and a specific set of factor retention methods. Rerun the comparison when either changes.",
+              "evaluationDate": "Two runs one week apart, exact dates unverified",
+              "doi": "10.1177/00131644241302721"
+            },
             {
               "title": "Deep Semantics Analysis for Scale Development: Replicating Psychometrics Validation Process with Large Language Models",
               "author": "Milano et al.",
@@ -1020,7 +1046,7 @@
               "url": "https://doi.org/10.3390/bs16081338",
               "kind": "Scale structure comparison",
               "finding": "Semantic similarity and item correlations had a rank correlation of 0.57. The text-based analysis missed the demoralization factor.",
-              "limit": "The study used a student distress scale and an embedding model. It did not test a generative assistant helping an analyst assess employee responses.",
+              "limit": "The study used a student scale and a non-generative embedding model. It illustrates the limits of grouping by wording alone.",
               "design": "Factor analyses of item embeddings and observed responses to 58 academic distress items",
               "vendorAuthored": "no",
               "developerEvaluated": true,
@@ -1028,8 +1054,8 @@
               "provenanceUrl": "https://doi.org/10.3390/bs16081338",
               "publicationStatus": "Published journal article",
               "model": "Sentence-BERT embeddings",
-              "role": "Assistance evidence",
-              "directness": "Adjacent task",
+              "role": "Context",
+              "directness": "Context only",
               "freshness": "Enduring",
               "freshnessNote": "Item wording and patterns of responses provide different information about a construct.",
               "doi": "10.3390/bs16081338",
@@ -1059,12 +1085,12 @@
             }
           ],
           "verdict": "Pilot AI for proposing item groups. Use employee responses to test those proposals.",
-          "evidenceSummary": "A text-based analysis of 58 academic distress items missed a factor that appeared in human responses. In a separate study, six assistants struggled to reproduce fit statistics without seeing the data.",
+          "evidenceSummary": "On simulated data, ChatGPT and R produced similar results. Both could miss the true number of factors. A separate analysis of 58 academic distress items missed a factor when it used wording alone.",
           "grade": "C",
-          "gradeRationale": "The closest study uses embeddings on a student scale. Neither study evaluates a generative assistant helping a practitioner check the structure of an employee scale.",
+          "gradeRationale": "ChatGPT ran factor analyses on simulated responses. The other studies examined item wording and simulated fit statistics. None shows that an assisted analyst can recover the right structure for a workplace scale.",
           "stance": "Pilot first",
           "risk": "Validity",
-          "lastReviewed": "2026-12-17",
+          "lastReviewed": "2026-12-18",
           "failureMode": "A team combines two distinct dimensions into a single score because the items use similar language.",
           "starterPrompt": "Group these items by the idea each expresses. Identify items that could belong in two groups and suggest an alternative grouping. List the comparisons an analyst could run on responses. Leave all numerical results blank.",
           "checklist": [
@@ -1113,7 +1139,7 @@
               "developerEvaluated": true,
               "provenance": "Researchers at Hanyang University and Chungbuk National University evaluated their own LAPS system. This summary draws on the abstract.",
               "provenanceUrl": "https://doi.org/10.1145/3772318.3791665",
-              "publicationStatus": "Published conference paper",
+              "publicationStatus": "Published conference paper · abstract reviewed",
               "model": "LAPS, a general-purpose language model and conventional statistical tools",
               "role": "Assistance evidence",
               "directness": "Adjacent task",
@@ -1319,8 +1345,8 @@
             "input": "Create ten batches of approved, de-identified comments. Reserve an independent double-coded reference set. Include material minority themes as well as common topics, documenting the sampling scheme.",
             "baseline": "Two analysts each code ten batches once. Randomize order and assisted versus usual coding within each analyst. Swap methods across analysts per batch. Freeze the codebook and record model, version, date and prompt.",
             "check": "Compare reviewed labels with an adjudicated reference. Report per-theme false negatives and disagreements. Inspect all comments where a sensitive flag was missed.",
-            "outcome": "Record correct labels, rare-theme misses and median total minutes per accepted batch, including verification and correction. Separate performance on deliberately enriched cases from natural prevalence.",
-            "stop": "Illustrative rule for a larger trial: zero missed critical flags after review, reviewed precision and recall at least as high as the usual workflow, and at least 10% lower median total time. Pause if a sensitive comment leaves the approved environment."
+            "outcome": "Record correct labels, rare-theme misses and accepted batches. Report enriched cases separately from natural prevalence. Divide total analyst and reviewer minutes across all attempts, including rejected work, corrections and manual fallback, by accepted units. With zero accepted units, stop.",
+            "stop": "Stop if sensitive data leaves the approved environment. Require all ten batches completed, zero missed critical flags after review, precision and recall at least as high as usual, and at least 10% fewer minutes per accepted batch."
           },
           "competencyLinks": [
             {
@@ -1331,7 +1357,8 @@
               "id": "tools",
               "reason": "Give the model a codebook and examples that distinguish similar themes."
             }
-          ]
+          ],
+          "gradeRationale": "The studies compare labels on student surveys and other texts. They leave open how often a model misses rare but consequential employee concerns."
         },
         {
           "id": "interpret-feedback",
@@ -1525,7 +1552,8 @@
               "id": "experience",
               "reason": "Identify the experiences behind a reported pattern and decide what to ask next."
             }
-          ]
+          ],
+          "gradeRationale": "Researchers compared themes from interviews outside the employer setting. Understanding local terms and protecting speakers can change which interpretations survive review."
         }
       ]
     },
@@ -1812,7 +1840,8 @@
               "id": "analytics",
               "reason": "Backtest demand estimates against data held out from the forecast."
             }
-          ]
+          ],
+          "gradeRationale": "The cited forecasts concern job ads and occupations. Neither source compares internal staffing forecasts made with and without a generative assistant."
         },
         {
           "id": "predict-outcomes",
@@ -1983,7 +2012,8 @@
               "id": "ethics",
               "reason": "Identify who is excluded from the data used to assess a selection rule."
             }
-          ]
+          ],
+          "gradeRationale": "The study tests a screening rule. It gives no estimate of how well an assistant helps an analyst evaluate the rule when outcomes for rejected applicants are missing."
         },
         {
           "id": "plan-studies",
@@ -2021,21 +2051,21 @@
               "year": 2026,
               "url": "https://doi.org/10.35566/jbds/jikim",
               "kind": "Power analysis evaluation",
-              "finding": "The models performed better when generating R code than when returning sample sizes directly. They varied in whether they spotted missing inputs.",
-              "limit": "The published abstract gives no assurance that generated code handles team assignment, unequal team sizes or staff turnover.",
-              "design": "Two experiments comparing direct answers with generated R code",
+              "finding": "In Experiment 1, GPT-4 and GPT-4o each gave 300 correct sample sizes in 300 trials when researchers ran the generated R code. Direct answers were correct in 1 and 61 trials respectively (Table 3).",
+              "limit": "Each model saw 100 parameter sets per test for a two-sample t-test, one-way ANOVA and a chi-square goodness-of-fit test. The tests omit team randomization. Pages 29 and 54 give conflicting identifiers for Claude, so this comparison excludes it.",
+              "design": "Three experiments on sample sizes, missing inputs and more complex analyses",
               "vendorAuthored": "no",
               "developerEvaluated": false,
-              "provenance": "Researchers including a University of Toronto author evaluated external OpenAI models. This summary uses the journal abstract.",
-              "provenanceUrl": "https://doi.org/10.35566/jbds/jikim",
+              "provenance": "University researchers tested six external models. They executed the generated code. The published PDF includes an expanded model comparison in Experiment 1.",
+              "provenanceUrl": "https://jbds.isdsa.org/jbds/article/download/175/146",
               "publicationStatus": "Published journal article",
-              "model": "GPT-4 and GPT-4o",
+              "model": "GPT-4 and GPT-4o for the comparison reported here. The paper also tests GPT-3.5 Turbo, Llama 3.2 3B, Claude and Gemini.",
               "role": "Assistance evidence",
               "directness": "Adjacent task",
               "freshness": "Historical",
-              "freshnessNote": "The comparison covers two earlier OpenAI model families.",
+              "freshnessNote": "The cited results concern January 2025 snapshots of two OpenAI models. The authors added other models in 2026.",
               "doi": "10.35566/jbds/jikim",
-              "evaluationDate": "Exact model run date unverified"
+              "evaluationDate": "January 2025 for GPT-4 and GPT-4o"
             },
             {
               "title": "Large Language Models in Randomized Controlled Trials Design: Observational Study",
@@ -2061,12 +2091,12 @@
             }
           ],
           "verdict": "Pilot AI for drafting a protocol and power code. Reproduce the calculation before committing teams.",
-          "evidenceSummary": "In a clinical study, PowerGPT users completed sample size calculations more accurately than participants using usual tools. Other studies found gaps in direct numerical answers and proposed trial designs.",
+          "evidenceSummary": "In one experiment, running R code generated by GPT-4o gave the right sample size in 300 of 300 cases. Asking the same model for a number directly worked in 61. The tests covered three standard designs. A manager training trial with whole teams assigned needs a separate calculation.",
           "grade": "C",
           "gradeRationale": "A specialized clinical tool and tests of model output provide indirect support. None establishes that an assisted analyst can plan a feasible team-randomized workplace study.",
           "stance": "Pilot first",
           "risk": "Validity",
-          "lastReviewed": "2026-12-17",
+          "lastReviewed": "2026-12-18",
           "failureMode": "A pilot promises 80% power by treating employees who share a manager as independently randomized.",
           "starterPrompt": "Draft a protocol for this team pilot. List the assignment and analysis units, primary outcome, follow-up, spillover risks and missing inputs. Write reproducible simulation code for the supplied effect sizes, team sizes, attrition and within-team correlations. Mark unrun code clearly.",
           "checklist": [
@@ -2239,7 +2269,8 @@
               "id": "analytics",
               "reason": "Choose a credible comparison for what would have happened without the program."
             }
-          ]
+          ],
+          "gradeRationale": "The benchmarks test statistical and causal reasoning on supplied problems. They leave open whether an assistant helps analysts choose a credible comparison for a workplace intervention."
         },
         {
           "id": "write-analysis-code",
@@ -2336,8 +2367,8 @@
             "input": "Choose ten short transformations with synthetic fixtures and held-out oracle results covering missing groups, duplicate IDs and reference dates. Keep the tests hidden from both drafting methods.",
             "baseline": "Two analysts each solve ten cases once. Give each five assisted and five usual-workflow cases in random order; assign opposite methods across analysts per case. Record language, libraries, tool, model version and date.",
             "check": "Run held-out tests in the same environment for both methods. Inspect missing-data assumptions, joins and statistical defaults. Reviewers receive code without an explicit method label.",
-            "outcome": "Report first-pass and final test outcomes, failed cases, material errors and median total minutes per accepted solution including prompts, debugging and review.",
-            "stop": "Illustrative rule for a larger trial: all accepted solutions pass the independent tests, zero material errors survive review and median total time is at least 15% lower. Stop any run that reads or writes outside the approved inputs and outputs."
+            "outcome": "Count failed tests, abandoned attempts and accepted solutions. Divide total analyst and reviewer minutes across all attempts, including rejected work, corrections and manual fallback, by accepted units. With zero accepted units, stop.",
+            "stop": "Stop any run that reads or writes outside approved locations. Expand only if all ten final solutions pass independent tests, material errors are resolved and minutes per accepted solution fall by at least 15%."
           },
           "competencyLinks": [
             {
@@ -2348,7 +2379,8 @@
               "id": "tools",
               "reason": "Provide a small test case and check the returned code against an independent answer."
             }
-          ]
+          ],
+          "gradeRationale": "The benchmarks test code and derived variables against references. None measures time to a correct, reviewed analysis under local HR rules."
         }
       ]
     },
@@ -2472,15 +2504,16 @@
             "input": "Choose ten approved aggregate tables with a decision, comparison group, sensitivity rule and reference values for each. Include one denominator change and one sparse subgroup.",
             "baseline": "Two analysts each make ten charts. Balance assisted and standard authoring within each analyst, randomize order and assign opposite methods by case. Record tool, model version, date and chart code.",
             "check": "Reviewers see charts without method labels. Compare plotted values, units, sort order and axes with the reference. Ask a reader to state the intended comparison unaided.",
-            "outcome": "Count accepted charts, substantive corrections and successful reader interpretations. Compare median total time per accepted chart, including fact-checking and revisions.",
-            "stop": "Illustrative rule for expanding the pilot: zero material chart errors survive review, at least 9 of 10 assisted charts are read correctly, and median total time falls by at least 10%. Withhold any chart with a privacy or denominator error."
+            "outcome": "Count accepted charts, substantive corrections and successful reader interpretations. Divide total analyst and reviewer minutes across all attempts, including rejected work, corrections and manual fallback, by accepted units. With zero accepted units, stop.",
+            "stop": "Withhold any chart with a privacy or denominator error. Expand only if all ten charts pass review, readers interpret at least 9 correctly and at least as many as usual, and minutes per accepted chart fall by at least 10%."
           },
           "competencyLinks": [
             {
               "id": "insights",
               "reason": "Choose a comparison and visual design that make the decision clear."
             }
-          ]
+          ],
+          "gradeRationale": "The studies test chart generation and editing. A correct chart can still lead a manager to compare the wrong employee groups."
         },
         {
           "id": "validate-dashboards",
@@ -2629,7 +2662,7 @@
               "developerEvaluated": true,
               "provenance": "CoDesk AI and University of Southern California authors evaluated their own modelling system. This summary uses the abstract.",
               "provenanceUrl": "https://doi.org/10.18553/jmcp.2026.32.9.1090",
-              "publicationStatus": "Published journal article",
+              "publicationStatus": "Published journal article · abstract reviewed",
               "model": "A-HEMP agentic modelling system",
               "role": "Risk evidence",
               "directness": "Adjacent task",
@@ -2777,8 +2810,8 @@
             "input": "Prepare ten comparable approved aggregate workforce tables with decision context, material caveats, thresholds and known answers. Suppress small cells before drafting.",
             "baseline": "Two analysts each write ten briefs, five with the assistant and five as usual. Randomize order and method within analyst; assign opposite methods across analysts for each case. Log the model, version, date and prompt.",
             "check": "Remove method labels before review. Verify every figure, denominator, small-cell rule and causal statement. Ask a reader to identify the decision and the main caveat. Record any likely unmasking.",
-            "outcome": "Report accepted briefs, material errors, reader comprehension and median minutes including writing, corrections and review. Retain the failure counts even when draft time falls.",
-            "stop": "Illustrative rule set before the pilot: no release-blocking error survives review, the reader gets both questions right on at least 9 of 10 assisted briefs, and median total time is at least 15% lower before a larger test. Stop delivery on any disclosure or unsupported claim."
+            "outcome": "Record accepted briefs, material errors and reader comprehension. Divide total analyst and reviewer minutes across all attempts, including rejected work, corrections and manual fallback, by accepted units. With zero accepted units, stop.",
+            "stop": "Stop delivery on any disclosure or unsupported claim. Require all ten briefs to pass review, both questions answered correctly on at least 9 and at least as many as usual, and at least 15% fewer minutes per accepted brief."
           },
           "verdict": "Draft from approved figures and caveats. Have an analyst sign off each comparison and recommendation.",
           "grade": "C",
@@ -2802,7 +2835,8 @@
               "id": "tools",
               "reason": "Constrain the draft to approved numbers and identify claims the source does not support."
             }
-          ]
+          ],
+          "gradeRationale": "The HR writing tasks come close to drafting a brief. They did not require a reviewer to reconcile figures and caveats to a workforce analysis."
         },
         {
           "id": "support-adoption",
@@ -2883,7 +2917,8 @@
               "id": "insights",
               "reason": "Check how managers interpret the finding and whether it changes their next action."
             }
-          ]
+          ],
+          "gradeRationale": "The rollout measured customer support productivity. A manager’s ability to interpret a workforce measure and act appropriately needs a separate test."
         }
       ]
     },
@@ -2895,7 +2930,7 @@
         {
           "id": "audit-fairness",
           "title": "Audit for bias",
-          "description": "Test whether similarly qualified people receive different scores under an AI-assisted process.",
+          "description": "Audit AI-assisted screening for differences in scores or rankings among similarly qualified applicants.",
           "assessment": "Use matched profiles and subgroup checks to surface disparities. Measure consequences at the actual decision threshold and follow up on discrepancies.",
           "evidence": [
             {
@@ -2994,12 +3029,13 @@
               "id": "ai-governance",
               "reason": "Set a rule for escalating disparities before an automated process is released."
             }
-          ]
+          ],
+          "gradeRationale": "Researchers measured disparities in model output. The analyst’s ability to design an audit that detects such disparities with AI assistance was outside those tests."
         },
         {
           "id": "protect-privacy",
           "title": "Protect employee privacy",
-          "description": "Review whether a workforce extract or quoted comment could identify a person before sharing it.",
+          "description": "Check proposed redactions for identifying details before a human reviewer decides whether employee data can be shared.",
           "assessment": "Models can propose spans to redact. Check combinations of role, location, dates and events that can identify someone inside a small team.",
           "evidence": [
             {
@@ -3091,7 +3127,8 @@
               "id": "ai-governance",
               "reason": "Require human approval before releasing employee data processed with AI."
             }
-          ]
+          ],
+          "gradeRationale": "The studies measure redaction or inference risks on other texts. They cannot establish whether a colleague could recognize an employee from the remaining clues."
         },
         {
           "id": "monitor-systems",

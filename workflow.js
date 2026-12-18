@@ -21,14 +21,14 @@ function gradeText(grade) {
 function evidenceFinding(areas) {
   const skills = areas.flatMap(area => area.skills);
   const direct = skills.filter(skill => skill.grade === 'A' || skill.grade === 'B');
-  // Match the B grade label ("Direct evaluation"): "No direct evidence" is a separate grade in the key.
-  const heading = (direct.length === 1 ? 'Only one of ' + skills.length + ' tasks has' :
-    (direct.length || 'None') + ' of ' + skills.length + ' tasks ' + (direct.length ? 'have' : 'has')) + ' a direct evaluation';
+  const heading = direct.length === 1
+    ? 'Our review found a direct test for 1 of ' + skills.length + ' tasks'
+    : direct.length + ' of ' + skills.length + ' tasks have a direct evaluation in this review';
   const finding = paragraph('');
   if (direct.length === 1) {
     const skill = direct[0];
     if (skill.id === 'design-surveys') finding.append('Researchers tested ',
-      element('a', {'data-skill': skill.id}, 'AI-drafted survey items'), ' with respondents (grade ' + skill.grade + '). ');
+      element('a', {'data-skill': skill.id}, 'AI-drafted personality survey items'), ' with respondents (grade ' + skill.grade + '). ');
     else finding.append('The evaluation covers ', element('a', {'data-skill': skill.id}, skill.title), '. ');
   }
   finding.append(skills.some(skill => skill.grade === 'A') ? 'Grade A requires independent corroboration.' :
@@ -38,31 +38,26 @@ function evidenceFinding(areas) {
   if (recent.length) {
     const comparison = paragraph('');
     comparison.append(element('a', {id: 'compare-current'},
-      'Compare ' + recent.length + (recent.length === 1 ? ' task' : ' tasks') + ' with current evaluations'));
+      'Compare ' + recent.length + (recent.length === 1 ? ' task' : ' tasks') + ' with current evaluations (2026)'));
     comparison.append(recent.every(skill => skill.grade === 'C') ? '. The evidence is indirect.' : '.');
     lead.append(comparison);
   }
   const story = element('div', {id: 'workflow-finding', class: 'workflow-finding'}, lead);
   const implications = element('div', {class: 'workflow-implication'});
-  const dataAndReporting = areas.filter(area => ['data', 'delivery'].includes(area.id)).flatMap(area => area.skills);
-  if (dataAndReporting.length) {
-    const checked = dataAndReporting.filter(skill => skill.stance === 'Use with checks');
-    const allIndirect = dataAndReporting.every(skill => skill.grade === 'C');
-    const practical = paragraph(allIndirect ? 'All ' + dataAndReporting.length + ' data and reporting tasks have indirect evidence. We rate ' +
-      checked.length + ' “Use with checks”' : 'We rate ' + checked.length + ' of ' + dataAndReporting.length +
-      ' data and reporting tasks “Use with checks”');
-    if (checked.some(skill => skill.id === 'query-hr-data')) practical.append(', including ',
-      element('a', {'data-skill': 'query-hr-data'}, 'workforce queries'), ' you can reconcile to an approved total');
-    practical.append('.');
+  const checked = skills.filter(skill => skill.stance === 'Use with checks');
+  const current = checked.filter(skill => matchesFreshness(skill, currentEvaluations));
+  if (checked.length) {
+    const practical = paragraph('Of the ' + checked.length + ' tasks marked “Use with checks”, ');
+    if (current.length) practical.append(element('a', {id: 'compare-checked'}, current.length + (current.length === 1 ? ' has' : ' have') + ' a current evaluation'));
+    else practical.append('none have a current evaluation');
+    practical.append('. The recommendation depends on how easily you can catch a mistake.');
     implications.append(practical);
+    if (checked.some(skill => skill.id === 'query-hr-data')) {
+      const example = paragraph('For example, check a ');
+      example.append(element('a', {'data-skill': 'query-hr-data'}, 'workforce query'), ' against a known headcount and the counts for each team.');
+      implications.append(example);
+    }
   }
-  const gaps = [];
-  for (const [id, label] of [['consulting', 'consulting'], [oversightArea, 'governance']]) {
-    const area = areas.find(item => item.id === id);
-    const count = area?.skills.filter(skill => skill.grade === 'No direct evidence').length;
-    if (count) gaps.push(count + ' of ' + area.skills.length + ' ' + label + ' tasks');
-  }
-  if (gaps.length) implications.append(paragraph('For ' + gaps.join(' and ') + ', the sources cover use, risks or background without testing how well AI helps with the task.'));
   if (implications.childElementCount) story.append(implications);
   return story;
 }
@@ -98,6 +93,7 @@ export function createWorkflow(container, areas) {
   }
   const governance = areaControl(oversightArea);
   const finding = evidenceFinding(areas);
+  const compareChecked = finding.querySelector('#compare-checked');
   const compareCurrent = finding.querySelector('#compare-current');
   const findingLinks = finding.querySelectorAll('[data-skill]');
   for (const link of findingLinks) link.setAttribute('data-finding', '');
@@ -175,6 +171,8 @@ export function createWorkflow(container, areas) {
     }
     methods.href = routeHash('methods', 'workflow', route);
     rubric.href = routeHash('methods', 'rubric', route);
+    if (compareChecked) compareChecked.href = routeHash('map', '', {...route, view: 'matrix', stage: '', area: '',
+      stance: 'Use with checks', pilots: false, freshness: currentEvaluations});
     if (compareCurrent) compareCurrent.href = routeHash('map', '', {...route, view: 'matrix', stage: '', area: '',
       stance: '', pilots: false, freshness: currentEvaluations});
     for (const link of findingLinks) link.href = routeHash('map', link.dataset.skill, {...route, view: 'workflow'});

@@ -211,6 +211,7 @@
         "outputCheck",
         "starterPrompt",
         "evidenceSummary",
+        "gradeRationale",
         "lastReviewed",
         "checklist",
         "competencyLinks",

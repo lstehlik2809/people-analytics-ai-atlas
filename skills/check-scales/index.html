@@ -26,14 +26,14 @@
 <nav class="eyebrow" aria-label="Directory breadcrumb"><a href="../">Task directory</a> <span aria-hidden="true">/</span> <a href="../#listening">Employee listening</a></nav>
 <h1>Check survey scale structure</h1><p class="lead">Compare proposed groups of survey items with the way employees actually answer them.</p>
 <section id="verdict" class="decision" aria-label="Editorial verdict"><h2>Verdict</h2><p>Pilot AI for proposing item groups. Use employee responses to test those proposals.</p>
-<dl class="facts"><div><dt>Evidence grade</dt><dd>C</dd></div><div><dt>Recommended stance</dt><dd>Pilot first</dd></div><div><dt>Main risk</dt><dd>Validity</dd></div><div><dt>Last reviewed</dt><dd>2026-12-17</dd></div></dl>
-<p class="skill-freshness"><a href="../../#methods/freshness?from=map%2Fcheck-scales">Source freshness</a> · Assistance studies · 1 enduring / Risk · 1 enduring</p>
-<nav class="publication-actions skill-publication-actions" aria-label="Task actions"><a href="#pilot">Pilot plan</a><a href="#evidence">Review 2 sources</a><a href="../../#results/check-scales">See poll results for this task</a><a href="../../#survey/check-scales">Answer the quick poll for this task</a></nav>
-<p id="grade-rationale"><strong>Grade rationale.</strong> The closest study uses embeddings on a student scale. Neither study evaluates a generative assistant helping a practitioner check the structure of an employee scale.</p>
+<dl class="facts"><div><dt>Evidence grade</dt><dd>C · Indirect evaluation</dd></div><div><dt>Recommended stance</dt><dd>Pilot first</dd></div><div><dt>Main risk</dt><dd>Validity</dd></div><div><dt>Last reviewed</dt><dd>2026-12-18</dd></div></dl>
+<p class="skill-freshness"><a href="../../#methods/freshness?from=map%2Fcheck-scales">Source freshness</a> · Assistance studies · 1 historical / Context / Risk · 2 enduring</p>
+<nav class="publication-actions skill-publication-actions" aria-label="Task actions"><a href="#pilot">Pilot plan</a><a href="#evidence">Review 3 sources</a><a href="../../#results/check-scales">See poll results for this task</a><a href="../../#survey/check-scales">Answer the quick poll for this task</a></nav>
+<p id="grade-rationale"><strong>Grade rationale.</strong> ChatGPT ran factor analyses on simulated responses. The other studies examined item wording and simulated fit statistics. None shows that an assisted analyst can recover the right structure for a workplace scale.</p>
 </section>
 <section id="checks"><p class="eyebrow">Editorial guidance</p><h2>Using AI for this task</h2>
 <h3>Practical application</h3><p>“I can ask for help” and “I can challenge a decision” may sound like aspects of the same construct. Employees might feel comfortable asking for help and still hesitate to disagree with a manager.</p>
-<h3>Example of use</h3><p>Ask the assistant to group items by wording, flag near duplicates and propose a competing grouping. Record the proposals before looking at response patterns.</p>
+<h3>Example of use</h3><p>Ask for alternative item groupings and code to compare them using a synthetic example. Have an analyst run the checks on approved responses in a secure environment.</p>
 <h3>Typical failure</h3><p>A team combines two distinct dimensions into a single score because the items use similar language.</p>
 <h3>How to check the output</h3><p>Use observed responses to fit the proposed structures. Check loadings, cross-loadings and residuals. Test a revised structure on a separate sample and examine measurement invariance before comparing groups.</p>
 <h3 id="starter-tools" tabindex="-1">Starter prompt and checklist</h3><blockquote>Group these items by the idea each expresses. Identify items that could belong in two groups and suggest an alternative grouping. List the comparisons an analyst could run on responses. Leave all numerical results blank.</blockquote>
@@ -41,19 +41,20 @@
 <a href="../../downloads/checklists/check-scales.md" download>Download checklist (Markdown)</a></section>
 <section id="pilot"><p class="eyebrow">Editorial pilot plan</p><h2>Feasibility and safety pilot</h2>
 <p class="lead">Does AI help analysts spot ambiguous items without merging distinct dimensions?</p>
+<p>Agree on a rule before starting. The thresholds below are examples for a small trial. Passing one supports further testing only.</p>
 <dl><div class="public-pilot-step"><dt>Prepare the inputs</dt><dd>Prepare six synthetic item sets with response matrices, known factor structures and held-out samples. Include similar wording across factors and one reverse-worded item. Hide the generating structures.</dd></div><div class="public-pilot-step"><dt>Set up the comparison</dt><dd>Two analysts each work through the six cases once. Randomly assign three cases to each analyst’s usual method and three to AI assistance. Use opposite assignments for the second analyst. Give both the same inputs and rules.</dd></div><div class="public-pilot-step"><dt>Review the work</dt><dd>A psychometrician blind to method compares the proposed groupings with the known structures and examines their fit on held-out responses.</dd></div><div class="public-pilot-step"><dt>Record outcomes and effort</dt><dd>Count missed factors, false merges, correctly flagged ambiguous items and total minutes. Include time spent checking, correcting and discarding work.</dd></div><div class="public-pilot-step"><dt>Apply the decision rule</dt><dd>Stop if a fabricated statistic enters a report. Expand only if assisted proposals miss no additional factors, introduce no extra merges and take less time.</dd></div></dl>
 <nav class="publication-actions" aria-label="Pilot actions"><a href="../../#pilot/check-scales">Open the interactive pilot</a><a href="../../downloads/pilots/check-scales.md" download>Download editable pilot template (Markdown)</a></nav></section>
 <section id="competencies"><h2>AIHR dimensions</h2><p><strong>Primary · <a href="../../#map?view=competencies&amp;dimension=measurement">Metrics &amp; Measurement Design</a></strong> — Check whether items grouped into a score represent a coherent construct.</p><p><strong>Related · <a href="../../#map?view=competencies&amp;dimension=analytics">People Analytics &amp; Data Science</a></strong> — Compare factor structures using responses from a separate sample.</p><p class="source-note">The atlas maps this task to AIHR’s specialist model. <a href="../../#methods/competencies?from=map%2Fcheck-scales">How the mapping works</a></p></section>
-<section id="evidence"><h2>What the evidence covers</h2><p class="source-note">1 evaluation of AI assistance · Indirect for this task</p><p>A text-based analysis of 58 academic distress items missed a factor that appeared in human responses. In a separate study, six assistants struggled to reproduce fit statistics without seeing the data.</p>
+<section id="evidence"><h2>What the evidence covers</h2><p class="source-note">1 evaluation of AI assistance · Indirect for this task</p><p>On simulated data, ChatGPT and R produced similar results. Both could miss the true number of factors. A separate analysis of 58 academic distress items missed a factor when it used wording alone.</p>
 <h3>Assistance evidence</h3>
 <article class="public-source">
-<h4><a href="https://doi.org/10.3390/bs16081338">Deep Semantics Analysis for Scale Development: Replicating Psychometrics Validation Process with Large Language Models</a></h4>
-<div class="source-byline source-note"><span>Milano et al. · 2026 · Scale structure comparison</span>
-<dl class="source-flags"><div><dt>Vendor-authored</dt><dd>No</dd></div><div><dt>Developer-evaluated</dt><dd><strong>Yes</strong></dd></div></dl></div>
-<p class="source-freshness"><strong>Enduring</strong> · Item wording and patterns of responses provide different information about a construct.</p>
-<p><strong>Finding.</strong> Semantic similarity and item correlations had a rank correlation of 0.57. The text-based analysis missed the demoralization factor.</p><p><strong>Limitation.</strong> The study used a student distress scale and an embedding model. It did not test a generative assistant helping an analyst assess employee responses.</p>
-<dl class="facts"><div><dt>Source role</dt><dd>Assistance evidence</dd></div><div><dt>Directness</dt><dd>Adjacent task</dd></div><div><dt>Study design</dt><dd>Factor analyses of item embeddings and observed responses to 58 academic distress items</dd></div><div><dt>Publication status</dt><dd>Published journal article</dd></div><div><dt>Model evaluated</dt><dd>Sentence-BERT embeddings</dd></div><div><dt>Evaluation date</dt><dd>Exact model run date unverified</dd></div><div><dt>Source provenance</dt><dd>University of Naples researchers evaluated their own procedure for deriving scale structure from embeddings.</dd></div><div><dt>DOI</dt><dd>10.3390/bs16081338</dd></div></dl>
-<p><a href="https://doi.org/10.3390/bs16081338">Verify authorship and evaluation</a></p>
+<h4><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC11696938/">Examination of ChatGPT’s Performance as a Data Analysis Tool</a></h4>
+<div class="source-byline source-note"><span>Koçak · Educational and Psychological Measurement · 2025 · Exploratory factor analysis simulation</span>
+<dl class="source-flags"><div><dt>Vendor-authored</dt><dd>No</dd></div><div><dt>Developer-evaluated</dt><dd>No</dd></div></dl></div>
+<p class="source-freshness"><strong>Historical</strong> · The comparison used GPT-4o and a specific set of factor retention methods. Rerun the comparison when either changes.</p>
+<p><strong>Finding.</strong> ChatGPT generally reproduced R results across two runs a week apart. Some prompts led to omitted steps. For two uncorrelated factors, the methods could give biased factor counts in both R and ChatGPT.</p><p><strong>Limitation.</strong> The simulated responses had known structures. Reproducing a calculation says little about which employee experiences a scale captures.</p>
+<dl class="facts"><div><dt>Source role</dt><dd>Assistance evidence</dd></div><div><dt>Directness</dt><dd>Proxy benchmark</dd></div><div><dt>Study design</dt><dd>Two runs on simulated one- and two-factor data compared with R and the known structure</dd></div><div><dt>Publication status</dt><dd>Published journal article</dd></div><div><dt>Model evaluated</dt><dd>ChatGPT with GPT-4o</dd></div><div><dt>Evaluation date</dt><dd>Two runs one week apart, exact dates unverified</dd></div><div><dt>Source provenance</dt><dd>The author at Alanya Alaaddin Keykubat University tested an external assistant against R and simulation parameters.</dd></div><div><dt>DOI</dt><dd>10.1177/00131644241302721</dd></div></dl>
+<p><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC11696938/">Verify authorship and evaluation</a></p>
 
 </article>
 <h3>Risk evidence</h3>
@@ -68,8 +69,18 @@
 
 </article>
 
-</section>
-<nav class="publication-actions" aria-label="Practitioner poll"><a href="../../#survey/check-scales">Answer the two-tap poll for this task</a><a href="../../#results/check-scales">See poll results for this task</a></nav>
+<h3>Context</h3>
+<article class="public-source">
+<h4><a href="https://doi.org/10.3390/bs16081338">Deep Semantics Analysis for Scale Development: Replicating Psychometrics Validation Process with Large Language Models</a></h4>
+<div class="source-byline source-note"><span>Milano et al. · 2026 · Scale structure comparison</span>
+<dl class="source-flags"><div><dt>Vendor-authored</dt><dd>No</dd></div><div><dt>Developer-evaluated</dt><dd><strong>Yes</strong></dd></div></dl></div>
+<p class="source-freshness"><strong>Enduring</strong> · Item wording and patterns of responses provide different information about a construct.</p>
+<p><strong>Finding.</strong> Semantic similarity and item correlations had a rank correlation of 0.57. The text-based analysis missed the demoralization factor.</p><p><strong>Limitation.</strong> The study used a student scale and a non-generative embedding model. It illustrates the limits of grouping by wording alone.</p>
+<dl class="facts"><div><dt>Source role</dt><dd>Context</dd></div><div><dt>Directness</dt><dd>Context only</dd></div><div><dt>Study design</dt><dd>Factor analyses of item embeddings and observed responses to 58 academic distress items</dd></div><div><dt>Publication status</dt><dd>Published journal article</dd></div><div><dt>Model evaluated</dt><dd>Sentence-BERT embeddings</dd></div><div><dt>Evaluation date</dt><dd>Exact model run date unverified</dd></div><div><dt>Source provenance</dt><dd>University of Naples researchers evaluated their own procedure for deriving scale structure from embeddings.</dd></div><div><dt>DOI</dt><dd>10.3390/bs16081338</dd></div></dl>
+<p><a href="https://doi.org/10.3390/bs16081338">Verify authorship and evaluation</a></p>
+
+</article></section>
+<nav class="publication-actions" aria-label="Practitioner poll"><a href="../../#survey/check-scales">Answer the quick poll for this task</a><a href="../../#results/check-scales">See poll results for this task</a></nav>
 <nav class="workflow-next no-print" aria-label="Continue through the workflow"><h2>Next task in Employee listening</h2><div class="publication-actions"><a href="../analyze-surveys/">Analyze employee survey results →</a></div></nav>
 <p class="source-note no-print">Use your browser’s Print command to print this task or save a PDF.</p>
 <nav class="publication-actions" aria-label="Return to the task directory"><a href="../#listening">← Back to Employee listening tasks</a></nav>

@@ -12,7 +12,7 @@ const gradeNames = new Map([
   ['B', 'Direct evaluation'],
   ['C', 'Indirect evaluation'],
   ['D', 'Preliminary'],
-  ['No direct evidence', 'No direct evidence']
+  ['No direct evidence', 'No assistance study']
 ]);
 export const gradeOrder = [...gradeNames.keys()];
 
@@ -21,7 +21,7 @@ export function gradeName(grade) {
 }
 
 export function gradeLabel(grade) {
-  return grade === 'No direct evidence' ? grade : grade + ' · ' + gradeName(grade);
+  return grade === 'No direct evidence' ? gradeName(grade) : grade + ' · ' + gradeName(grade);
 }
 
 export function gradeDistribution(skills) {

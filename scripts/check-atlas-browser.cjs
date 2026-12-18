@@ -56,6 +56,12 @@ async function check(browser, width) {
   await page.locator('#dimension-title').waitFor();
   assert.equal(await page.locator('nav [data-nav=map]').innerText(), 'Task map');
   assert.match(await page.locator('#map-scope').textContent(), /32 tasks/);
+  await page.locator('#view-workflow').click();
+  await page.locator('#compare-checked').click();
+  await page.locator('#matrix-scope', {hasText: '3 of 32 tasks'}).waitFor();
+  assert.deepEqual((await page.locator('#matrix-rows tr').evaluateAll(rows => rows.map(r => r.dataset.id))).sort(),
+    ['query-hr-data', 'validate-data', 'write-analysis-code']);
+  await page.goto(site + '#map?view=competencies');
   const picker = page.locator('.dimension-toggle');
   if (await picker.isVisible()) await picker.click();
   await page.locator('[data-dimension="insights"]').click();
@@ -102,6 +108,10 @@ async function check(browser, width) {
   await page.locator('#skill-title').waitFor();
   assert.match(await page.locator('#context-return').innerText(), /Back to search results/);
   assert.ok(!page.url().includes('SQL'));
+  await page.locator('.grade-explanation summary').click();
+  assert.match(await page.locator('.grade-explanation').innerText(), /Visier/);
+  assert.match(await page.locator('.evidence-coverage').innerText(), /3 evaluations/);
+  assert.ok((await page.locator('.editorial-check').innerText()).includes('Example of use'));
   await page.locator('.evidence-coverage button').click();
   assert.equal(await page.evaluate(() => document.activeElement.id), 'skill-sources');
   await page.locator('#context-return').click();
@@ -124,6 +134,12 @@ async function check(browser, width) {
     const gap = await row.evaluate(el => el.getBoundingClientRect().top -
       document.querySelector('.poll-pinned').getBoundingClientRect().bottom);
     assert.ok(gap >= 0, visit + ' poll visit at ' + width + ' px: row hidden by ' + -gap + ' px');
+    if (visit === 'first') {
+      assert.equal(await row.locator('.poll-scope').isVisible(), false);
+      await page.locator('.poll-descriptions input').check();
+      assert.equal(await page.locator('#survey .poll-scope:visible').count(), 32);
+      assert.equal(writes.length, 0);
+    }
     await page.locator('#context-return').click();
     await page.locator('#skill-title').waitFor();
   }
@@ -133,10 +149,12 @@ async function check(browser, width) {
   await page.locator('.poll-thanks a').click();
   await page.locator('.bench-skill .bench-state').first().waitFor();
   assert.equal(await page.locator('#result-skill option').first().textContent(), 'All tasks');
-  assert.equal(await page.locator('.bench-links a').textContent(), 'Answer for this task');
+  assert.equal(await page.locator('.bench-toolbar .bench-links a').textContent(), 'Answer for this task');
   assert.equal(await page.locator('.bench-headline').count(), 0);
   assert.match(await page.locator('.bench-skill > .bench-state').innerText(), /4 answers so far. 1 more/);
   assert.equal(await page.locator('.bench-group').count(), 0);
+  assert.match(await page.locator('.bench-research').innerText(), /C · Indirect evaluation/);
+  assert.match(await page.locator('.bench-research a').last().getAttribute('href'), /^#pilot\/query-hr-data/);
   await page.locator('.bench-heading a').click();
   await page.locator('.bench-pending li', {hasText: '4 answers so far'}).waitFor();
   await page.locator('.bench-pending a').click();

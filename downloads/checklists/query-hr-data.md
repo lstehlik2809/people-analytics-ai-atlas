@@ -1,6 +1,6 @@
 # Query workforce data — output checklist
 
-Reviewed 2026-12-11
+Reviewed 2026-12-18
 https://lstehlik2809.github.io/people-analytics-ai-atlas/skills/query-hr-data/
 
 ## Recommendation

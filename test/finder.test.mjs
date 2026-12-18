@@ -12,7 +12,9 @@ test('everyday task words find the matching skill first', () => {
   assert.equal(top('attrition'), 'predict-outcomes');
   assert.equal(top('python'), 'write-analysis-code');
   assert.equal(top('R'), 'write-analysis-code');
-  assert.equal(top('pay gap'), 'audit-fairness');
+  assert.equal(top('pay gap'), undefined);
+  assert.equal(top('pay equity'), undefined);
+  assert.equal(top('adverse impact'), 'audit-fairness');
   assert.equal(top('dashboard'), 'validate-dashboards');
 });
 
@@ -25,6 +27,11 @@ test('every query word must match, and empty or unknown queries return nothing',
 
 test('practitioner phrases, plurals and punctuated names lead to their intended tasks', () => {
   for (const [query, expected] of [
+    ['summarize comments', 'interpret-feedback'],
+    ['summarise employee feedback', 'interpret-feedback'],
+    ['dashboard validation', 'validate-dashboards'],
+    ['why did turnover increase', 'diagnose-changes'],
+    ['employee turnover prediction', 'predict-outcomes'],
     ['exit interviews', 'analyze-interviews'],
     ['employee retention', 'design-measures'],
     ['engagement survey', 'design-surveys'],

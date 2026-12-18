@@ -82,3 +82,13 @@ test('all freshness filters survive shared routes and Methods return paths', () 
   assert.equal(parse('#map?freshness=Unsupported').freshness, undefined);
   assert.equal(mapView(parse('#map?freshness=Unsupported')), 'workflow');
 });
+
+test('the checked-use comparison distinguishes covered tasks from distinct publications', () => {
+  const checked = skills.filter(s => s.stance === 'Use with checks');
+  const current = checked.filter(s => matchesFreshness(s, currentEvaluations));
+  assert.equal(checked.length, 8);
+  assert.deepEqual(current.map(s => s.id), ['query-hr-data', 'validate-data', 'write-analysis-code']);
+  const studies = current.flatMap(s => s.evidence.filter(e => e.role === 'Assistance evidence' && e.freshness === 'Current'));
+  assert.equal(new Set(studies.map(e => e.url)).size, 2);
+  assert.ok(studies.every(e => e.publicationStatus === 'Preprint'));
+});

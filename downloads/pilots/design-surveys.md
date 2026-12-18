@@ -33,13 +33,13 @@ Local adaptation ____
 
 ## Record outcomes and effort
 
-Record accepted candidates per brief, disagreements and total writer-plus-reviewer minutes per accepted candidate. Tabulate comprehension failures separately. This pilot addresses drafting feasibility.
+Use the same shortlist limit per brief. Count distinct accepted candidates, covered briefs, disagreements and comprehension failures. Divide total analyst and reviewer minutes across all attempts, including rejected work, corrections and manual fallback, by accepted units. With zero accepted units, stop.
 
 Local adaptation ____
 
 ## Apply the decision rule
 
-Illustrative rule to take candidates into larger psychometric validation: at least one candidate passes in 9 of 10 assisted briefs, zero unresolved construct errors in the shortlist and at least 10% lower median time per accepted candidate. Withhold scores pending validation.
+Require a usable candidate for at least 9 of 10 briefs, at least as many covered briefs and accepted items as usual, no unresolved construct errors and at least 10% fewer minutes per accepted item. Proceed only to validation.
 
 Local adaptation ____
 
@@ -76,7 +76,7 @@ Follow the case count in your plan. This log has space for twelve pairs. Remove 
 
 ## Compare the two methods
 
-Apply the stop rule first. Check coverage, missed errors and rejected work before comparing speed. Report the task-specific measures above alongside the totals.
+Apply the stop rule first. Require at least the usual number of accepted cases and check missed errors before comparing speed. Report the task-specific measures above alongside the totals.
 
 | Measure | Usual | Assisted |
 | --- | ---: | ---: |
@@ -86,7 +86,7 @@ Apply the stop rule first. Check coverage, missed errors and rejected work befor
 | Total analyst and reviewer minutes across all attempts | | |
 | Total minutes divided by accepted units | | |
 
-Include time spent on rejected work in the numerator. If no units were accepted, leave the time per accepted unit undefined. If the plan calls for a median, record it separately with the number of cases included.
+Include time spent on rejected work and manual fallback in the numerator. If no units were accepted, leave the time per accepted unit undefined. If the plan calls for a median, record it separately with the number of cases included.
 
 - Recurring corrections and unresolved risks ____
 - Decision against the agreed rule and supporting observations ____

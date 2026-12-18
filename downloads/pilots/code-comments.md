@@ -33,13 +33,13 @@ Local adaptation ____
 
 ## Record outcomes and effort
 
-Record correct labels, rare-theme misses and median total minutes per accepted batch, including verification and correction. Separate performance on deliberately enriched cases from natural prevalence.
+Record correct labels, rare-theme misses and accepted batches. Report enriched cases separately from natural prevalence. Divide total analyst and reviewer minutes across all attempts, including rejected work, corrections and manual fallback, by accepted units. With zero accepted units, stop.
 
 Local adaptation ____
 
 ## Apply the decision rule
 
-Illustrative rule for a larger trial: zero missed critical flags after review, reviewed precision and recall at least as high as the usual workflow, and at least 10% lower median total time. Pause if a sensitive comment leaves the approved environment.
+Stop if sensitive data leaves the approved environment. Require all ten batches completed, zero missed critical flags after review, precision and recall at least as high as usual, and at least 10% fewer minutes per accepted batch.
 
 Local adaptation ____
 
@@ -76,7 +76,7 @@ Follow the case count in your plan. This log has space for twelve pairs. Remove 
 
 ## Compare the two methods
 
-Apply the stop rule first. Check coverage, missed errors and rejected work before comparing speed. Report the task-specific measures above alongside the totals.
+Apply the stop rule first. Require at least the usual number of accepted cases and check missed errors before comparing speed. Report the task-specific measures above alongside the totals.
 
 | Measure | Usual | Assisted |
 | --- | ---: | ---: |
@@ -86,7 +86,7 @@ Apply the stop rule first. Check coverage, missed errors and rejected work befor
 | Total analyst and reviewer minutes across all attempts | | |
 | Total minutes divided by accepted units | | |
 
-Include time spent on rejected work in the numerator. If no units were accepted, leave the time per accepted unit undefined. If the plan calls for a median, record it separately with the number of cases included.
+Include time spent on rejected work and manual fallback in the numerator. If no units were accepted, leave the time per accepted unit undefined. If the plan calls for a median, record it separately with the number of cases included.
 
 - Recurring corrections and unresolved risks ____
 - Decision against the agreed rule and supporting observations ____

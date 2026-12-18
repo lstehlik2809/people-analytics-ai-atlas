@@ -25,7 +25,7 @@ export const schema = {
       lastReviewed: {type: 'string', format: 'date'}, checklist: list(text, 1),
       competencyLinks: {...list(ref('competencyLink'), 1),
         description: 'First entry is the primary AIHR dimension. Additional entries describe related dimensions. All mappings are Atlas judgments.'},
-      evidence: list(ref('source')), pilot: ref('pilot')}, ['pilot', 'gradeRationale']),
+      evidence: list(ref('source')), pilot: ref('pilot')}, ['pilot']),
     source: {
       description: 'Vendor authorship and developer evaluation are coded separately. Neither field certifies independence.',
       ...record({...fields('title author kind role directness design publicationStatus finding limit'),
